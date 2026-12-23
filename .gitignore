@@ -1,0 +1,23 @@
+# quadbind is 5.5 GB on disk. Almost all of that is docking output, prepared
+# structures and downloaded papers -- regenerable or not ours. Only source,
+# documentation and the result tables are versioned.
+#
+# paywall/ paywall_txt/ si/ si_txt/ fulltext/ hold publisher PDFs and the text
+# extracted from them. They stay out of version control permanently: that is a
+# copyright decision, not a size one. Do not add an exception for them.
+
+# Ignore everything, then add back what is ours.
+*
+
+!.gitignore
+!*.py
+!*.ps1
+!*.md
+!*.tsv
+!*.txt
+!*.json
+
+# Docking driver scripts live one level down.
+!dock/
+dock/*
+!dock/*.sh

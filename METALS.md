@@ -1,0 +1,173 @@
+# The metal complexes: what is wrong and what I propose
+
+22 of the 109 compounds carry a transition metal (Ru, Pt, Au, Cu, Ni) across
+about 40 instances. Nine instances were flagged `IMPLAUSIBLE` for charges of
++6, +11 and +12. **The charges are a symptom. The fault is bond perception.**
+
+## The evidence
+
+Coordination number measured by distance (1.9-2.3 A for a donor bond; the
+aurophilic Au...Au contact at 2.8-3.0 A deliberately excluded) against what
+Schrodinger's perception believed:
+
+| entry | compound | geometry says | perception saw | total | coordinated N wrongly protonated |
+|---|---|---|---|---:|---:|
+| 5LS8 | KSB | Ru-N6 | `Ru()` -- no bonds at all | **+6** | 6 |
+| 5LS8 | QHL | Ru-N6 | `Ru()` -- no bonds at all | **+6** | 6 |
+| 5Z8F | 9F0 | 3x Pt-N4 | `Pt(N1)` x3 | **+12** | 9 |
+| 5Z8F | 9F0 | 3x Pt-N4 | `Pt(N1)`, `Pt(N2)` | **+11** | 8 |
+| 5MVB | AUZ | 2x Au-N2O2 | `Au(Au1,O2)` | +4 | 4 |
+
+Every inflated charge is exactly a bare metal plus one spurious proton per
+donor nitrogen. When perception loses the metal-ligand bond, the pyridyl
+nitrogen stops being coordinated and looks like a free pyridine, so Epik
+protonates it at pH 7.4. Six lost bonds, six protons, +6. This is the failure
+MAESTRO.md section 1b predicted.
+
+## Most of it we can fix without guessing
+
+The same compound, with the same coordination sphere, is perceived correctly
+elsewhere in our own set. Those instances supply the answer:
+
+| needs fixing | identical geometry, perceived correctly | so the charge should be |
+|---|---|---:|
+| `5LS8` KSB, QHL (Ru-N6) | `6RNL` RKL, `7OTB`/`8P6B` 0K8, `2MCC` RUL -- all Ru-N6, all perceive | **+2** per Ru |
+| `5Z8F` 9F0 (3x Pt-N4) | `5Z80` 9F0 -- **the same compound in another entry** | **+3** |
+| `9B6Z` H9C (Pt-N4, now +0) | `8YU3` H9C -- same compound | **+2** |
+
+Octahedral Ru(II) with six neutral polypyridyl nitrogens is +2; four of our
+entries already say so. That is not me asserting chemistry, it is our own
+pipeline agreeing with itself everywhere perception held.
+
+## Three that genuinely need you
+
+Geometry fixes the coordination number but not the oxidation state, and for
+gold both +1 and +3 are real. For these the cationic nitrogens are **not** in
+the coordination sphere, so they are genuine side-chain cations, not artefacts:
+
+| entry | compound | sphere | current | +1 N outside the sphere | if Au(I) | if Au(III) |
+|---|---|---|---:|---:|---:|---:|
+| `5CCW` | 51O | Au-C2 | +3 | 2 | +3 | +5 |
+| `6H5R` | FTQ | Au-C2 | +1 / +2 | 2 | **+3** | +5 |
+| `7QVQ` | I6K | Au-Cl1N3 | +0 | 0 | +0 | **+2** |
+| `5MVB` | AUZ | 2x Au-N2O2 | +4 | 4 (and 4 artefacts) | -- | -- |
+
+`5CCW` at +3 is already consistent with Au(I) biscarbene plus two cations.
+`6H5R` FTQ has the same Au-C2 sphere and the same two cations but reads +1 or
++2, because the gold itself was given -1 in two instances and 0 in two.
+
+## Also inconsistent, same compound, different answer
+
+- `6H5R` FTQ: +1 in two instances, +2 in two. Same molecule.
+- `9B6Z` vs `8YU3` H9C: +0 and +2.
+- `6XCL` V4A: perceived as Pt-C2N4, Pt-C3N4 and Pt-C3N5 in three instances --
+  the charge survived at +2 each time, but the spheres disagree.
+
+A compound's charge must not depend on which instance it appears in. That
+invariant is worth enforcing in code and testing, whatever values we choose.
+
+## What I have not done
+
+Nothing. No charge is changed and nothing is re-docked. The three gold
+oxidation states are yours to set, and `5MVB` needs a decision on what the
+dinuclear Au-N2O2 core actually is.
+
+Once the charges are set, the affected entries must be re-prepared and
+re-docked. It matters most for Glide and RxDock, which use formal charge in
+their electrostatics; Vina and Vinardo score on atom types and will barely
+notice.
+
+---
+
+# Resolved
+
+## The oxidation states, settled from the depositors' own papers
+
+| entry | compound | source | charge |
+|---|---|---|---:|
+| `5CCW` | 51O | "Determinants for Tight and Selective Binding of a Medicinal **Dicarbene Gold(I)**", 10.1002/anie.201511999 | +3 |
+| `6H5R` | FTQ | "Interaction of a **gold(i) dicarbene** anticancer drug...", 10.1039/c8dt03607a | +3 |
+| `7QVQ` | I6K | "Computationally enhanced X-ray diffraction analysis of a **gold(III) complex**", 10.1016/j.ijbiomac.2022.05.033 | +2 |
+| `5MVB` | AUZ | **Auoxo6**: "two bipyridyl **gold(III)** moieties connected through a dioxo bridge", 10.1002/anie.201702135 | +2 |
+
+`5MVB` is the only one that needed the paper itself rather than its title.
+Auoxo6 is 2 x Au(III) at +6 with two bridging oxo ligands at -4, so the cation
+is +2. `5CCW` at +3 was already right: Au(I) plus two side-chain cations.
+
+The rest came from this set agreeing with itself -- `KSB`/`QHL` are Ru-N6 like
+`6RNL` and `0K8`, which perceive correctly at +2; `9F0` in `5Z8F` is the same
+compound as in `5Z80`, which perceives correctly at +3.
+
+## What `metal_fix.py` did
+
+20 instances. Bonds added where the geometry shows coordination, spurious
+protons taken back off the donors, the remaining charge placed on the metal:
+
+| compound | components | charge |
+|---|---|---|
+| KSB, QHL | 4 -> 1 | +6 -> +2 |
+| 9F0 (`5Z8F`) | 3-4 -> 1 | +11/+12 -> +3 |
+| AUZ | 3 -> 1 | +4 -> +2 |
+| 51O | 3 -> 1 | +3 (unchanged) |
+| FTQ | 3 -> 1 | +1/+2 -> +3 |
+| 5L1 | 3 -> 1 | 0 (unchanged) |
+
+`5Z80_9F0_A101` and `5Z8F_9F0_A101` were already whole at +3 and were left
+alone, which is the check working: the target agreed with the instances that
+never needed repairing.
+
+**Fragmented inputs: 18 of 210 before, 0 after.**
+
+### Two traps on the way
+
+- **obabel discards metal bonds when writing V2000.** It reads our repaired
+  V3000 correctly -- its SMILES shows the gold bonded -- then drops the two
+  Au-C bonds on output, 60 bonds in and 58 out. RxDock 0.1.0 reads V2000 only,
+  so `metal_fix.py` now writes that file itself.
+- **Line 2 of an MDL file is not free text.** Columns 21-22 hold the
+  dimensionality code. Without `3D` there, RxDock throws `RBT_MODEL_ERROR` at
+  `MdlFileSource.cxx:75`, then reports "all ligands docked without errors"
+  and writes nothing.
+
+RxDock now docks these with the metal in place: `[Ru]12(N3=CC=C4)...`.
+
+## Glide XP's poses needed repairing too
+
+A separate fault, same cause. XP writes its poses with the metal bonds
+stripped -- 132 bonds where SP and the reference both have 144 for
+`2MCC_RUL_A101`, exactly the twelve Ru-N bonds of two octahedral centres.
+`obrms` returned `inf` and the instance was recorded as a miss. It is really
+a **1.70 A hit**. `pose_bonds.py` re-adds the bonds at scoring time and is
+idempotent, so files that need nothing are untouched.
+
+## The two metal faults are disjoint
+
+20 instances had a fragmented **input** and were repaired and re-docked.
+18 had a sound input and a fragmented **XP output**, and need only the
+scoring-side repair. The overlap is **zero**, so neither fix is standing in
+for the other and no instance was repaired twice. All 18 of the XP set have
+a pose on disk, so `pose_bonds` reaches every one of them.
+
+## What the repair recovers
+
+Measured against the repaired references, on instances previously scored `inf`:
+
+| instance | arm | RMSD | was |
+|---|---|---:|---|
+| `5LS8_KSB_A101` | SP | **0.47 A** | miss |
+| `5LS8_KSB_A101` | XP | **1.42 A** | miss |
+| `5CCW_51O_A103` | XP | **1.08 A** | miss |
+| `2MCC_RUL_A101` | XP | **1.70 A** | miss |
+| `6H5R_FTQ_A104` | SP | 2.01 A | miss (still, by 0.01) |
+
+`5LS8_KSB_A101` is reproduced to 0.47 A -- a near-exact answer that the
+benchmark was recording as a total failure.
+
+## The references had to be repaired as well
+
+`prep/ref` is built from the prepared complex, not from LigPrep, so it never
+shared the ligand's hydrogens -- obrms compares heavy atoms, and that was
+always fine. But the references carried the same missing metal bonds, so a
+repaired pose would have been compared against a fragmented answer key and
+scored `inf` all over again. 22 references were repaired by the same rule,
+which only adds bonds and never moves an atom.

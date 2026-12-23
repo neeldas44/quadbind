@@ -1,0 +1,16 @@
+pdb_id	comp_id	source_pmid	what_the_paper_reports	note
+3EM2	NC5	19173611	crystallography only	Table 1 is data collection, Table 2 intermolecular distances; the one Ka mentioned is cited to another paper
+3EQW	NCE	19173611	crystallography only	as 3EM2
+3ERU	NCI	19173611	crystallography only	as 3EM2
+3ES0	NCJ	19173611	crystallography only	as 3EM2
+3ET8	NCK	19173611	crystallography only	as 3EM2
+3EUI	NCL	19173611	crystallography only	as 3EM2
+3EUM	NCQ	19173611	crystallography only	as 3EM2
+3QCR	R14	21291211	crystallography only	no melting, titration or inhibition data anywhere in the paper
+5CCW	51O	26929051	ESI-MS stoichiometry + XRD	MS establishes which species form, not how tightly; no constant fitted
+5HIX	61Q	27472456	crystallography only	FRET selectivity is cited to earlier work (ref 15), no new numbers
+5MVB	AUZ	28524432	NMR titration, 1:1 stoichiometry	stabilisation data are in Gratteri et al. Dalton Trans. 2015, 44, 3633 (ref 18) - a paper not yet retrieved
+5LS8	KSB	30958918	crystallography only	enantiospecific recognition shown structurally; no constant or melting value anywhere in the paper
+5LS8	QHL	30958918	crystallography only	as KSB
+6RNL	RKL	31298665	crystallography only	describes three thymine/adenine binding modes; no quantitative binding data
+2MB3	L2H	23909929	NMR titration figures only	article and SI both obtained; neither reports a constant or a melting value. Comparison with the uncharged analogue L2A is qualitative ("lower binding affinity"). NMR in 70 mM KCl + 20 mM KPi, pH 7.0

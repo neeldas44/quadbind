@@ -1,0 +1,1082 @@
+{
+"747": {
+"rcsb_id": "747",
+"chem_comp": {
+"formula": "C12 H9 F2 N3 O3",
+"formula_weight": 281.215,
+"name": "(5Z)-5-[(3,5-difluoro-4-hydroxyphenyl)methylidene]-2-[(E)-(hydroxyimino)methyl]-3-methyl-3,5-dihydro-4H-imidazol-4-one",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CN1C(=NC(=Cc2cc(c(c(c2)F)O)F)C1=O)C=NO"
+}
+},
+"A1AVT": {
+"rcsb_id": "A1AVT",
+"chem_comp": {
+"formula": "C27 H17 N3 O",
+"formula_weight": 399.443,
+"name": "(5S)-6-oxo-6H-dipyrido[1,2-b:1',2'-j]quinolizino[3,2-f][2,8]phenanthroline-12,19-diium",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1cc[n+]2cc3c(cc2c1)c4c[n+]5ccccc5cc4c6c3C=C7C=CC=CN7C6=O"
+}
+},
+"DM1": {
+"rcsb_id": "DM1",
+"chem_comp": {
+"formula": "C27 H29 N O10",
+"formula_weight": 527.52,
+"name": "DAUNOMYCIN",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CC1C(C(CC(O1)OC2CC(Cc3c2c(c4c(c3O)C(=O)c5cccc(c5C4=O)OC)O)(C(=O)C)O)N)O"
+}
+},
+"DM2": {
+"rcsb_id": "DM2",
+"chem_comp": {
+"formula": "C27 H29 N O11",
+"formula_weight": 543.519,
+"name": "DOXORUBICIN",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CC1C(C(CC(O1)OC2CC(Cc3c2c(c4c(c3O)C(=O)c5cccc(c5C4=O)OC)O)(C(=O)CO)O)N)O"
+}
+},
+"EPE": {
+"rcsb_id": "EPE",
+"chem_comp": {
+"formula": "C8 H18 N2 O4 S",
+"formula_weight": 238.305,
+"name": "4-(2-HYDROXYETHYL)-1-PIPERAZINE ETHANESULFONIC ACID",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "C1CN(CCN1CCO)CCS(=O)(=O)O"
+}
+},
+"GOL": {
+"rcsb_id": "GOL",
+"chem_comp": {
+"formula": "C3 H8 O3",
+"formula_weight": 92.094,
+"name": "GLYCEROL",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "C(C(CO)O)O"
+}
+},
+"J70": {
+"rcsb_id": "J70",
+"chem_comp": {
+"formula": "C24 H24 N6 O4 Pt",
+"formula_weight": 655.563,
+"name": "Pt(diethylenetriamine)(2-(pyridin-4-ylmethyl)benzo[lmn][3,8]phenanthroline-1,3,6,8(2H,7H)-tetraone)",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1cc2c3c(ccc4c3c1C(=O)NC4=O)C(=O)N(C2=O)CC5=CC=[N](C=C5)[Pt]67[NH2]CC[NH]6CC[NH2]7"
+}
+},
+"I6K": {
+"rcsb_id": "I6K",
+"chem_comp": {
+"formula": "C15 H9 Au Cl N9",
+"formula_weight": 547.712,
+"name": "2,4,6-tris (2-pyrimidyl)-1,3,5-triazine gold(III) complex",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1cnc(nc1)c2nc-3[n+]4c(n2)-c5nccc[n+]5[Au-]4([n+]6c3nccc6)Cl"
+}
+},
+"H9C": {
+"rcsb_id": "H9C",
+"chem_comp": {
+"formula": "C24 H16 N4 Pt",
+"formula_weight": 555.489,
+"name": "Bis(1,10-phenanthroline)platinum(II)",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1cc2c3c4c1C=CC=[N]4[Pt]5([N]3=CC=C2)[N]6=C7C(=CC=C6)C=CC8=C7[N]5=CC=C8"
+}
+},
+"FTQ": {
+"rcsb_id": "FTQ",
+"chem_comp": {
+"formula": "C16 H28 Au N4",
+"formula_weight": 473.387,
+"name": "bis(1-butyl-3-methyl-imidazol-2-yl)gold",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CCCCN1C=CN([C]1[Au][C]2N(C=CN2CCCC)C)C"
+}
+},
+"EWV": {
+"rcsb_id": "EWV",
+"chem_comp": {
+"formula": "C20 H18 N O4",
+"formula_weight": 336.361,
+"name": "Epiberberine",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "COc1cc2c(cc1OC)-c3cc4ccc5c(c4c[n+]3CC2)OCO5"
+}
+},
+"EL9": {
+"rcsb_id": "EL9",
+"chem_comp": {
+"formula": "C20 H15 F2 N4 Pt",
+"formula_weight": 544.435,
+"name": "cyclometalated-carbene platinum(II) complex",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CN1C=CN2[C]1[Pt]3(c4cc(cc(c4C5=[N]3C=CC=C5)F)F)[N]6=C2C=CC=C6"
+}
+},
+"DMY": {
+"rcsb_id": "DMY",
+"chem_comp": {
+"formula": "C22 H27 N9 O4",
+"formula_weight": 481.508,
+"name": "DISTAMYCIN A",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "Cn1cc(cc1C(=O)Nc2cc(n(c2)C)C(=O)Nc3cc(n(c3)C)C(=O)NCCC(=N)N)NC=O"
+}
+},
+"DM6": {
+"rcsb_id": "DM6",
+"chem_comp": {
+"formula": "C27 H30 N O11",
+"formula_weight": 544.527,
+"name": "4'-EPIDOXORUBICIN",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CC1C(C(CC(O1)OC2CC(Cc3c2c(c4c(c3O)C(=O)c5cccc(c5C4=O)OC)O)(C(=O)CO)O)[NH3+])O"
+}
+},
+"D6F": {
+"rcsb_id": "D6F",
+"chem_comp": {
+"formula": "C39 H39 N4",
+"formula_weight": 563.754,
+"name": "4,4',4''-(nitrilotris(benzene-4,1-diyl))tris(1-ethylpyridin-1-ium) iodide",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CC[n+]1ccc(cc1)c2ccc(cc2)N(c3ccc(cc3)c4cc[n+](cc4)CC)c5ccc(cc5)c6cc[n+](cc6)CC"
+}
+},
+"CUF": {
+"rcsb_id": "CUF",
+"chem_comp": {
+"formula": "C34 H38 Cu F2 N4 O4",
+"formula_weight": 668.233,
+"name": "[2,2'-{(4,5-difluorobenzene-1,2-diyl)bis[(nitrilo-kappaN)methylylidene]}bis{5-[2-(piperidin-1-yl)ethoxy]phenolato-kappaO}(2-)]copper (II)",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1cc2c(cc1OCCN3CCCCC3)O[Cu]45[N](=C2)c6cc(c(cc6[N]4=Cc7ccc(cc7O5)OCCN8CCCCC8)F)F"
+}
+},
+"BRA": {
+"rcsb_id": "BRA",
+"chem_comp": {
+"formula": "C35 H43 N7 O2",
+"formula_weight": 593.762,
+"name": "9-[4-(n,n-dimethylamino)phenylamino]-3,6-bis(3-pyrrolidinopropionamido) acridine",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CN(C)c1ccc(cc1)Nc2c3ccc(cc3nc4c2ccc(c4)NC(=O)CCN5CCCC5)NC(=O)CCN6CCCC6"
+}
+},
+"BO6": {
+"rcsb_id": "BO6",
+"chem_comp": {
+"formula": "C28 H25 N3",
+"formula_weight": 403.518,
+"name": "3,6-bis[(E)-2-(1-methylpyridin-1-ium-4-yl)ethenyl]-9H-carbazole",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "C[n+]1ccc(cc1)C=Cc2ccc3c(c2)c4cc(ccc4[nH]3)C=Cc5cc[n+](cc5)C"
+}
+},
+"BER": {
+"rcsb_id": "BER",
+"chem_comp": {
+"formula": "C20 H18 N O4",
+"formula_weight": 336.361,
+"name": "BERBERINE",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "COc1ccc2cc-3[n+](cc2c1OC)CCc4c3cc5c(c4)OCO5"
+}
+},
+"AUZ": {
+"rcsb_id": "AUZ",
+"chem_comp": {
+"formula": "C24 H24 Au2 N4 O2",
+"formula_weight": 794.406,
+"name": "bis(m2-Oxo)-bis(2-methyl-2,2'-bipyridine)-di-gold(iii)",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "Cc1cccc-2[n+]1[Au]3([n+]4c2cccc4C)O[Au]5(O3)[n+]6c(cccc6-c7[n+]5c(ccc7)C)C"
+}
+},
+"A1EOV": {
+"rcsb_id": "A1EOV",
+"chem_comp": {
+"formula": "C28 H27 N7 O2 S",
+"formula_weight": 525.625,
+"name": "2-[(3~{a}~{R},6~{a}~{S})-2-methyl-1,3,3~{a},4,6,6~{a}-hexahydropyrrolo[3,4-c]pyrrol-5-yl]-~{N}-[(5-methylpyrazin-2-yl)methyl]-5-oxidanylidene-[1,3]benzothiazolo[3,2-a][1,8]naphthyridine-6-carboxamide",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "Cc1cnc(cn1)CNC(=O)C2=C3N(c4ccccc4S3)c5c(ccc(n5)N6CC7CN(CC7C6)C)C2=O"
+}
+},
+"A1EOB": {
+"rcsb_id": "A1EOB",
+"chem_comp": {
+"formula": "C27 H27 N7 O2 S",
+"formula_weight": 513.614,
+"name": "Pidnarulex",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "Cc1cnc(cn1)CNC(=O)C2=C3N(c4ccccc4S3)c5c(ccc(n5)N6CCCN(CC6)C)C2=O"
+}
+},
+"A1EIH": {
+"rcsb_id": "A1EIH",
+"chem_comp": {
+"formula": "C26 H31 N3 S",
+"formula_weight": 417.609,
+"name": "(2~{Z})-2-[(1,2-dimethylquinolin-1-ium-4-yl)methylidene]-3-(3-pyrrolidin-1-ium-1-ylpropyl)-1,3-benzothiazole",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "Cc1cc(c2ccccc2[n+]1C)C=C3N(c4ccccc4S3)CCC[NH+]5CCCC5"
+}
+},
+"9WP": {
+"rcsb_id": "9WP",
+"chem_comp": {
+"formula": "C24 H25 F3 N2 O3",
+"formula_weight": 446.462,
+"name": "4-[(azepan-1-yl)methyl]-5-hydroxy-2-methyl-N-[4-(trifluoromethyl)phenyl]-1-benzofuran-3-carboxamide",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "Cc1c(c2c(o1)ccc(c2CN3CCCCCC3)O)C(=O)Nc4ccc(cc4)C(F)(F)F"
+}
+},
+"9F0": {
+"rcsb_id": "9F0",
+"chem_comp": {
+"formula": "C45 H63 N13 Pt3",
+"formula_weight": 1371.303,
+"name": "4-[1-(2,5,8-triazonia-1$l^4-platinabicyclo[3.3.0]octan-1-yl)pyridin-1-ium-4-yl]-N,N-bis[4-[1-(2,5,8-triazonia-1$l^4-platinabicyclo[3.3.0]octan-1-yl)pyridin-1-ium-4-yl]phenyl]aniline",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1cc(ccc1c2cc[n+](cc2)[Pt]34[NH2+]CC[NH+]3CC[NH2+]4)N(c5ccc(cc5)c6cc[n+](cc6)[Pt]78[NH2+]CC[NH+]7CC[NH2+]8)c9ccc(cc9)c1cc[n+](cc1)[Pt]12[NH2+]CC[NH+]1CC[NH2+]2"
+}
+},
+"97U": {
+"rcsb_id": "97U",
+"chem_comp": {
+"formula": "C20 H18 Cl N O6",
+"formula_weight": 403.813,
+"name": "(2~{S})-2-[[(3~{R})-5-chloranyl-3-methyl-8-oxidanyl-1-oxidanylidene-3,4-dihydroisochromen-7-yl]carbonylamino]-3-phenyl-propanoic acid",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CC1Cc2c(cc(c(c2C(=O)O1)O)C(=O)NC(Cc3ccccc3)C(=O)O)Cl"
+}
+},
+"7VE": {
+"rcsb_id": "7VE",
+"chem_comp": {
+"formula": "C31 H30 N5 O7 S",
+"formula_weight": 616.664,
+"name": "4-[[1-[3-[(17-methoxy-5,7-dioxa-13-azoniapentacyclo[11.8.0.0^{2,10}.0^{4,8}.0^{15,20}]henicosa-1(21),2(10),3,8,13,15,17,19-octaen-16-yl)oxy]propyl]triazol-4-yl]methoxy]benzenesulfonamide",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "COc1ccc2cc-3[n+](cc2c1OCCCn4cc(nn4)COc5ccc(cc5)S(=O)(=O)N)CCc6c3cc7c(c6)OCO7"
+}
+},
+"7V8": {
+"rcsb_id": "7V8",
+"chem_comp": {
+"formula": "C31 H32 N8 O5",
+"formula_weight": 596.636,
+"name": "4-(2-azanylethoxy)-N2,N6-bis[4-(2-azanylethoxy)quinolin-2-yl]pyridine-2,6-dicarboxamide",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1ccc2c(c1)c(cc(n2)NC(=O)c3cc(cc(n3)C(=O)Nc4cc(c5ccccc5n4)OCCN)OCCN)OCCN"
+}
+},
+"7V5": {
+"rcsb_id": "7V5",
+"chem_comp": {
+"formula": "C20 H24 N4",
+"formula_weight": 320.431,
+"name": "~{N}-(5~{H}-indolo[3,2-b]quinolin-11-yl)-~{N}',~{N}'-dimethyl-propane-1,3-diamine",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "C[NH+](C)CCCNc1c2ccccc2[nH+]c3c1[nH]c4c3cccc4"
+}
+},
+"7U0": {
+"rcsb_id": "7U0",
+"chem_comp": {
+"formula": "C39 H44 N8 O5",
+"formula_weight": 704.817,
+"name": "4-(2-azanylethoxy)-N2,N6-bis[4-(2-pyrrolidin-1-ylethoxy)quinolin-2-yl]pyridine-2,6-dicarboxamide",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1ccc2c(c1)c(cc(n2)NC(=O)c3cc(cc(n3)C(=O)Nc4cc(c5ccccc5n4)OCCN6CCCC6)OCCN)OCCN7CCCC7"
+}
+},
+"6XM": {
+"rcsb_id": "6XM",
+"chem_comp": {
+"formula": "C31 H34 N4 O3",
+"formula_weight": 510.627,
+"name": "8,12-bis(2-morpholinoethyl)-8H-benzo[ij]xantheno[1,9,8-cdef][2,7]naphthyridin-12-iumhexafluorophosphate",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1cc2c3c(c1)N(c4cccc5c4C3c6c(cccc6O5)N2CCN7CCOCC7)CCN8CCOCC8"
+}
+},
+"61Q": {
+"rcsb_id": "61Q",
+"chem_comp": {
+"formula": "C52 H52 N12 O11",
+"formula_weight": 1021.043,
+"name": "4-(3-aminopropoxy)-8-({[4-(3-aminopropoxy)-8-({[4-(3-aminopropoxy)-8-({[4-(3-aminopropoxy)-8-nitroquinolin-2-yl]carbonyl}amino)quinolin-2-yl]carbonyl}amino)quinolin-2-yl]carbonyl}amino)quinoline-2-carboxylic acid",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1cc2c(cc(nc2c(c1)NC(=O)c3cc(c4cccc(c4n3)NC(=O)c5cc(c6cccc(c6n5)[N+](=O)[O-])OCCCN)OCCCN)C(=O)Nc7cccc8c7nc(cc8OCCCN)C(=O)O)OCCCN"
+}
+},
+"5L1": {
+"rcsb_id": "5L1",
+"chem_comp": {
+"formula": "C29 H24 F2 N7 Pt",
+"formula_weight": 703.623,
+"name": "11,13-bis(fluoranyl)-8,8-bis(1-methyl-3-pyridin-2-yl-imidazol-2-yl)-7$l^{4}-aza-8$l^{4}-platinatricyclo[7.4.0.0^{2,7}]trideca-1(9),2(7),3,5,10,12-hexaene",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CN1C=CN([C]1[Pt]2(c3cc(cc(c3C4=[N]2C=CC=C4)F)F)[C]5N(C=CN5c6ccccn6)C)c7ccccn7"
+}
+},
+"51O": {
+"rcsb_id": "51O",
+"chem_comp": {
+"formula": "C18 H24 Au N8 O4",
+"formula_weight": 613.401,
+"name": "Au(caffein-2-ylidene)2",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CN1C2=C(N(C(=O)N(C2=O)C)C)N([C]1[Au+][C]3N(C4=C(N3C)N(C(=O)N(C4=O)C)C)C)C"
+}
+},
+"50B": {
+"rcsb_id": "50B",
+"chem_comp": {
+"formula": "C36 H34 N O4",
+"formula_weight": 544.659,
+"name": "13-diphenylalkyl Berberine",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "COc1ccc2c(c1OC)c[n+]3c(c2CCCC(c4ccccc4)c5ccccc5)-c6cc7c(cc6CC3)OCO7"
+}
+},
+"4BW": {
+"rcsb_id": "4BW",
+"chem_comp": {
+"formula": "C20 H24 N10 O13 P2",
+"formula_weight": 674.411,
+"name": "2-amino-9-[(2R,3R,3aS,5R,7aR,9R,10R,10aS,12R,14aR)-9-(6-amino-9H-purin-9-yl)-3,5,10,12-tetrahydroxy-5,12-dioxidooctahydro-2H,7H-difuro[3,2-d:3',2'-j][1,3,7,9,2,8]tetraoxadiphosphacyclododecin-2-yl]-1,9-dihydro-6H-purin-6-one",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1nc(c2c(n1)n(cn2)C3C(C4C(O3)COP(=O)(OC5C(COP(=O)(O4)O)OC(C5O)n6cnc7c6N=C(NC7=O)N)O)O)N"
+}
+},
+"2ZY": {
+"rcsb_id": "2ZY",
+"chem_comp": {
+"formula": "C13 H9 F5 N2 O2",
+"formula_weight": 320.215,
+"name": "(5Z)-5-(3,5-difluoro-4-hydroxybenzylidene)-2-methyl-3-(2,2,2-trifluoroethyl)-3,5-dihydro-4H-imidazol-4-one",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CC1=NC(=Cc2cc(c(c(c2)F)O)F)C(=O)N1CC(F)(F)F"
+}
+},
+"2FJ": {
+"rcsb_id": "2FJ",
+"chem_comp": {
+"formula": "C64 H44 N14 Ru2",
+"formula_weight": 1211.268,
+"name": "tetrakis(2,2'-bipyridine-kappa~2~N~1~,N~1'~)(mu-tetrapyrido[3,2-a:2',3'-c:3'',2''-h:2''',3'''-j]phenazine-1kappa~2~N~4~,N~5~:2kappa~2~N~13~,N~14~)diruthenium(4+) L enantiomer",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "C1=CC=[N]2C(=C1)C3=CC=CC=[N]3[Ru+2]245([N]6=C(C=CC=C6)C7=[N]4C=CC=C7)[N]8=C9C(=CC=C8)c1c(nc2c3c4c6c(c2n1)C=CC=[N]6[Ru+2]12([N]4=CC=C3)([N]3=C(C=CC=C3)C3=[N]1C=CC=C3)[N]1=C(C=CC=C1)C1=[N]2C=CC=C1)C1=C9[N]5=CC=C1"
+}
+},
+"0K8": {
+"rcsb_id": "0K8",
+"chem_comp": {
+"formula": "C50 H28 N8 O2 Ru",
+"formula_weight": 873.88,
+"name": "Ruthenium bis-(phenanthroline) 12,17-dihydro-naphthodipyridophenazine-12,17-dione",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1ccc2c(c1)C(=O)c3ccc4c(c3C2=O)nc5c6c7c8c(c5n4)C=CC=[N]8[Ru+2]91([N]7=CC=C6)([N]2=CC=Cc3c2c2c(cc3)C=CC=[N]92)[N]2=CC=Cc3c2c2c(cc3)C=CC=[N]12"
+}
+},
+"0DX": {
+"rcsb_id": "0DX",
+"chem_comp": {
+"formula": "C44 H66 N10 O6",
+"formula_weight": 831.058,
+"name": "4,9-bis{[3-(4-methylpiperazin-1-yl)propyl]amino}-2,7-bis[3-(morpholin-4-yl)propyl]benzo[lmn][3,8]phenanthroline-1,3,6,8(2H,7H)-tetrone",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CN1CCN(CC1)CCCNc2cc3c4c5c2C(=O)N(C(=O)c5cc(c4C(=O)N(C3=O)CCCN6CCOCC6)NCCCN7CCN(CC7)C)CCCN8CCOCC8"
+}
+},
+"LOC": {
+"rcsb_id": "LOC",
+"chem_comp": {
+"formula": "C22 H25 N O6",
+"formula_weight": 399.437,
+"name": "N-[(7S)-1,2,3,10-tetramethoxy-9-oxo-6,7-dihydro-5H-benzo[d]heptalen-7-yl]ethanamide",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CC(=O)NC1CCc2cc(c(c(c2C3=CC=C(C(=O)C=C13)OC)OC)OC)OC"
+}
+},
+"MMP": {
+"rcsb_id": "MMP",
+"chem_comp": {
+"formula": "C35 H40 N4 O4",
+"formula_weight": 580.716,
+"name": "N-METHYLMESOPORPHYRIN",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CCc1c(c2cc3nc(cc4c(c(c([nH]4)cc5nc(cc1n2C)C(=C5CC)C)C)CCC(=O)O)C(=C3C)CCC(=O)O)C"
+}
+},
+"MPD": {
+"rcsb_id": "MPD",
+"chem_comp": {
+"formula": "C6 H14 O2",
+"formula_weight": 118.174,
+"name": "(4S)-2-METHYL-2,4-PENTANEDIOL",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CC(CC(C)(C)O)O"
+}
+},
+"NCO": {
+"rcsb_id": "NCO",
+"chem_comp": {
+"formula": "Co H18 N6",
+"formula_weight": 161.116,
+"name": "COBALT HEXAMMINE(III)",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "[NH3][Co+3]([NH3])([NH3])([NH3])([NH3])[NH3]"
+}
+},
+"NII": {
+"rcsb_id": "NII",
+"chem_comp": {
+"formula": "C30 H42 N6 O6",
+"formula_weight": 582.691,
+"name": "2,7-bis[3-(dimethylamino)propyl]-4,9-bis[(3-hydroxypropyl)amino]benzo[lmn][3,8]phenanthroline-1,3,6,8(2H,7H)-tetrone",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CN(C)CCCN1C(=O)c2cc(c3c4c2c(c(cc4C(=O)N(C3=O)CCCN(C)C)NCCCO)C1=O)NCCCO"
+}
+},
+"PEG": {
+"rcsb_id": "PEG",
+"chem_comp": {
+"formula": "C4 H10 O3",
+"formula_weight": 106.12,
+"name": "DI(HYDROXYETHYL)ETHER",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "C(COCCO)O"
+}
+},
+"PG4": {
+"rcsb_id": "PG4",
+"chem_comp": {
+"formula": "C8 H18 O5",
+"formula_weight": 194.226,
+"name": "TETRAETHYLENE GLYCOL",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "C(COCCOCCOCCO)O"
+}
+},
+"R14": {
+"rcsb_id": "R14",
+"chem_comp": {
+"formula": "C43 H47 N11 O2",
+"formula_weight": 749.906,
+"name": "N,N'-[acridine-3,6-diylbis(1H-1,2,3-triazole-1,4-diylbenzene-3,1-diyl)]bis[3-(diethylamino)propanamide]",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CCN(CC)CCC(=O)Nc1cccc(c1)c2cn(nn2)c3ccc4cc5ccc(cc5nc4c3)n6cc(nn6)c7cccc(c7)NC(=O)CCN(CC)CC"
+}
+},
+"RNR": {
+"rcsb_id": "RNR",
+"chem_comp": {
+"formula": "C27 H31 F2 N5 O2",
+"formula_weight": 495.564,
+"name": "3,6-bis(3-(3'-(R)-fluoropyrrolindino)propionamido)acridine",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1cc(cc2c1cc3ccc(cc3n2)NC(=O)CCN4CCC(C4)F)NC(=O)CCN5CCC(C5)F"
+}
+},
+"RKL": {
+"rcsb_id": "RKL",
+"chem_comp": {
+"formula": "C38 H22 N12 Ru",
+"formula_weight": 747.732,
+"name": "Ru(tap)2(dppz) complex",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1ccc2c(c1)nc3c(n2)C4=CC=C[N]5=C4C6=[N]([Ru+2]578([N]9=C1C(=NC=C9)C=CC2=NC=C[N]7=C21)[N]1=C2C(=NC=C1)C=CC1=NC=C[N]8=C12)C=CC=C36"
+}
+},
+"R8G": {
+"rcsb_id": "R8G",
+"chem_comp": {
+"formula": "C46 H72 N12 O4",
+"formula_weight": 857.142,
+"name": "2,7-bis[3-(4-methylpiperazin-1-yl)propyl]-4,9-bis{[3-(4-methylpiperazin-1-yl)propyl]amino}benzo[lmn][3,8]phenanthroline-1,3,6,8(2H,7H)-tetrone",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CN1CCN(CC1)CCCNc2cc3c4c5c2C(=O)N(C(=O)c5cc(c4C(=O)N(C3=O)CCCN6CCN(CC6)C)NCCCN7CCN(CC7)C)CCCN8CCN(CC8)C"
+}
+},
+"QUL": {
+"rcsb_id": "QUL",
+"chem_comp": {
+"formula": "C21 H24 N4",
+"formula_weight": 332.442,
+"name": "N,N-diethyl-N'-(10H-indolo[3,2-b]quinolin-11-yl)ethane-1,2-diamine",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CCN(CC)CCNc1c2ccccc2nc3c1[nH]c4c3cccc4"
+}
+},
+"QUE": {
+"rcsb_id": "QUE",
+"chem_comp": {
+"formula": "C15 H10 O7",
+"formula_weight": 302.236,
+"name": "3,5,7,3',4'-PENTAHYDROXYFLAVONE",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1cc(c(cc1C2=C(C(=O)c3c(cc(cc3O2)O)O)O)O)O"
+}
+},
+"QHL": {
+"rcsb_id": "QHL",
+"chem_comp": {
+"formula": "C39 H21 N13 Ru",
+"formula_weight": 772.741,
+"name": "delta-[Ru(tap2-dppz-CN)]2+",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1cc2c3c(c4ccc[n+]5c4c2[n+](c1)[Ru]567([n+]8ccnc9c8c1[n+]6ccnc1cc9)[n+]1ccnc2c1c1[n+]7ccnc1cc2)nc1cc(ccc1n3)C#N"
+}
+},
+"Q3Z": {
+"rcsb_id": "Q3Z",
+"chem_comp": {
+"formula": "C20 H17 Cl N5 O4 Pt",
+"formula_weight": 621.911,
+"name": "Pt(NH3)2(2-(pyridin-4-ylmethyl)benzo-[lmn][3,8]phenanthroline-1,3,6,8(2H,7H)-tetraone)",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1cc2c3c(ccc4c3c1C(=O)NC4=O)C(=O)N(C2=O)CC5=CC=[N](C=C5)[Pt]([NH3])([NH3])Cl"
+}
+},
+"PYN": {
+"rcsb_id": "PYN",
+"chem_comp": {
+"formula": "C27 H33 N5 O2",
+"formula_weight": 459.583,
+"name": "3-PYRROLIDIN-1-YL-N-[6-(3-PYRROLIDIN-1-YL-PROPIONYLAMINO)-ACRIDIN-3-YL]-PROPIONAMIDE",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1cc(cc2c1cc3ccc(cc3n2)NC(=O)CCN4CCCC4)NC(=O)CCN5CCCC5"
+}
+},
+"PQ3": {
+"rcsb_id": "PQ3",
+"chem_comp": {
+"formula": "C34 H26 N6 O2",
+"formula_weight": 550.609,
+"name": "N2,N9-bis(1-methylquinolin-3-yl)-1,10-phenanthroline-2,9-dicarboxamide",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "C[n+]1cc(cc2c1cccc2)NC(=O)c3ccc4ccc5ccc(nc5c4n3)C(=O)Nc6cc7ccccc7[n+](c6)C"
+}
+},
+"POH": {
+"rcsb_id": "POH",
+"chem_comp": {
+"formula": "C44 H38 N8",
+"formula_weight": 678.826,
+"name": "(1Z,4Z,9Z,15Z)-5,10,15,20-tetrakis(1-methylpyridin-1-ium-4-yl)-21,23-dihydroporphyrin",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "C[n+]1ccc(cc1)c2c3ccc([nH]3)c(c4nc(c(c5ccc([nH]5)c(c6nc2C=C6)c7cc[n+](cc7)C)c8cc[n+](cc8)C)C=C4)c9cc[n+](cc9)C"
+}
+},
+"PCG": {
+"rcsb_id": "PCG",
+"chem_comp": {
+"formula": "C10 H12 N5 O7 P",
+"formula_weight": 345.205,
+"name": "CYCLIC GUANOSINE MONOPHOSPHATE",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1nc2c(n1C3C(C4C(O3)COP(=O)(O4)O)O)N=C(NC2=O)N"
+}
+},
+"P5R": {
+"rcsb_id": "P5R",
+"chem_comp": {
+"formula": "C34 H70 O18",
+"formula_weight": 766.909,
+"name": "2-[2-[2-[2-[2-[2-[2-[2-[2-[2-[2-[2-[2-[2-[2-[2-(2-hydroxyethyloxy)ethoxy]ethoxy]ethoxy]ethoxy]ethoxy]ethoxy]ethoxy]ethoxy]ethoxy]ethoxy]ethoxy]ethoxy]ethoxy]ethoxy]ethoxy]ethanol",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "C(COCCOCCOCCOCCOCCOCCOCCOCCOCCOCCOCCOCCOCCOCCOCCOCCO)O"
+}
+},
+"NUF": {
+"rcsb_id": "NUF",
+"chem_comp": {
+"formula": "C34 H38 F2 N4 Ni O4",
+"formula_weight": 663.38,
+"name": "[2,2'-{(4,5-difluorobenzene-1,2-diyl)bis[(nitrilo-kappaN)methylylidene]}bis{5-[2-(piperidin-1-yl)ethoxy]phenolato-kappa O}(2-)]nickel (II)",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1cc2c(cc1OCCN3CCCCC3)O[Ni]45[N](=C2)c6cc(c(cc6[N]4=Cc7ccc(cc7O5)OCCN8CCCCC8)F)F"
+}
+},
+"NCQ": {
+"rcsb_id": "NCQ",
+"chem_comp": {
+"formula": "C31 H41 N5 O2",
+"formula_weight": 515.69,
+"name": "3,6-Bis[3-(azepan-1-yl)propionamido]acridine",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1cc(cc2c1cc3ccc(cc3n2)NC(=O)CCN4CCCCCC4)NC(=O)CCN5CCCCCC5"
+}
+},
+"NCL": {
+"rcsb_id": "NCL",
+"chem_comp": {
+"formula": "C31 H41 N5 O2",
+"formula_weight": 515.69,
+"name": "3,6-Bis{3-(3-[(3R)-methylpiperidino)]propionamido}acridine",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CC1CCCN(C1)CCC(=O)Nc2ccc3cc4ccc(cc4nc3c2)NC(=O)CCN5CCCC(C5)C"
+}
+},
+"NCK": {
+"rcsb_id": "NCK",
+"chem_comp": {
+"formula": "C31 H41 N5 O2",
+"formula_weight": 515.69,
+"name": "3,6-Bis[3-(4-methylpiperidino)propionamido]acridine",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CC1CCN(CC1)CCC(=O)Nc2ccc3cc4ccc(cc4nc3c2)NC(=O)CCN5CCC(CC5)C"
+}
+},
+"NCJ": {
+"rcsb_id": "NCJ",
+"chem_comp": {
+"formula": "C31 H41 N5 O2",
+"formula_weight": 515.69,
+"name": "3,6-Bis{3-[(2R)-2-methylpiperidino)]propionamido}acridine",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CC1CCCCN1CCC(=O)Nc2ccc3cc4ccc(cc4nc3c2)NC(=O)CCN5CCCCC5C"
+}
+},
+"NCI": {
+"rcsb_id": "NCI",
+"chem_comp": {
+"formula": "C33 H45 N5 O2",
+"formula_weight": 543.743,
+"name": "3,6-Bis{3-[(2R)-(2-ethylpiperidino)]propionamido}acridine",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CCC1CCCCN1CCC(=O)Nc2ccc3cc4ccc(cc4nc3c2)NC(=O)CCN5CCCCC5CC"
+}
+},
+"NCE": {
+"rcsb_id": "NCE",
+"chem_comp": {
+"formula": "C27 H33 N5 O4",
+"formula_weight": 491.582,
+"name": "3,6-Bis[(3-morpholinopropionamido)] acridine",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1cc(cc2c1cc3ccc(cc3n2)NC(=O)CCN4CCOCC4)NC(=O)CCN5CCOCC5"
+}
+},
+"NC5": {
+"rcsb_id": "NC5",
+"chem_comp": {
+"formula": "C33 H45 N5 O2",
+"formula_weight": 543.743,
+"name": "3-[(2R)-2-ethylpiperidin-1-yl]-N-[6-({3-[(2S)-2-ethylpiperidin-1-yl]propanoyl}amino)acridin-3-yl]propanamide",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CCC1CCCCN1CCC(=O)Nc2ccc3cc4ccc(cc4nc3c2)NC(=O)CCN5CCCCC5CC"
+}
+},
+"MM0": {
+"rcsb_id": "MM0",
+"chem_comp": {
+"formula": "C28 H30 N4",
+"formula_weight": 422.565,
+"name": "N,N'-(dibenzo[b,j][1,7]phenanthroline-2,10-diyldimethanediyl)dipropan-1-amine",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CCCNCc1ccc2c(c1)cc3ccc4c(c3n2)cc5cc(ccc5n4)CNCCC"
+}
+},
+"LWQ": {
+"rcsb_id": "LWQ",
+"chem_comp": {
+"formula": "C27 H23 N5 O2",
+"formula_weight": 449.504,
+"name": "~{N}2,~{N}6-bis(1-methylquinolin-1-ium-3-yl)pyridine-2,6-dicarboxamide",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "C[n+]1cc(cc2c1cccc2)NC(=O)c3cccc(n3)C(=O)Nc4cc5ccccc5[n+](c4)C"
+}
+},
+"LNF": {
+"rcsb_id": "LNF",
+"chem_comp": {
+"formula": "C32 H38 N4 O",
+"formula_weight": 494.67,
+"name": "diethyl-[3-[[4-(4,5,9-trimethyl-10H-indolo[3,2-b]quinolin-5-ium-11-yl)phenyl]carbonylamino]propyl]azanium",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CC[NH+](CC)CCCNC(=O)c1ccc(cc1)c2c3cccc(c3[n+](c4c2[nH]c5c4cccc5C)C)C"
+}
+},
+"LKO": {
+"rcsb_id": "LKO",
+"chem_comp": {
+"formula": "C27 H25 N2 O4",
+"formula_weight": 441.498,
+"name": "16,17-dimethoxy-21-(2-pyridin-4-ylethyl)-5,7-dioxa-13$l^{4}-azapentacyclo[11.8.0.0^{2,10}.0^{4,8}.0^{15,20}]henicosa-1(13),2,4(8),9,14,16,18,20-octaene",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "COc1ccc2c(c1OC)c[n+]3c(c2CCc4ccncc4)-c5cc6c(cc5CC3)OCO6"
+}
+},
+"LG1": {
+"rcsb_id": "LG1",
+"chem_comp": {
+"formula": "C22 H17 F2 N2",
+"formula_weight": 347.381,
+"name": "3,11-DIFLUORO-6,8,13-TRIMETHYL-8H-QUINO[4,3,2-KL]ACRIDIN-13-IUM",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "Cc1cc2c3cc(ccc3[n+](c-4c2c(c1)N(c5c4cc(cc5)F)C)C)F"
+}
+},
+"L2H": {
+"rcsb_id": "L2H",
+"chem_comp": {
+"formula": "C32 H34 N10 O8",
+"formula_weight": 686.675,
+"name": "(12S,27S)-12,27-bis(4-aminobutyl)-4,30-dimethyl-3,7,14,18,22,29-hexaoxa-11,26,31,32,33,34,35,36-octaazaheptacyclo[26.2.\n1.1~2,5~.1~6,9~.1~13,16~.1~17,20~.1~21,24~]hexatriaconta-1(30),2(36),4,6(35),8,13(34),15,17(33),19,21(32),23,28(31)-dode\ncaene-10,25-dione",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "Cc1c-2nc(o1)-c3c(oc(n3)C(NC(=O)c4coc(n4)-c5coc(n5)-c6coc(n6)C(NC(=O)c7coc2n7)CCCCN)CCCCN)C"
+}
+},
+"KVY": {
+"rcsb_id": "KVY",
+"chem_comp": {
+"formula": "C22 H28 N8 O4",
+"formula_weight": 468.509,
+"name": "4-amino-1-methyl-N-{1-methyl-5-[(1-methyl-5-{[3-(methylamino)-3-oxopropyl]carbamoyl}-1H-pyrrol-3-yl)carbamoyl]-1H-pyrrol-3-yl}-1H-pyrrole-2-carboxamide",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CNC(=O)CCNC(=O)c1cc(cn1C)NC(=O)c2cc(cn2C)NC(=O)c3cc(cn3C)N"
+}
+},
+"KSB": {
+"rcsb_id": "KSB",
+"chem_comp": {
+"formula": "C39 H21 N13 Ru",
+"formula_weight": 772.741,
+"name": "lambda-[Ru(tap2-dppz-CN)]2+",
+"type": "D-beta-peptide, C-gamma linking"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1cc2c3c(c4ccc[n+]5c4c2[n+](c1)[Ru]567([n+]8ccnc9c8c1[n+]6ccnc1cc9)[n+]1ccnc2c1c1[n+]7ccnc1cc2)nc1cc(ccc1n3)C#N"
+}
+},
+"KQT": {
+"rcsb_id": "KQT",
+"chem_comp": {
+"formula": "C28 H27 N2 O4",
+"formula_weight": 455.525,
+"name": "Berberine",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "COc1ccc2c(c1OC)c[n+]3c(c2CCCc4ccncc4)-c5cc6c(cc5CC3)OCO6"
+}
+},
+"KPT": {
+"rcsb_id": "KPT",
+"chem_comp": {
+"formula": "C19 H14 N O4",
+"formula_weight": 320.319,
+"name": "6,7-dihydro[1,3]dioxolo[4,5-g][1,3]dioxolo[7,8]isoquino[3,2-a]isoquinolin-5-ium",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1cc2c(c3c1cc-4[n+](c3)CCc5c4cc6c(c5)OCO6)OCO2"
+}
+},
+"K0F": {
+"rcsb_id": "K0F",
+"chem_comp": {
+"formula": "C29 H29 N2 O4",
+"formula_weight": 469.552,
+"name": "16,17-dimethoxy-21-(4-pyridin-4-ylbutyl)-5,7-dioxa-13$l^{4}-azapentacyclo[11.8.0.0^{2,10}.0^{4,8}.0^{15,20}]henicosa-1(21),2(10),3,8,13,15,17,19-octaene",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "COc1ccc2c(c1OC)c[n+]3c(c2CCCCc4ccncc4)-c5cc6c(cc5CC3)OCO6"
+}
+},
+"JOC": {
+"rcsb_id": "JOC",
+"chem_comp": {
+"formula": "C42 H54 O20",
+"formula_weight": 878.866,
+"name": "Trioxacarcin A, bound form",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "Cc1cc2c(c(c3c(c2OC)C(CC(C3=O)O)OC4CC(C(C(O4)C)OC(=O)C)(C)O)O)c5c1C6C7C(O5)(C(C(O6)(O7)C(OC)OC)(C)O)OC8CC(C(C(O8)C)(C(=O)C)O)O"
+}
+},
+"SPK": {
+"rcsb_id": "SPK",
+"chem_comp": {
+"formula": "C10 H30 N4",
+"formula_weight": 206.372,
+"name": "SPERMINE (FULLY PROTONATED FORM)",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "C(CC[NH2+]CCC[NH3+])C[NH2+]CCC[NH3+]"
+}
+},
+"SPM": {
+"rcsb_id": "SPM",
+"chem_comp": {
+"formula": "C10 H26 N4",
+"formula_weight": 202.34,
+"name": "SPERMINE",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "C(CCNCCCN)CNCCCN"
+}
+},
+"THM": {
+"rcsb_id": "THM",
+"chem_comp": {
+"formula": "C10 H14 N2 O5",
+"formula_weight": 242.229,
+"name": "THYMIDINE",
+"type": "DNA OH 5 prime terminus"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CC1=CN(C(=O)NC1=O)C2CC(C(O2)CO)O"
+}
+},
+"WAM": {
+"rcsb_id": "WAM",
+"chem_comp": {
+"formula": "C20 H19 N2 O3",
+"formula_weight": 335.376,
+"name": "2-[(~{E})-2-(3-methoxy-4-oxidanyl-phenyl)ethenyl]-1-methyl-quinoline-4-carboxamide",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "C[n+]1c2ccccc2c(cc1C=Cc3ccc(c(c3)OC)O)C(=O)N"
+}
+},
+"X5R": {
+"rcsb_id": "X5R",
+"chem_comp": {
+"formula": "C15 H12 F2 N2 O4",
+"formula_weight": 322.264,
+"name": "methyl (2E)-3-{(4Z)-4-[(3,5-difluoro-4-hydroxyphenyl)methylidene]-1-methyl-5-oxo-4,5-dihydro-1H-imidazol-2-yl}prop-2-enoate",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CN1C(=NC(=Cc2cc(c(c(c2)F)O)F)C1=O)C=CC(=O)OC"
+}
+},
+"YSQ": {
+"rcsb_id": "YSQ",
+"chem_comp": {
+"formula": "C29 H25 N7 O2",
+"formula_weight": 503.555,
+"name": "4,4'-{pyridine-2,6-diylbis[carbonyl-(1E)-hydrazin-2-yl-1-ylidene-(E)-methanylylidene]}bis(1-methylquinolin-1-ium)",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "C[n+]1ccc(c2c1cccc2)C=NNC(=O)c3cccc(n3)C(=O)NN=Cc4cc[n+](c5c4cccc5)C"
+}
+},
+"V4A": {
+"rcsb_id": "V4A",
+"chem_comp": {
+"formula": "C22 H16 N8 Pt",
+"formula_weight": 587.494,
+"name": "Platinum(II) bis[3-(pyridin-2-yl)-[1,2,4]triazolo[4,3-a]pyridine]",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "C1=CC2=[N](C=C1)[Pt+2]3([N]4=C(C=CC=C4)C5=[N]3N=C6N5C=CC=C6)[N]7=C2N8C=CC=CC8=N7"
+}
+},
+"T5E": {
+"rcsb_id": "T5E",
+"chem_comp": {
+"formula": "C50 H80 N12 O4",
+"formula_weight": 913.248,
+"name": "2,7-bis[4-(4-methylpiperazin-1-yl)butyl]-4,9-bis{[4-(4-methylpiperazin-1-yl)butyl]amino}benzo[lmn][3,8]phenanthroline-1\n,3,6,8(2H,7H)-tetrone",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "CN1CCN(CC1)CCCCNc2cc3c4c5c2C(=O)N(C(=O)c5cc(c4C(=O)N(C3=O)CCCCN6CCN(CC6)C)NCCCCN7CCN(CC7)C)CCCCN8CCN(CC8)C"
+}
+},
+"SNS": {
+"rcsb_id": "SNS",
+"chem_comp": {
+"formula": "C27 H31 F2 N5 O2",
+"formula_weight": 495.564,
+"name": "3,6-bis(3-(3'-(S)-fluoropyrrolindino)propionamido)acridine",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "c1cc(cc2c1cc3ccc(cc3n2)NC(=O)CCN4CCC(C4)F)NC(=O)CCN5CCC(C5)F"
+}
+},
+"RUL": {
+"rcsb_id": "RUL",
+"chem_comp": {
+"formula": "C64 H44 N14 Ru2",
+"formula_weight": 1211.268,
+"name": "tetrakis(2,2'-bipyridine-kappa~2~N~1~,N~1'~)(mu-tetrapyrido[3,2-a:2',3'-c:3'',2''-h:2''',3'''-j]phenazine-1kappa~2~N~4~,N~5~:2kappa~2~N~13~,N~14~)diruthenium(4+)",
+"type": "non-polymer"
+},
+"rcsb_chem_comp_descriptor": {
+"SMILES": "C1=CC=[N]2C(=C1)C3=CC=CC=[N]3[Ru+2]245([N]6=C7C(=CC=C6)c8c(nc9c1c2c3c(c9n8)C=CC=[N]3[Ru+2]36([N]2=CC=C1)([N]1=C(C=CC=C1)C1=[N]3C=CC=C1)[N]1=C(C=CC=C1)C1=[N]6C=CC=C1)C1=CC=C[N]4=C17)[N]1=CC=CC=C1C1=CC=CC=[N]51"
+}
+}
+}

@@ -1,0 +1,79 @@
+comp_id	name	mw	inchikey	n_pdb_entries	pdb_entries	chembl_ids	n_activities	activity_types	match_level
+0DX	4,9-bis{[3-(4-methylpiperazin-1-yl)propyl]amino}-2,7-bis[3-(morpholin-4-yl)propyl]benzo[lmn][3,8]phenanthroline-1,3,6,8(2H,7H)-tetrone	831.058	JOVJRDSWNCUWBX-UHFFFAOYSA-N	2	3UYH;4DA3	CHEMBL2335138	21	Activity;Delta Tm;Kd	stereo
+0K8	Ruthenium bis-(phenanthroline) 12,17-dihydro-naphthodipyridophenazine-12,17-dione	873.88	LEJPQQFNZLHEQD-UHFFFAOYSA-N	2	7OTB;8P6B		0		none
+2FJ	tetrakis(2,2'-bipyridine-kappa~2~N~1~,N~1'~)(mu-tetrapyrido[3,2-a:2',3'-c:3'',2''-h:2''',3'''-j]phenazine-1kappa~2~N~4~,N~5~:2kappa~2~N~13~,N~14~)diruthenium(4+) L enantiomer	1211.268	CUPZTUKKQZECGK-UHFFFAOYSA-N	1	2MCO		0		none
+2ZY	(5Z)-5-(3,5-difluoro-4-hydroxybenzylidene)-2-methyl-3-(2,2,2-trifluoroethyl)-3,5-dihydro-4H-imidazol-4-one	320.215	AWYCLBWNRONMQC-WMZJFQQLSA-N	3	8FHV;8FHX;8FI2		0		none
+50B	13-diphenylalkyl Berberine	544.659	GTWMZDSMZWCFBR-UHFFFAOYSA-N	1	5CDB	CHEMBL3139982	1	Ka	stereo
+51O	Au(caffein-2-ylidene)2	613.401	KFEAJSOESINENJ-UHFFFAOYSA-N	1	5CCW		0		none
+5L1	11,13-bis(fluoranyl)-8,8-bis(1-methyl-3-pyridin-2-yl-imidazol-2-yl)-7$l^{4}-aza-8$l^{4}-platinatricyclo[7.4.0.0^{2,7}]trideca-1(9),2(7),3,5,10,12-hexaene	703.623	FDPPYBJHBKBISN-UHFFFAOYSA-N	1	7V3T		0		none
+61Q	4-(3-aminopropoxy)-8-({[4-(3-aminopropoxy)-8-({[4-(3-aminopropoxy)-8-({[4-(3-aminopropoxy)-8-nitroquinolin-2-yl]carbonyl}amino)quinolin-2-yl]carbonyl}amino)quinolin-2-yl]carbonyl}amino)quinoline-2-carboxylic acid	1021.043	PDPDTUNURBJNEI-UHFFFAOYSA-N	1	5HIX		0		none
+6XM	8,12-bis(2-morpholinoethyl)-8H-benzo[ij]xantheno[1,9,8-cdef][2,7]naphthyridin-12-iumhexafluorophosphate	510.627	JDODSALIMITEDK-UHFFFAOYSA-N	1	5LIG		0		none
+747	(5Z)-5-[(3,5-difluoro-4-hydroxyphenyl)methylidene]-2-[(E)-(hydroxyimino)methyl]-3-methyl-3,5-dihydro-4H-imidazol-4-one	281.215	MZFHSQVSFUWKDU-TUUOAFJKSA-N	3	8FHZ;8FI1;8FI7		0		none
+7U0	4-(2-azanylethoxy)-N2,N6-bis[4-(2-pyrrolidin-1-ylethoxy)quinolin-2-yl]pyridine-2,6-dicarboxamide	704.817	ZNJSVFXFCLLIKA-UHFFFAOYSA-N	1	7X2Z		0		none
+7V5	~{N}-(5~{H}-indolo[3,2-b]quinolin-11-yl)-~{N}',~{N}'-dimethyl-propane-1,3-diamine	320.431	CTDCVGDSVHUYMA-UHFFFAOYSA-P	1	7PNG	CHEMBL219728	36	Activity;Delta Tm;IC50;Inhibition;Ka;Kd;Selectivity ratio	stereo
+7V8	4-(2-azanylethoxy)-N2,N6-bis[4-(2-azanylethoxy)quinolin-2-yl]pyridine-2,6-dicarboxamide	596.636	VGHSATQVJCTKEF-UHFFFAOYSA-N	2	7X3A;9JX5	CHEMBL2349416	3	Ratio;deltaTm	stereo
+7VE	4-[[1-[3-[(17-methoxy-5,7-dioxa-13-azoniapentacyclo[11.8.0.0^{2,10}.0^{4,8}.0^{15,20}]henicosa-1(21),2(10),3,8,13,15,17,19-octaen-16-yl)oxy]propyl]triazol-4-yl]methoxy]benzenesulfonamide	616.664	ZPZQYKHNQSCVCG-UHFFFAOYSA-N	1	7PNL		0		none
+97U	(2~{S})-2-[[(3~{R})-5-chloranyl-3-methyl-8-oxidanyl-1-oxidanylidene-3,4-dihydroisochromen-7-yl]carbonylamino]-3-phenyl-propanoic acid	403.813	RWQKHEORZBHNRI-BMIGLBTASA-N	1	7W9N		0		none
+9F0	4-[1-(2,5,8-triazonia-1$l^4-platinabicyclo[3.3.0]octan-1-yl)pyridin-1-ium-4-yl]-N,N-bis[4-[1-(2,5,8-triazonia-1$l^4-platinabicyclo[3.3.0]octan-1-yl)pyridin-1-ium-4-yl]phenyl]aniline	1371.303	HWOQXVGDGHJZJY-UHFFFAOYSA-N	2	5Z80;5Z8F		0		none
+9WP	4-[(azepan-1-yl)methyl]-5-hydroxy-2-methyl-N-[4-(trifluoromethyl)phenyl]-1-benzofuran-3-carboxamide	446.462	CCAKHVBCBLIIEV-UHFFFAOYSA-N	1	5W77	CHEMBL5172233	3	Delta Tm;Ka	stereo
+A1AVT	(5S)-6-oxo-6H-dipyrido[1,2-b:1',2'-j]quinolizino[3,2-f][2,8]phenanthroline-12,19-diium	399.443	XPULADKVNXYMFV-UHFFFAOYSA-N	2	9C73;9E8E		0		none
+A1EIH	(2~{Z})-2-[(1,2-dimethylquinolin-1-ium-4-yl)methylidene]-3-(3-pyrrolidin-1-ium-1-ylpropyl)-1,3-benzothiazole	417.609	LMLSIKADABVQQP-UHFFFAOYSA-O	1	9L4E		0		none
+A1EOB	Pidnarulex	513.614	XGPBJCHFROADCK-UHFFFAOYSA-N	1	26JT		0		none
+A1EOV	2-[(3~{a}~{R},6~{a}~{S})-2-methyl-1,3,3~{a},4,6,6~{a}-hexahydropyrrolo[3,4-c]pyrrol-5-yl]-~{N}-[(5-methylpyrazin-2-yl)methyl]-5-oxidanylidene-[1,3]benzothiazolo[3,2-a][1,8]naphthyridine-6-carboxamide	525.625	KJAFGGSRXHIQPT-HDICACEKSA-N	1	26JR		0		none
+AUZ	bis(m2-Oxo)-bis(2-methyl-2,2'-bipyridine)-di-gold(iii)	794.406	GICNHPJNXLRXOX-UHFFFAOYSA-N	1	5MVB		0		none
+BER	BERBERINE	336.361	YBHILYKTIRIUTE-UHFFFAOYSA-N	9	3R6R;6JWD;7MSV;7N7D;7N7E;7X8M;8ZW3;9JO1;9KG8	CHEMBL295124	45	Activity;DC50;Delta Tm;Ka;Kd	stereo
+BO6	3,6-bis[(E)-2-(1-methylpyridin-1-ium-4-yl)ethenyl]-9H-carbazole	403.518	LXYNXOVLEQWDLL-UHFFFAOYSA-O	2	6JJ0;6O2L		0		none
+BRA	9-[4-(n,n-dimethylamino)phenylamino]-3,6-bis(3-pyrrolidinopropionamido) acridine	593.762	RKPYSYRMIXRZJT-UHFFFAOYSA-N	1	3CE5	CHEMBL336434	60	Activity;Delta Tm;EC50;Ki;Ratio;Tm;deltaTm	stereo
+CUF	[2,2'-{(4,5-difluorobenzene-1,2-diyl)bis[(nitrilo-kappaN)methylylidene]}bis{5-[2-(piperidin-1-yl)ethoxy]phenolato-kappaO}(2-)]copper (II)	668.233	AXRKNIOXRLONLO-OHUAMDITSA-L	1	3QSC		0		none
+D6F	4,4',4''-(nitrilotris(benzene-4,1-diyl))tris(1-ethylpyridin-1-ium) iodide	563.754	GYPMVNLFLRHFFL-UHFFFAOYSA-N	2	6KFI;6KFJ		0		none
+DM1	DAUNOMYCIN	527.52	STQGQHZAVUOBTE-VGBVRHCVSA-N	2	1O0K;3TVB	CHEMBL178	3	Activity;Kb	stereo
+DM2	DOXORUBICIN	543.519	AOJJSUZBOXZQNB-TZSSRYMLSA-N	2	6KN4;7CSK	CHEMBL53463	1	Activity	stereo
+DM6	4'-EPIDOXORUBICIN	544.527	AOJJSUZBOXZQNB-VTZDEGQISA-O	2	6KXZ;7CPS	CHEMBL417	56	Activity;Delta Tm;KSV;Kb;Kq;Tm;deltaA	stereo
+DMY	DISTAMYCIN A	481.508	UPBAOYRENQEPJO-UHFFFAOYSA-N	1	2JT7		0		none
+EL9	cyclometalated-carbene platinum(II) complex	544.435	MSOPGFNQFJYXDN-UHFFFAOYSA-N	1	6LNZ		0		none
+EWV	Epiberberine	336.361	FPJQGFLUORYYPE-UHFFFAOYSA-N	1	6CCW		0		none
+FTQ	bis(1-butyl-3-methyl-imidazol-2-yl)gold	473.387	FFSJHSCTXAIXRK-UHFFFAOYSA-N	1	6H5R		0		none
+H9C	Bis(1,10-phenanthroline)platinum(II)	555.489	PMTHRTGZYZUPOQ-UHFFFAOYSA-N	2	8YU3;9B6Z		0		none
+I6K	2,4,6-tris (2-pyrimidyl)-1,3,5-triazine gold(III) complex	547.712	OMUSLKQLSBGRIK-UHFFFAOYSA-M	1	7QVQ		0		none
+J70	Pt(diethylenetriamine)(2-(pyridin-4-ylmethyl)benzo[lmn][3,8]phenanthroline-1,3,6,8(2H,7H)-tetraone)	655.563	RHZLCJDDMRMAMB-UHFFFAOYSA-N	1	7EL7		0		none
+JOC	Trioxacarcin A, bound form	878.866	PIWJWGPLBZINMG-NVJOEFDOSA-N	1	8GP7		0		none
+K0F	16,17-dimethoxy-21-(4-pyridin-4-ylbutyl)-5,7-dioxa-13$l^{4}-azapentacyclo[11.8.0.0^{2,10}.0^{4,8}.0^{15,20}]henicosa-1(21),2(10),3,8,13,15,17,19-octaene	469.552	YAGGXYGFEKMOOG-UHFFFAOYSA-N	1	7ZUR		0		none
+KPT	6,7-dihydro[1,3]dioxolo[4,5-g][1,3]dioxolo[7,8]isoquino[3,2-a]isoquinolin-5-ium	320.319	XYHOBCMEDLZUMP-UHFFFAOYSA-N	4	4P1D;7X8O;8Y2R;9DQE	CHEMBL362071	39	Activity;DC50;EC50;Kd;Ratio EC50	stereo
+KQT	Berberine	455.525	QVKHJFYKHMGTFF-UHFFFAOYSA-N	1	6S15	CHEMBL4637310	22	Activity;K;Ka;TdeltaS;deltaG;deltaH;deltaTm	stereo
+KSB	lambda-[Ru(tap2-dppz-CN)]2+	772.741	HNFPSJMHTKCUIN-UHFFFAOYSA-N	1	5LS8		0		none
+KVY	4-amino-1-methyl-N-{1-methyl-5-[(1-methyl-5-{[3-(methylamino)-3-oxopropyl]carbamoyl}-1H-pyrrol-3-yl)carbamoyl]-1H-pyrrol-3-yl}-1H-pyrrole-2-carboxamide	468.509	HXPHNDLDCCQYDB-UHFFFAOYSA-N	1	2KVY		0		none
+L2H	(12S,27S)-12,27-bis(4-aminobutyl)-4,30-dimethyl-3,7,14,18,22,29-hexaoxa-11,26,31,32,33,34,35,36-octaazaheptacyclo[26.2. 1.1~2,5~.1~6,9~.1~13,16~.1~17,20~.1~21,24~]hexatriaconta-1(30),2(36),4,6(35),8,13(34),15,17(33),19,21(32),23,28(31)-dode caene-10,25-dione	686.675	VFOYOVBIUSPROZ-ROUUACIJSA-N	1	2MB3		0		none
+LG1	3,11-DIFLUORO-6,8,13-TRIMETHYL-8H-QUINO[4,3,2-KL]ACRIDIN-13-IUM	347.381	FJUYVGXXNUNWDT-UHFFFAOYSA-N	2	1NZM;8TWH		0		none
+LKO	16,17-dimethoxy-21-(2-pyridin-4-ylethyl)-5,7-dioxa-13$l^{4}-azapentacyclo[11.8.0.0^{2,10}.0^{4,8}.0^{15,20}]henicosa-1(13),2,4(8),9,14,16,18,20-octaene	441.498	RNEIDRUOMNDERD-UHFFFAOYSA-N	1	8AAD		0		none
+LNF	diethyl-[3-[[4-(4,5,9-trimethyl-10H-indolo[3,2-b]quinolin-5-ium-11-yl)phenyl]carbonylamino]propyl]azanium	494.67	WLKGFBFIAFQINR-UHFFFAOYSA-P	1	8ABN	CHEMBL5208631	2	Delta Tm	stereo
+LOC	N-[(7S)-1,2,3,10-tetramethoxy-9-oxo-6,7-dihydro-5H-benzo[d]heptalen-7-yl]ethanamide	399.437	IAKHMKGGTNLKSZ-INIZCTEOSA-N	1	6JWE		0		none
+LWQ	~{N}2,~{N}6-bis(1-methylquinolin-1-ium-3-yl)pyridine-2,6-dicarboxamide	449.504	KPOOEJJPTYXNTN-UHFFFAOYSA-P	2	6SX3;9GVV		0		none
+MM0	N,N'-(dibenzo[b,j][1,7]phenanthroline-2,10-diyldimethanediyl)dipropan-1-amine	422.565	BAQHAHCFORIMOQ-UHFFFAOYSA-N	1	2JWQ		0		none
+MMP	N-METHYLMESOPORPHYRIN	580.716	YNWHQWMCLCANDI-YIYRCNGCSA-N	10	4FXM;4G0F;6P45;6PNK;8D78;8D79;8EBO;8EDP;8TAA;9P3A		0		none
+NC5	3-[(2R)-2-ethylpiperidin-1-yl]-N-[6-({3-[(2S)-2-ethylpiperidin-1-yl]propanoyl}amino)acridin-3-yl]propanamide	543.743	ZWPUGYBFVBXUSX-ISILISOKSA-N	1	3EUI		0		none
+NCE	3,6-Bis[(3-morpholinopropionamido)] acridine	491.582	PKCWQSROJQAQMV-UHFFFAOYSA-N	1	3EM2		0		none
+NCI	3,6-Bis{3-[(2R)-(2-ethylpiperidino)]propionamido}acridine	543.743	ZWPUGYBFVBXUSX-FQLXRVMXSA-N	2	3EQW;3EUI		0		none
+NCJ	3,6-Bis{3-[(2R)-2-methylpiperidino)]propionamido}acridine	515.69	AFTOIBDEHJTNKF-DHIUTWEWSA-N	1	3ERU		0		none
+NCK	3,6-Bis[3-(4-methylpiperidino)propionamido]acridine	515.69	BQDBDQOPOGFTHF-UHFFFAOYSA-N	1	3ES0		0		none
+NCL	3,6-Bis{3-(3-[(3R)-methylpiperidino)]propionamido}acridine	515.69	JGEGKUSUCAFTEW-DHIUTWEWSA-N	1	3ET8		0		none
+NCQ	3,6-Bis[3-(azepan-1-yl)propionamido]acridine	515.69	MSWYQCALXGGGBX-UHFFFAOYSA-N	1	3EUM		0		none
+NII	2,7-bis[3-(dimethylamino)propyl]-4,9-bis[(3-hydroxypropyl)amino]benzo[lmn][3,8]phenanthroline-1,3,6,8(2H,7H)-tetrone	582.691	XRDZCSQPAUGHQH-UHFFFAOYSA-N	2	3CCO;3CDM	CHEMBL402205	1	Delta Tm	stereo
+NUF	[2,2'-{(4,5-difluorobenzene-1,2-diyl)bis[(nitrilo-kappaN)methylylidene]}bis{5-[2-(piperidin-1-yl)ethoxy]phenolato-kappa O}(2-)]nickel (II)	663.38	KYJUZDGNLQRIDM-OHUAMDITSA-L	1	3QSF		0		none
+POH	(1Z,4Z,9Z,15Z)-5,10,15,20-tetrakis(1-methylpyridin-1-ium-4-yl)-21,23-dihydroporphyrin	678.826	ABCGFHPGHXSVKI-LWQDQPMZSA-O	3	2A5R;2HRI;6KFL	CHEMBL65606	14	Activity;Delta Tm;K;Kd	stereo
+PQ3	N2,N9-bis(1-methylquinolin-3-yl)-1,10-phenanthroline-2,9-dicarboxamide	550.609	CTOLNXAGCUTHBW-UHFFFAOYSA-P	5	2MGN;7Z9L;8ABD;8R6H;9GVI	CHEMBL259739	2	deltaTm1/2	stereo
+PYN	3-PYRROLIDIN-1-YL-N-[6-(3-PYRROLIDIN-1-YL-PROPIONYLAMINO)-ACRIDIN-3-YL]-PROPIONAMIDE	459.583	WQSTTZVZUNIDBE-UHFFFAOYSA-N	1	1L1H	CHEMBL79900	1	Ki	stereo
+Q3Z	Pt(NH3)2(2-(pyridin-4-ylmethyl)benzo-[lmn][3,8]phenanthroline-1,3,6,8(2H,7H)-tetraone)	621.911	UYXQPFUHTLXJSZ-UHFFFAOYSA-M	1	8IJC		0		none
+QHL	delta-[Ru(tap2-dppz-CN)]2+	772.741	HNFPSJMHTKCUIN-UHFFFAOYSA-N	1	5LS8		0		none
+QUE	3,5,7,3',4'-PENTAHYDROXYFLAVONE	302.236	REFJWTPEDVJJIY-UHFFFAOYSA-N	2	2MS6;2N6C	CHEMBL50	6	Delta Tm;K	stereo
+QUL	N,N-diethyl-N'-(10H-indolo[3,2-b]quinolin-11-yl)ethane-1,2-diamine	332.442	BWWJYRDFOAYKCH-UHFFFAOYSA-N	1	2L7V	CHEMBL222252	5	Activity;Delta Tm	stereo
+R14	N,N'-[acridine-3,6-diylbis(1H-1,2,3-triazole-1,4-diylbenzene-3,1-diyl)]bis[3-(diethylamino)propanamide]	749.906	HZKPUBMHIBOFRM-UHFFFAOYSA-N	1	3QCR		0		none
+R8G	2,7-bis[3-(4-methylpiperazin-1-yl)propyl]-4,9-bis{[3-(4-methylpiperazin-1-yl)propyl]amino}benzo[lmn][3,8]phenanthroline-1,3,6,8(2H,7H)-tetrone	857.142	KISMKSDSZPCOMD-UHFFFAOYSA-N	2	3SC8;4DAQ	CHEMBL1269245	11	Activity;Delta Tm;Inhibition;deltaTm	stereo
+RKL	Ru(tap)2(dppz) complex	747.732	PIKVAZQLFXBUSD-UHFFFAOYSA-N	1	6RNL		0		none
+RNR	3,6-bis(3-(3'-(R)-fluoropyrrolindino)propionamido)acridine	495.564	LWWRDCOEZPEHNJ-NHCUHLMSSA-N	1	3NYP		0		none
+RUL	tetrakis(2,2'-bipyridine-kappa~2~N~1~,N~1'~)(mu-tetrapyrido[3,2-a:2',3'-c:3'',2''-h:2''',3'''-j]phenazine-1kappa~2~N~4~,N~5~:2kappa~2~N~13~,N~14~)diruthenium(4+)	1211.268	CUPZTUKKQZECGK-UHFFFAOYSA-N	1	2MCC		0		none
+SNS	3,6-bis(3-(3'-(S)-fluoropyrrolindino)propionamido)acridine	495.564	LWWRDCOEZPEHNJ-SFTDATJTSA-N	1	3NZ7		0		none
+T5E	2,7-bis[4-(4-methylpiperazin-1-yl)butyl]-4,9-bis{[4-(4-methylpiperazin-1-yl)butyl]amino}benzo[lmn][3,8]phenanthroline-1 ,3,6,8(2H,7H)-tetrone	913.248	ZQKCDGPBUJAXIX-UHFFFAOYSA-N	1	3T5E	CHEMBL1269246	4	Activity;deltaTm	stereo
+V4A	Platinum(II) bis[3-(pyridin-2-yl)-[1,2,4]triazolo[4,3-a]pyridine]	587.494	RJNZXUGUJQBFMV-UHFFFAOYSA-N	1	6XCL		0		none
+WAM	2-[(~{E})-2-(3-methoxy-4-oxidanyl-phenyl)ethenyl]-1-methyl-quinoline-4-carboxamide	335.376	VIXQOJJAMXIXBH-UHFFFAOYSA-O	2	7KBW;7KBX		0		none
+X5R	methyl (2E)-3-{(4Z)-4-[(3,5-difluoro-4-hydroxyphenyl)methylidene]-1-methyl-5-oxo-4,5-dihydro-1H-imidazol-2-yl}prop-2-enoate	322.264	LXQQJPJEYBZZSO-ZDVGJPJSSA-N	2	8FI0;8FI8		0		none
+YSQ	4,4'-{pyridine-2,6-diylbis[carbonyl-(1E)-hydrazin-2-yl-1-ylidene-(E)-methanylylidene]}bis(1-methylquinolin-1-ium)	503.555	CVURQMOLKNHXLB-UHFFFAOYSA-P	2	8G2N;8T8T		0		none

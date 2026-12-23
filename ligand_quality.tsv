@@ -1,0 +1,265 @@
+pdb_id	comp_id	chain	occupancy	RSCC	RSR	flags
+1L1H	PYN	A	1.0	0.904	0.079	ok
+1NZM	LG1	A				no_validation_data
+1NZM	LG1	B				no_validation_data
+1O0K	DM1	B	1.0	0.96	0.059	ok
+1O0K	DM1	C	1.0	0.965	0.055	ok
+1O0K	DM1	D	1.0	0.975	0.048	ok
+26JR	A1EOV	A				no_validation_data
+26JT	A1EOB	A				no_validation_data
+2A5R	POH	A				no_validation_data
+2HRI	POH	A	0.5	0.94	0.083	partial_occupancy
+2HRI	POH	A	0.5	0.943	0.072	partial_occupancy
+2JT7	DMY	A				no_validation_data
+2JT7	DMY	B				no_validation_data
+2JT7	DMY	E				no_validation_data
+2JT7	DMY	F				no_validation_data
+2JWQ	MM0	B				no_validation_data
+2JWQ	MM0	B				no_validation_data
+2KVY	KVY	A				no_validation_data
+2KVY	KVY	B				no_validation_data
+2KVY	KVY	C				no_validation_data
+2KVY	KVY	D				no_validation_data
+2L7V	QUL	A				no_validation_data
+2L7V	QUL	A				no_validation_data
+2MB3	L2H	A				no_validation_data
+2MCC	RUL	A				no_validation_data
+2MCO	2FJ	A				no_validation_data
+2MGN	PQ3	A				no_validation_data
+2MS6	QUE	C				no_validation_data
+2MS6	QUE	D				no_validation_data
+2N6C	QUE	A				no_validation_data
+2N6C	QUE	A				no_validation_data
+3CCO	NII	A	0.25	0.562	0.212	partial_occupancy;weak_density
+3CCO	NII	A	0.5	0.695	0.194	partial_occupancy;weak_density
+3CCO	NII	A	0.5	0.77	0.161	partial_occupancy;weak_density
+3CDM	NII	A	1.0	0.777	0.137	weak_density
+3CDM	NII	A	1.0	0.85	0.105	ok
+3CDM	NII	B	1.0	0.75	0.132	weak_density
+3CDM	NII	B	1.0	0.843	0.118	ok
+3CDM	NII	B	1.0	0.856	0.096	ok
+3CDM	NII	B	1.0	0.868	0.085	ok
+3CE5	BRA	A	1.0	0.955	0.072	ok
+3EM2	NCE	A	1.0	0.882	0.116	ok
+3EQW	NCI	A	1.0	0.845	0.121	ok
+3ERU	NCJ	A	1.0	0.884	0.095	ok
+3ES0	NCK	A	1.0	0.92	0.077	ok
+3ET8	NCL	A	1.0	0.901	0.099	ok
+3EUI	NC5	A	1.0	0.877	0.104	ok
+3EUI	NCI	C	1.0	0.866	0.114	ok
+3EUM	NCQ	A	1.0	0.885	0.099	ok
+3NYP	RNR	A	0.97	0.961	0.082	partial_occupancy
+3NZ7	SNS	A	1.0	0.975	0.066	ok
+3QCR	R14	A	0.31	0.747	0.412	partial_occupancy;weak_density
+3QSC	CUF	X	0.5	0.897	0.136	partial_occupancy
+3QSF	NUF	X	0.5	0.875	0.154	partial_occupancy
+3R6R	BER	A	0.5	0.894	0.142	partial_occupancy
+3R6R	BER	A	0.5	0.926	0.117	partial_occupancy
+3R6R	BER	A	1.0	0.909	0.12	ok
+3R6R	BER	A	1.0	0.933	0.104	ok
+3SC8	R8G	A	1.0	0.728	0.137	weak_density
+3T5E	T5E	A	1.0	0.687	0.166	weak_density
+3TVB	DM1	A	1.0	0.937	0.076	ok
+3TVB	DM1	A	1.0	0.949	0.068	ok
+3TVB	DM1	B	1.0	0.964	0.06	ok
+3TVB	DM1	B	1.0	0.967	0.057	ok
+3UYH	0DX	A	1.0	0.839	0.114	ok
+4DA3	0DX	A	1.0	0.846	0.109	ok
+4DAQ	R8G	A	1.0	0.854	0.119	ok
+4DIH	0G6	H	1.0	0.941	0.067	ok
+4DII	0G6	H	1.0	0.905	0.08	ok
+4FXM	MMP	A	1.0	0.879	0.189	ok
+4G0F	MMP	A	1.0	0.899	0.187	ok
+4LZ1	0G6	L	1.0	0.971	0.045	ok
+4LZ4	0G6	B	1.0	0.963	0.067	ok
+4LZ4	0G6	D	1.0	0.96	0.065	ok
+4P1D	KPT	A	1.0	0.933	0.082	ok
+5CCW	51O	A	0.5	0.968	0.145	partial_occupancy
+5CCW	51O	A	0.5	0.973	0.133	partial_occupancy
+5CCW	51O	A	0.5	0.991	0.09	partial_occupancy
+5CDB	50B	A	1.0	0.83	0.147	ok
+5CMX	0G6	H	1.0	0.93	0.113	ok
+5EW1	0G6	H	1.0	0.96	0.073	ok
+5EW2	0G6	H	1.0	0.926	0.116	ok
+5HIX	61Q	A	1.0	0.739	0.177	weak_density
+5LIG	6XM	A				no_validation_data
+5LIG	6XM	A				no_validation_data
+5LS8	KSB	A	1.0	0.995	0.042	ok
+5LS8	KSB	B	1.0	0.995	0.041	ok
+5LS8	KSB	C	1.0	0.996	0.04	ok
+5LS8	KSB	D	1.0	0.995	0.04	ok
+5LS8	QHL	A	1.0	0.994	0.047	ok
+5LS8	QHL	C	1.0	0.994	0.047	ok
+5MVB	AUZ	A				no_validation_data
+5W77	9WP	A				no_validation_data
+5W77	9WP	A				no_validation_data
+5Z80	9F0	A				no_validation_data
+5Z8F	9F0	A				no_validation_data
+5Z8F	9F0	A				no_validation_data
+5Z8F	9F0	B				no_validation_data
+5Z8F	9F0	B				no_validation_data
+6CCW	EWV	A				no_validation_data
+6EVV	0G6	H	1.0	0.979	0.054	ok
+6GN7	0G6	H	1.0	0.975	0.073	ok
+6H5R	FTQ	A	0.18	0.87	0.235	alternate_locations;partial_occupancy
+6H5R	FTQ	A	0.25	0.879	0.237	alternate_locations;partial_occupancy
+6H5R	FTQ	A	0.25	0.945	0.197	alternate_locations;partial_occupancy
+6H5R	FTQ	A	0.25	0.949	0.206	alternate_locations;partial_occupancy
+6JJ0	BO6	A				no_validation_data
+6JWD	BER	A				no_validation_data
+6JWE	LOC	A				no_validation_data
+6K3Y	4BW	A				no_validation_data
+6KFI	D6F	A				no_validation_data
+6KFJ	D6F	A				no_validation_data
+6KFL	POH	A	0.5	0.749	0.223	partial_occupancy;weak_density
+6KN4	DM2	A				no_validation_data
+6KN4	DM2	A				no_validation_data
+6KXZ	DM6	A				no_validation_data
+6KXZ	DM6	A				no_validation_data
+6LNZ	EL9	A				no_validation_data
+6O2L	BO6	A				no_validation_data
+6O2L	BO6	A				no_validation_data
+6P45	MMP	A	1.0	0.897	0.19	ok
+6P45	MMP	B	1.0	0.901	0.18	ok
+6PNK	MMP	A	1.0	0.891	0.282	ok
+6PNK	MMP	B	0.5	0.872	0.334	alternate_locations;partial_occupancy
+6RNL	RKL	A	1.0	0.978	0.077	ok
+6RNL	RKL	A	1.0	0.985	0.064	ok
+6RNL	RKL	C	1.0	0.972	0.085	ok
+6RNL	RKL	D	1.0	0.977	0.079	ok
+6S15	KQT	A	1.0	0.668	0.264	weak_density
+6SX3	LWQ	A				no_validation_data
+6V0L	DGP	X				no_validation_data
+6XCL	V4A	A	1.0	0.999	0.027	ok
+6XCL	V4A	A	1.0	0.999	0.03	ok
+6XCL	V4A	B	1.0	0.998	0.036	ok
+6Z8V	0G6	H	1.0	0.982	0.045	ok
+6Z8W	0G6	H	1.0	0.981	0.049	ok
+6Z8X	0G6	H	1.0	0.956	0.085	ok
+7CPS	DM6	A				no_validation_data
+7CPS	DM6	A				no_validation_data
+7CSK	DM2	A				no_validation_data
+7CSK	DM2	A				no_validation_data
+7EL7	J70	A				no_validation_data
+7KBW	WAM	A				no_validation_data
+7KBW	WAM	A				no_validation_data
+7KBX	WAM	A				no_validation_data
+7KBX	WAM	A				no_validation_data
+7MSV	BER	X				no_validation_data
+7MSV	BER	X				no_validation_data
+7MSV	DGP	X				no_validation_data
+7N7D	BER	A				no_validation_data
+7N7D	BER	A				no_validation_data
+7N7E	BER	A				no_validation_data
+7N7E	BER	A				no_validation_data
+7NTU	0G6	B	1.0	0.937	0.103	ok
+7NTU	0G6	D	1.0	0.94	0.101	ok
+7OAR	ADP	A	1.0	0.958	0.076	ok
+7OAR	ADP	B	1.0	0.972	0.069	ok
+7OTB	0K8	A	1.0	0.985	0.058	ok
+7PNG	7V5	A				no_validation_data
+7PNL	7VE	A				no_validation_data
+7PNL	7VE	A				no_validation_data
+7QVQ	I6K	A	0.25	0.813	0.252	alternate_locations;partial_occupancy
+7QVQ	I6K	A	0.25	0.833	0.249	alternate_locations;partial_occupancy
+7QVQ	I6K	A	0.25	0.868	0.189	alternate_locations;partial_occupancy
+7QVQ	I6K	A	0.25	0.898	0.178	alternate_locations;partial_occupancy
+7V3T	5L1	A				no_validation_data
+7W9N	97U	A				no_validation_data
+7WGW	PCG	X				no_validation_data
+7X2Z	7U0	A				no_validation_data
+7X3A	7V8	A				no_validation_data
+7X8M	BER	X				no_validation_data
+7X8M	BER	X				no_validation_data
+7X8O	KPT	X				no_validation_data
+7X8O	KPT	X				no_validation_data
+7Z9L	PQ3	A				no_validation_data
+7ZUR	K0F	A	0.5	0.905	0.128	partial_occupancy
+8AAD	LKO	A	0.5	0.82	0.163	partial_occupancy
+8ABD	PQ3	A				no_validation_data
+8ABN	LNF	A				no_validation_data
+8BW5	0G6	H	1.0	0.965	0.061	ok
+8D78	MMP	A	1.0	0.816	0.187	ok
+8D79	MMP	A	1.0	0.713	0.257	weak_density
+8EBO	MMP	A	1.0	0.88	0.166	ok
+8EDP	MMP	A	1.0	0.827	0.184	ok
+8FHV	2ZY	A	1.0	0.919	0.099	ok
+8FHX	2ZY	A	1.0	0.917	0.112	ok
+8FHZ	747	A	1.0	0.886	0.122	ok
+8FI0	X5R	A	1.0	0.882	0.134	ok
+8FI1	747	A	1.0	0.919	0.123	ok
+8FI2	2ZY	A	1.0	0.759	0.164	weak_density
+8FI7	747	A	1.0	0.802	0.219	ok
+8FI8	X5R	A	1.0	0.881	0.142	ok
+8G2N	YSQ	A	1.0	0.953	0.075	ok
+8GP7	JOC	A				no_validation_data
+8IJC	Q3Z	A				no_validation_data
+8P6B	0K8	A	1.0	0.907	0.145	ok
+8R6H	PQ3	A				no_validation_data
+8T8T	YSQ	A	1.0	0.93	0.089	ok
+8T8T	YSQ	B	1.0	0.925	0.086	ok
+8TAA	MMP	A	1.0	0.892	0.184	ok
+8TWH	LG1	A	1.0	0.735	0.205	weak_density
+8TWH	LG1	B	1.0	0.755	0.223	weak_density
+8TWH	LG1	C	1.0	0.779	0.216	weak_density
+8TWH	LG1	D	1.0	0.775	0.216	weak_density
+8TWH	LG1	E	1.0	0.66	0.212	weak_density
+8TWH	LG1	F	1.0	0.815	0.174	ok
+8TWH	LG1	G	1.0	0.797	0.189	weak_density
+8TWH	LG1	H	1.0	0.82	0.181	ok
+8TWH	LG1	I	1.0	0.844	0.163	ok
+8TWH	LG1	J	1.0	0.818	0.203	ok
+8WA4	DCM	X				no_validation_data
+8XAK	ADP	A	1.0	0.996	0.032	ok
+8XAK	ADP	C	1.0	0.996	0.029	ok
+8Y2R	KPT	X				no_validation_data
+8Y2R	KPT	X				no_validation_data
+8YU3	H9C	A				no_validation_data
+8YU3	H9C	A				no_validation_data
+8ZW3	BER	X				no_validation_data
+8ZW3	BER	X				no_validation_data
+9B6Z	H9C	A				no_validation_data
+9C73	A1AVT	A	1.0	0.943	0.092	ok
+9DQE	KPT	X				no_validation_data
+9DQE	KPT	X				no_validation_data
+9E2W	ADP	2				no_validation_data
+9E2W	ATP	3				no_validation_data
+9E2W	ATP	4				no_validation_data
+9E2W	ATP	5				no_validation_data
+9E2W	ATP	6				no_validation_data
+9E2W	ATP	7				no_validation_data
+9E2X	ADP	4				no_validation_data
+9E2X	ADP	4				no_validation_data
+9E2X	ATP	2				no_validation_data
+9E2X	ATP	3				no_validation_data
+9E2X	ATP	5				no_validation_data
+9E2X	ATP	7				no_validation_data
+9E2Z	ADP	2				no_validation_data
+9E2Z	ATP	3				no_validation_data
+9E2Z	ATP	4				no_validation_data
+9E2Z	ATP	5				no_validation_data
+9E2Z	ATP	6				no_validation_data
+9E2Z	ATP	7				no_validation_data
+9E8E	A1AVT	A	1.0	0.97	0.074	ok
+9EJ9	AGS	A				no_validation_data
+9EJ9	SF4	A				no_validation_data
+9GVI	PQ3	A				no_validation_data
+9GVV	LWQ	A				no_validation_data
+9I1P	ADP	A	1.0	0.884	0.094	ok
+9I1P	ADP	B	1.0	0.854	0.106	ok
+9I1P	ADP	C	1.0	0.863	0.107	ok
+9I1P	ADP	D	1.0	0.826	0.112	ok
+9I22	ADP	A	1.0	0.939	0.082	ok
+9I22	ADP	B	1.0	0.939	0.075	ok
+9I23	ADP	A	1.0	0.901	0.058	ok
+9I23	ADP	B	1.0	0.908	0.081	ok
+9JO1	BER	X				no_validation_data
+9JO1	BER	X				no_validation_data
+9JX5	7V8	A				no_validation_data
+9KG8	BER	X				no_validation_data
+9KG8	BER	X				no_validation_data
+9L4E	A1EIH	A				no_validation_data
+9L4E	A1EIH	A				no_validation_data
+9P3A	MMP	A	1.0	0.835	0.157	ok
+9P3A	MMP	A	1.0	0.849	0.153	ok
+9YYP	P5R	B	1.0	0.909	0.115	ok

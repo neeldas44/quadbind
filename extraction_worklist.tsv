@@ -1,0 +1,54 @@
+rank	n_unmeasured	n_entries	pubmed	doi	year	journal	chemotypes_to_extract	entries	title
+1	7	7	19173611	10.1021/bi802233v	2009	Biochemistry	NC5;NCE;NCI;NCJ;NCK;NCL;NCQ	3EM2;3EQW;3ERU;3ES0;3ET8;3EUI;3EUM	Selectivity in Ligand Recognition of G-Quadruplex Loops.
+2	3	8	37344591	10.1038/s41586-023-06229-8	2023	Nature	2ZY;747;X5R	8FHV;8FHX;8FHZ;8FI0;8FI1;8FI2;8FI7;8FI8	Intricate 3D architecture of a DNA mimic of GFP.
+3	2	2	22112241	10.1021/jm201140v	2012	J.Med.Chem.	CUF;NUF	3QSC;3QSF	Molecular basis of structure-activity relationships between salphen metal complexes and human telomeric DNA quadruplexes.
+4	2	2	24088028	10.1021/jm401119b	2013	J.Med.Chem.	2FJ;RUL	2MCC;2MCO	Structural Studies on Dinuclear Ruthenium(II) Complexes That Bind Diastereoselectively to an Antiparallel Folded Human Telomere Sequence.
+5	2	2	21221451	10.1039/c0ob00886a	2011	Org.Biomol.Chem.	RNR;SNS	3NYP;3NZ7	Fluorine in medicinal chemistry: beta-fluorination of peripheral pyrrolidines attached to acridine ligands affects their interactions with G-quadruplex DNA.
+6	2	2	42406628	10.1093/nar/gkag667	2026	Nucleic Acids Res.	A1EOB;A1EOV	26JR;26JT	Structural insights into the binding of CX-5461 and MTR-106 to G-quadruplex DNA.
+7	2	2	36430540	10.3390/ijms232214061	2022	Int J Mol Sci	K0F;LKO	7ZUR;8AAD	Probing the Efficiency of 13-Pyridylalkyl Berberine Derivatives to Human Telomeric G-Quadruplexes Binding: Spectroscopic, Solid State and In Silico Analysis.
+8	2	1	30958918	10.1002/anie.201814502	2019	Angew.Chem.Int.Ed.Engl.	KSB;QHL	5LS8	Structural Studies Reveal Enantiospecific Recognition of a DNA G-Quadruplex by a Ruthenium Polypyridyl Complex.
+9	1	2	32173994	10.1002/anie.202002422	2020	Angew.Chem.Int.Ed.Engl.	D6F	6KFI;6KFJ	Quantitative Detection of G-Quadruplex DNA in Live Cells Based on Photon Counts and Complex Structure Discrimination.
+10	1	2	40403170	10.1002/anie.202501443	2025	Angew.Chem.Int.Ed.Engl.	YSQ	8G2N;8T8T	Conformational Change in a Four-Tetrad DNA G-Quadruplex upon Intercalation of a Small-Molecule Ligand PyDH2.
+11	1	2	36508994	10.1016/j.bmc.2022.117112	2022	Bioorg.Med.Chem.	MMP	8EBO;8EDP	Homopurine guanine-rich sequences in complex with N-methyl mesoporphyrin IX form parallel G-quadruplex dimers and display a unique symmetry tetrad.
+12	1	2	23181361	10.1021/ja3088746	2012	J.Am.Chem.Soc.	MMP	4FXM;4G0F	Optimized End-Stacking Provides Specificity of N-Methyl Mesoporphyrin IX for Human Telomeric G-Quadruplex DNA.
+13	1	2	35749293	10.1021/jacs.2c04775	2022	J.Am.Chem.Soc.	7U0	7X2Z;7X3A	Structural Basis of Pyridostatin and Its Derivatives Specifically Binding to G-Quadruplexes.
+14	1	2	30158518	10.1038/s41467-018-05810-4	2018	Nat Commun	9F0	5Z80;5Z8F	Solution structures of multiple G-quadruplex complexes induced by a platinum(II)-based tripod reveal dynamic binding
+15	1	2	32025680	10.1039/d0cc00221f	2020	Chem.Commun.(Camb.)	LOC	6JWD;6JWE	Colchicine selective interaction with oncogene RET G-quadruplex revealed by NMR.
+16	1	2	33978746	10.1093/nar/gkab330	2021	Nucleic Acids Res.	WAM	7KBW;7KBX	Structural recognition of the MYC promoter G-quadruplex by a quinoline derivative: insights into molecular targeting of parallel G-quadruplexes.
+17	1	2	39077944	10.1093/nar/gkae649	2024	Nucleic Acids Res.	H9C	8YU3;9B6Z	Solution structures and effects of a platinum compound successively bound MYC G-quadruplex.
+18	1	2	40966494	10.1093/nar/gkaf894	2025	Nucleic Acids Res.	LWQ	9GVI;9GVV	Structural basis of bis-quinolinium ligands binding to quadruplex-duplex hybrids from PIM1 oncogene.
+19	1	2	31740959	10.1093/nar/gkz1015	2019	Nucleic Acids Res.	BO6	6JJ0;6O2L	Structures of 1:1 and 2:1 complexes of BMVC and MYC promoter G-quadruplex reveal a mechanism of ligand conformation adjustment for G4-recognition.
+20	1	2	33206666	10.1371/journal.pone.0241513	2020	Plos One	MMP	6P45;6PNK	Biophysical and X-ray structural studies of the (GGGTT)3GGG G-quadruplex in complex with N-methyl mesoporphyrin IX.
+21	1	1	26929051	10.1002/anie.201511999	2016	Angew.Chem.Int.Ed.Engl.	51O	5CCW	Determinants for Tight and Selective Binding of a Medicinal Dicarbene Gold(I) Complex to a Telomeric DNA G-Quadruplex: a Joint ESI MS and XRD Investigation.
+22	1	1	27577037	10.1002/anie.201606877	2016	Angew.Chem.Int.Ed.Engl.	6XM	5LIG	NMR Structure of a Triangulenium-Based Long-Lived Fluorescence Probe Bound to a G-Quadruplex.
+23	1	1	28524432	10.1002/anie.201702135	2017	Angew. Chem. Int. Ed. Engl.	AUZ	5MVB	Solution NMR Structure of a Ligand/Hybrid-2-G-Quadruplex Complex Reveals Rearrangements that Affect Ligand Binding.
+24	1	1	29888501	10.1002/anie.201804667	2018	Angew. Chem. Int. Ed. Engl.	EWV	6CCW	Molecular Recognition of the Hybrid-2 Human Telomeric G-Quadruplex by Epiberberine: Insights into Conversion of Telomeric G-Quadruplex Structures.
+25	1	1	33090592	10.1002/anie.202012520	2021	Angew.Chem.Int.Ed.Engl.	V4A	6XCL	Going Platinum to the Tune of a Remarkable Guanine Quadruplex Binder: Solution- and Solid-State Investigations.
+26	1	1	33899272	10.1002/anie.202104624	2021	Angew.Chem.Int.Ed.Engl.	EL9	6LNZ	Selectivity and Targeting of G-Quadruplex Binders Activated by Adaptive Binding and Controlled by Chemical Kinetics.
+27	1	1	34288320	10.1002/anie.202106256	2021	Angew.Chem.Int.Ed.Engl.	J70	7EL7	Spatial Matching Selectivity and Solution Structure of Organic-Metal Hybrid to Quadruplex-Duplex Hybrid.
+28	1	1	37464955	10.1002/anie.202305645	2023	Angew.Chem.Int.Ed.Engl.	Q3Z	8IJC	Organic-Platinum Hybrids for Covalent Binding of G-Quadruplexes: Structural Basis and Application to Cancer Immunotherapy.
+29	1	1	27472456	10.1002/cbic.201600281	2016	Chembiochem	61Q	5HIX	Multivalent Interactions between an Aromatic Helical Foldamer and a DNA G-Quadruplex in the Solid State.
+30	1	1	31750579	10.1002/chem.201904923	2020	Chemistry	LWQ	6SX3	Intercalation of a Heterocyclic Ligand between Quartets in a G-Rich Tetrahelical Structure.
+31	1	1	17385760	10.1002/cmdc.200600286	2007	ChemMedChem	MM0	2JWQ	G-Quadruplex Recognition by Quinacridines: a SAR, NMR, and Biological Study
+32	1	1	35561865	10.1016/j.ijbiomac.2022.05.033	2022	Int J Biol Macromol	I6K	7QVQ	Computationally enhanced X-ray diffraction analysis of a gold(III) complex interacting with the human telomeric DNA G-quadruplex. Unravelling non-unique ligand positioning.
+33	1	1	14596797	10.1016/j.jmb.2003.09.018	2003	J.Mol.Biol.	LG1	1NZM	Drug Recognition and Stabilisation of the Parallel-stranded DNA Quadruplex d(TTAGGGT)4 Containing the Human Telomeric Repeat
+34	1	1	37154782	10.1021/acs.jmedchem.3c00178	2023	J.Med.Chem.	JOC	8GP7	Trioxacarcin A Interactions with G-Quadruplex DNA Reveal Its Potential New Targets as an Anticancer Agent.
+35	1	1	18052170	10.1021/ja075710k	2007	J.Am.Chem.Soc.	DMY	2JT7	Structural and thermodynamic studies of the interaction of distamycin A with the parallel quadruplex structure [d(TGGGGT)]4
+36	1	1	20394365	10.1021/ja1003872	2010	J.Am.Chem.Soc.	KVY	2KVY	Structural and conformational requisites in DNA quadruplex groove binding: another piece to the puzzle.
+37	1	1	21291211	10.1021/ja109767y	2011	J.Am.Chem.Soc.	R14	3QCR	Structural basis of telomeric RNA quadruplex-acridine ligand recognition.
+38	1	1	23909929	10.1021/ja405843r	2013	J.Am.Chem.Soc.	L2H	2MB3	Solution structure of an intramolecular (3 + 1) human telomeric g-quadruplex bound to a telomestatin derivative.
+39	1	1	35324198	10.1021/jacs.2c00178	2022	J.Am.Chem.Soc.	0K8	7OTB	Ruthenium Polypyridyl Complex Bound to a Unimolecular Chair-Form G-Quadruplex.
+40	1	1	35442665	10.1021/jacs.2c00478	2022	J.Am.Chem.Soc.	97U	7W9N	Structural Insights into the Mechanism of High-Affinity Binding of Ochratoxin A by a DNA Aptamer.
+41	1	1	30378627	10.1039/c8dt03607a	2018	Dalton Trans	FTQ	6H5R	Interaction of a gold(i) dicarbene anticancer drug with human telomeric DNA G-quadruplex: solution and computationally aided X-ray diffraction analysis.
+42	1	1	31298665	10.1039/c9cc04316k	2019	Chem.Commun.(Camb.)	RKL	6RNL	Three thymine/adenine binding modes of the ruthenium complex Lambda-[Ru(TAP)2(dppz)]2+to the G-quadruplex forming sequence d(TAGGGTT) shown by X-ray crystallography.
+43	1	1	35919711	10.1039/d2sc01196d	2022	Chem Sci	5L1	7V3T	Solution structure of a thrombin binding aptamer complex with a non-planar platinum(ii) compound.
+44	1	1	38905127	10.1080/14756366.2024.2366236	2024	J Enzyme Inhib Med Chem	7VE	7PNL	Development of a multi-targeted chemotherapeutic approach based on G-quadruplex stabilisation and carbonic anhydrase inhibition.
+45	1	1	39704129	10.1093/nar/gkae1208	2025	Nucleic Acids Res.	MMP	8TAA	Interaction of N-methylmesoporphyrin IX with a hybrid left-/right-handed G-quadruplex motif from the promoter of the SLC2A1 gene.
+46	1	1	40966493	10.1093/nar/gkaf888	2025	Nucleic Acids Res.	A1EIH	9L4E	Molecular recognition and effects of a benzothiazole derivative targeting the MYC G-quadruplex.
+47	1	1				To Be Published	MMP	8D78	Biophysical and structural characterization of telomeric G-quadruplexes from Tetrahymena thermophila in complex with N-Methyl Mesoporphyrin IX
+48	1	1				To Be Published	MMP	8D79	Biophysical and structural characterization of telomeric G-quadruplexes from Tetrahymena thermophila in complex with N-Methyl Mesoporphyrin IX
+49	1	1				To Be Published	0K8	8P6B	Ruthenium complex bound to an antiparallel G-quadruplex
+50	1	1				To be published	LG1	8TWH	Crystal structure of (GGGTT)3GGG G-quadruplex in complex with small molecule ligand RHPS4
+51	1	1				To Be Published	A1AVT	9C73	Hybrid G-quadruplex from Tetrahymena thermophila telomeric sequence in complex with triangular star shaped TrisQ ligand
+52	1	1				To Be Published	A1AVT	9E8E	Hybrid G-quadruplex from Tetrahymena thermophila telomeric sequence in complex with triangular star shaped TrisQ ligand
+53	1	1				To Be Published	MMP	9P3A	Preservation of left-handed fold and interaction with N-methylmesoporphyrin IX by two-block sequences with left-hand folding potential
