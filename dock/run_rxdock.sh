@@ -146,5 +146,9 @@ first=$(awk -F'\t' 'NR==2 {sub(/\.pdb$/, "", $11); print $11, $1, $11".pdb"}' \
 
 awk -F'\t' 'NR>2 {sub(/\.pdb$/, "", $11); print $11, $1, $11".pdb"}' \
     dock/instances.tsv |
-    xargs -P "${JOBS:-1}" -n 3 "$0" --one
+    xargs -P "${JOBS:-1}" -n 3 "$0" --one || true
+# xargs exits 123 if any child failed. Under set -eu that killed this
+# script before the count below, and the caller then saw a non-zero exit
+# and skipped every later arm. The count is the honest report; a failed
+# instance shows up as a missing .sd, not as a dead run.
 echo "rxdock: $(ls out/rxdock/*.sd 2>/dev/null | wc -l) of 210" >&2
