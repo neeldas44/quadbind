@@ -31,6 +31,7 @@ Append with `sh dock/mlog.sh "<what happened>"`.
 | 25 Dec 01:51 | master log started |  |
 | 25 Dec 01:51 | pass 3 docking, Glide+RxDock replicate queued behind it |  |
 | 25 Dec 02:24 | re-read MAESTRO/PREPARATION/PROJECT/QC2; two exclusions found never applied; POH symmetry check run for the first time |  |
+| 25 Dec 02:30 | flags.tsv derived, 65 of 210 flagged; clean/flagged split shows the SP-RxDock tie is two opposite significant results |  |
 
 ## What the passes are called on disk
 
