@@ -1,4 +1,9 @@
-# The metal complexes: what is wrong and what I propose
+# The metal complexes: the fault, the repair, and what is still open
+
+Two parts. Everything above the horizontal rule is the diagnosis exactly as
+it stood **before any file was touched** -- kept because it is the evidence for
+the charges that were then set. Everything below that rule is what was actually
+done to the files, and what is still unsettled.
 
 22 of the 109 compounds carry a transition metal (Ru, Pt, Au, Cu, Ni) across
 about 40 instances. Nine instances were flagged `IMPLAUSIBLE` for charges of
@@ -39,7 +44,7 @@ Octahedral Ru(II) with six neutral polypyridyl nitrogens is +2; four of our
 entries already say so. That is not me asserting chemistry, it is our own
 pipeline agreeing with itself everywhere perception held.
 
-## Three that genuinely need you
+## Three that needed a decision (taken below, from the papers)
 
 Geometry fixes the coordination number but not the oxidation state, and for
 gold both +1 and +3 are real. For these the cationic nitrogens are **not** in
@@ -66,20 +71,17 @@ the coordination sphere, so they are genuine side-chain cations, not artefacts:
 A compound's charge must not depend on which instance it appears in. That
 invariant is worth enforcing in code and testing, whatever values we choose.
 
-## What I have not done
+## What a charge change costs
 
-Nothing. No charge is changed and nothing is re-docked. The three gold
-oxidation states are yours to set, and `5MVB` needs a decision on what the
-dinuclear Au-N2O2 core actually is.
-
-Once the charges are set, the affected entries must be re-prepared and
-re-docked. It matters most for Glide and RxDock, which use formal charge in
+Every charge change forces a re-preparation and a re-dock of the affected
+entries. It matters most for Glide and RxDock, which use formal charge in
 their electrostatics; Vina and Vinardo score on atom types and will barely
-notice.
+notice. That cost was paid for the seven compounds below, and is the reason
+the two still-open charges have not been changed on a hunch.
 
 ---
 
-# Resolved
+# What was done, and what was not
 
 ## The oxidation states, settled from the depositors' own papers
 
@@ -87,7 +89,7 @@ notice.
 |---|---|---|---:|
 | `5CCW` | 51O | "Determinants for Tight and Selective Binding of a Medicinal **Dicarbene Gold(I)**", 10.1002/anie.201511999 | +3 |
 | `6H5R` | FTQ | "Interaction of a **gold(i) dicarbene** anticancer drug...", 10.1039/c8dt03607a | +3 |
-| `7QVQ` | I6K | "Computationally enhanced X-ray diffraction analysis of a **gold(III) complex**", 10.1016/j.ijbiomac.2022.05.033 | +2 |
+| `7QVQ` | I6K | "Computationally enhanced X-ray diffraction analysis of a **gold(III) complex**", 10.1016/j.ijbiomac.2022.05.033 | +2, **never applied** |
 | `5MVB` | AUZ | **Auoxo6**: "two bipyridyl **gold(III)** moieties connected through a dioxo bridge", 10.1002/anie.201702135 | +2 |
 
 `5MVB` is the only one that needed the paper itself rather than its title.
@@ -130,6 +132,35 @@ never needed repairing.
   and writes nothing.
 
 RxDock now docks these with the metal in place: `[Ru]12(N3=CC=C4)...`.
+
+## Still open: two charges the files do not carry
+
+`metal_fix.py` repaired the seven compounds in its `TARGET` table and nothing
+else. Measured on disk: **43 metal instances across 21 entries are docked, 20
+of them repaired** (they carry a `.premetal` backup), 23 untouched. Almost all
+of the 23 were untouched because perception held and nothing was wrong. Two
+were not:
+
+| compound | instances docked | charge in `prep/lig` | what this document claims | status |
+|---|---:|---:|---:|---|
+| `7QVQ` I6K | 3 (A104 is excluded) | **+0** (Au +1, Cl -1) | +2, Au(III), from the depositors' paper | **not applied** |
+| H9C | 3 | `8YU3` **+2**, `9B6Z` **+0** | +2 for both | **not applied** |
+
+I6K is the sharper one: the paper is explicit about gold(III), this document's
+own table above records +2, and the three docked instances went through every
+arm at +0 as an Au(I) chloride. H9C is the invariant violation named earlier --
+the same compound carrying two different charges in the same benchmark --
+still uncorrected.
+
+Neither has been changed, because changing either means re-preparing and
+re-docking those six instances, and that is a decision, not a repair. Until it
+is taken, the claim to make in the paper is the measured one: seven compounds
+repaired, two charges carried as deposited and known to disagree.
+
+`6XCL` V4A is a third kind of open: all three instances carry +2 and the charge
+is not in doubt, but the perceived coordination spheres differ between them, so
+`obrms` refuses a graph match and all three score as misses. QC2.md records
+that as a chemical failure rather than a 2 A miss, which is the right reading.
 
 ## Glide XP's poses needed repairing too
 

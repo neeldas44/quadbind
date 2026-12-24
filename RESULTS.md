@@ -288,10 +288,14 @@ access violation each time.
 
 ## What is not settled
 
-- The 23 metal entries were repaired before this run. `metal_fix.py` restores
-  the metal-donor bonds prepwizard broke and sets each oxidation state from the
-  depositors' own papers; the headline table is post-repair. See METALS.md and
-  `ligand_charges.tsv`.
+- 43 metal instances across 21 entries are in this run, and 20 of them were
+  repaired before it. `metal_fix.py` restores the metal-donor bonds prepwizard
+  broke and sets the charge for seven compounds -- three from the depositors'
+  papers, four from this set agreeing with itself -- so the headline table is
+  post-repair. **Two charges were not applied**: `7QVQ` I6K is docked at +0
+  although its paper says gold(III), and H9C carries +2 in `8YU3` and +0 in
+  `9B6Z`. Six instances. Both must be settled or declared before publication.
+  See METALS.md and `ligand_charges.tsv`.
 - Receptors are dry; no program can reproduce a water-mediated contact.
 - All nine arms used the repaired receptors: the phosphate repair landed
   at 12:00 and every Smina and RxDock result for those entries was written
