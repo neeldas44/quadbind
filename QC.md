@@ -5,22 +5,45 @@ parameters as actually written, reference/pose correspondence, RMSD, where
 the poses physically sit, and the arithmetic of the headline table. Three
 faults found, two of which change the paper's central claim.
 
+> **Re-read end to end on 25 December, against the clean nine-arm pass.** This
+> document was written before the metal repair and before the clean run, and
+> several of its figures and two of its conclusions had gone stale while still
+> reading as current -- the same fault QC2.md was corrected for. Every section
+> below now says which pass it measured. Where a claim has been withdrawn the
+> old wording is kept in place, struck through in prose rather than deleted, so
+> a reader of an earlier draft can see what went and why.
+
 ## What passed
 
-- **Outputs present and whole.** 179 SP, 173 XP, 210 RxDock, 204 Smina, 204
-  Vinardo. No zero-byte files. 201 of 204 Smina and 198 of 204 Vinardo files
-  hold the full 10 poses; RxDock holds 10 in all 210.
-- **No stale results.** Every SP pose is stamped 14:00-15:00 and every XP pose
-  15:00 on the rebuild day. `run_dock.ps1` skips an instance whose output
+Measured on the 23 December rebuild unless marked otherwise. The counts are
+restated for the clean pass where they moved.
+
+- **Outputs present and whole.** Then: 179 SP, 173 XP, 210 RxDock, 204 Smina,
+  204 Vinardo, no zero-byte files. **Now, on the clean pass: 181 SP, 181 SP+NA,
+  188 XP, 188 XP+NA, 210 RxDock, and 204 in each of the four Smina arms.**
+- **No stale results.** Then: every SP pose stamped 14:00-15:00 and every XP
+  pose 15:00 on the rebuild day. `run_dock.ps1` skips an instance whose output
   already exists, so a surviving run-1 file would have silently mixed two box
-  sizes into one table. None survived.
+  sizes into one table. **On the clean pass the same check holds and is
+  stronger: every Glide arm was docked into an empty directory between 14:37
+  and 17:03 on 24 December, and exactly one file per arm is newer -- the EL9
+  amendment at 17:13-17:27.** Nothing else survived from any earlier run.
 - **Parameters uniform.** All 210 SP inputs carry `PRECISION SP`,
   `DOCKING_METHOD confgen`, `POSES_PER_LIG 10`, `FORCEFIELD OPLS4`; all 210 XP
   the same with `PRECISION XP`. No instance was docked under different settings.
+  This check predates the two nucleic-acid-mode arms and has not been re-run
+  over them; it is quoted as what it measured.
 - **The box rule holds.** All 210 grids satisfy `OUTERBOX >= INNERBOX + 20`.
-- **The headline table reproduces exactly** from `pose_rmsd.tsv`.
+- **The headline table reproduces exactly** from `pose_rmsd.tsv`. Re-verified
+  on the clean pass, including the full pairwise matrix.
 - **Poses sit in the site** for Glide and RxDock: centroid-to-crystal-ligand
-  median 1.8 A (SP), 2.0 A (XP), 1.7 A (RxDock), none beyond 13.4 A.
+  median 1.8 A (SP), 2.0 A (XP), 1.7 A (RxDock), none beyond 13.4 A. **Measured
+  on the pre-repair run and not recomputed since**, so it is evidence that the
+  search finds the site, not a current figure.
+- **Inputs and program versions are now frozen and checked.** `inputs.sha256`
+  records sha256 for all 2422 files a run reads and the versions of all four
+  programs; every docking entry point verifies it and aborts naming what moved.
+  Added 25 December, after this document's other checks.
 
 ## Fault 1: 18 ligands were docked in pieces
 
@@ -46,6 +69,13 @@ and Smina kept a different piece with no metal at all.
 Those instances score `inf` and are counted as misses, in the denominator.
 **RxDock carries 18 such automatic misses, Smina and Vinardo 14 each.**
 
+> **Resolved.** `metal_fix.py` restores the dative bonds and removes the
+> spurious protons, and the fragmented-input count went from 18 of 210 to
+> **zero**. The sentence above is true of the run it measured and false of
+> every run since; it is kept because it is the evidence for the repair. What
+> remains is eleven `inf` rows from a different cause -- reference and pose
+> topology derived at different times -- which QC2.md accounts for row by row.
+
 ## Fault 2: Glide XP strips the metal bonds on output
 
 A second, independent 18 instances -- the metal complexes whose perception
@@ -61,6 +91,16 @@ A second, independent 18 instances -- the metal complexes whose perception
 has nothing to do with XP's scoring.
 
 ## What faults 1 and 2 do to the headline
+
+> **Superseded, and the conclusion below should not be quoted.** This section
+> removed 41 metal instances to get a comparison free of the metal faults. That
+> subset was itself an artefact: dropping 41 instances removes different things
+> from different arms, so the table below measures the exclusion as much as the
+> scoring. With the metal complexes **repaired rather than removed**, Glide SP
+> and RxDock are not separable on best-of-10 -- 79 hits against 82 of the same
+> 178, discordant 27:30, p = 0.791. RESULTS.md carries that comparison and this
+> one is kept only as the record of a ranking that moved twice under changes
+> that had nothing to do with the scoring functions.
 
 Glide SP is the only arm carrying no artefactual misses. Removing the 41 metal
 instances gives the comparison free of all three metal faults:
@@ -79,6 +119,13 @@ the free programs carrying artefactual zeros that Glide SP did not. The two
 are close, and "a free program comes within two points of Glide on best-of-10"
 is still a real and reportable result -- but it is not a win, and the earlier
 version of this table should not be quoted.
+
+**And that reversal did not survive either.** Repairing the metals instead of
+excluding them puts the two back level, with RxDock nominally ahead by three
+hits and no significant difference. So this number has now read three ways --
+RxDock ahead, Glide ahead, tied -- under three treatments of the same metal
+problem, and only the third was measured on inputs that were chemically
+correct. The paper reports the third and reports that it moved.
 
 ## Fault 3: the programs were not asked the same question
 
@@ -114,26 +161,39 @@ complexes Glide's pre-filter discards poses it never scores, including
 
 The class is enriched in charge and concentrated in a few compounds.
 
-**Superseded:** these figures were +3.14 against +1.43, computed before the
-metal charges were repaired -- they were inflated by the very perception bug
-METALS.md documents, and the +12 in that set was an artefact. Recomputed
-against the corrected charges the enrichment is real but smaller: **mean +2.29
-across the 31 no-pose instances against +1.30 for the 179 that docked**,
-median +2 against +1, maximum +6 rather than +12. A ligand that Glide refuses
-carries about one more positive charge than one it poses.
+**Superseded twice.** The figures were first +3.14 against +1.43, computed
+before the metal charges were repaired -- inflated by the very perception bug
+METALS.md documents, with a +12 in the set that was an artefact. Recomputed
+against the corrected charges they read +2.29 across 31 no-pose instances
+against +1.30 for the 179 that docked. **Recomputed again on the clean pass,
+where SP poses 181 of 210: mean +2.24 across the 29 no-pose instances against
++1.38 for the 181 that docked, median +2 against +1, maximum +6 in both
+groups.** The enrichment survives all three recomputations, which is the point
+worth keeping: a ligand Glide refuses carries about one more positive charge
+than one it poses, and the effect was never an artefact of the charges even
+when their values were.
 
-By compound: `MMP` fails 10 of 13, `9F0` 5 of 5, `LG1` 3 of 12, `51O` 2 of 3,
-`0K8` 2 of 2, `D6F` 2 of 2.
+By compound, on the clean pass: `MMP` fails 10 of 13, `9F0` 5 of 5, `LG1` 3 of
+12, `0K8` 2 of 2, `D6F` 2 of 2. `51O`, which failed 2 of 3, now poses all
+three -- those are the two recoveries RESULTS.md cannot account for.
 
 ## Smaller things
 
-- **The `NUCLEIC_ACID_MODE` arms were never run.** `glide/dock_sp_na` and
-  `dock_xp_na` each hold 210 prepared `.in` files and zero outputs. The one
-  Glide setting named for nucleic acids is untested on a quadruplex benchmark.
-- **Hit flags use a strict `<`.** Two instances sit at exactly RMSD 2.0000 and
-  are recorded as misses (`2JT7_DMY_B7` SP best, `2MB3_L2H_A25` XP top-1).
-  "Within 2 A" normally means inclusive; the convention must be stated, and it
-  accounts for the whole discrepancy between the table and a recomputation.
+- ~~**The `NUCLEIC_ACID_MODE` arms were never run.**~~ **They have been.** Both
+  were docked in the clean pass, 181 and 188 of 210, and both are in the
+  headline table. Nucleic-acid mode changes nothing measurable: SP 20.8% vs
+  SP+NA 20.2% top-1 (p = 1.000), XP 15.8% vs XP+NA 16.8% (p = 0.845). A useful
+  negative result, and a clean comparison -- all 210 inputs differ in that one
+  keyword and nothing else.
+- ~~**Hit flags use a strict `<`.**~~ **Wrong on both counts.** `score_poses.py`
+  tests `t1 <= cut`, which is inclusive, and the two instances named here do not
+  sit at 2.0000: `2JT7_DMY_B7` SP best-of-10 is **2.003** and `2MB3_L2H_A25` XP
+  top-1 is **2.002**. They are misses by three and two thousandths, not by a
+  convention. The error came from reading two-decimal output, which printed
+  both as "2.00"; the file now prints three decimals for exactly this reason,
+  and no row in the current `pose_rmsd.tsv` sits exactly on its cut. The
+  convention still belongs in the methods -- it is inclusive -- but it accounts
+  for no discrepancy, because there is none.
 
 ## What I did not check
 
