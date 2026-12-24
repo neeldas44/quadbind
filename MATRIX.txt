@@ -1,26 +1,27 @@
+self-test OK
 
   TOP-1 -- p values, paired; blank where not separable at 0.05
                              sp    sp_na       xp    xp_na  default  vinardo vinardo_     vina vina_tig
-    Glide SP                  -        .        .        .        .        .   >0.001   >0.005   >0.001
-    Glide SP+NA               .        -        .        .        .        .   >0.002   >0.005   >0.001
-    Glide XP                  .        .        -        .        .        .        .        .        .
-    Glide XP+NA               .        .        .        -        .        .   >0.019   >0.035   >0.007
-    RxDock                    .        .        .        .        -        .   >0.035        .        .
-    Vinardo                   .        .        .        .        .        -   >0.004        .        .
-    Vinardo/Glide box    <0.001   <0.002        .   <0.019   <0.035   <0.004        -        .        .
-    Vina                 <0.005   <0.005        .   <0.035        .        .        .        -        .
-    Vina/Glide box       <0.001   <0.001        .   <0.007        .        .        .        .        -
+    Glide SP                  -        .        .        .        .        .   >0.002   >0.009   >0.000
+    Glide SP+NA               .        -        .        .        .        .   >0.003   >0.009   >0.000
+    Glide XP                  .        .        -        .        .        .        .        .   >0.035
+    Glide XP+NA               .        .        .        -        .        .   >0.036        .   >0.004
+    RxDock                    .        .        .        .        -        .        .        .   >0.044
+    Vinardo                   .        .        .        .        .        -   >0.021        .        .
+    Vinardo/Glide box    <0.002   <0.003        .   <0.036        .   <0.021        -        .        .
+    Vina                 <0.009   <0.009        .        .        .        .        .        -        .
+    Vina/Glide box       <0.000   <0.000   <0.035   <0.004   <0.044        .        .        .        -
 
   BEST-OF-10 -- p values, paired; blank where not separable at 0.05
                              sp    sp_na       xp    xp_na  default  vinardo vinardo_     vina vina_tig
-    Glide SP                  -        .   >0.004   >0.001        .   >0.003   >0.001   >0.000   >0.000
-    Glide SP+NA               .        -   >0.013   >0.002        .   >0.008   >0.002   >0.000   >0.000
-    Glide XP             <0.004   <0.013        -        .   <0.002        .        .        .        .
+    Glide SP                  -        .   >0.004   >0.001        .   >0.012   >0.003   >0.001   >0.000
+    Glide SP+NA               .        -   >0.013   >0.002        .   >0.025   >0.006   >0.002   >0.000
+    Glide XP             <0.004   <0.013        -        .   <0.000        .        .        .        .
     Glide XP+NA          <0.001   <0.002        .        -   <0.000        .        .        .        .
-    RxDock                    .        .   >0.002   >0.000        -   >0.000   >0.000   >0.000   >0.000
-    Vinardo              <0.003   <0.008        .        .   <0.000        -        .        .        .
-    Vinardo/Glide box    <0.001   <0.002        .        .   <0.000        .        -        .        .
-    Vina                 <0.000   <0.000        .        .   <0.000        .        .        -        .
+    RxDock                    .        .   >0.000   >0.000        -   >0.000   >0.000   >0.000   >0.000
+    Vinardo              <0.012   <0.025        .        .   <0.000        -        .        .        .
+    Vinardo/Glide box    <0.003   <0.006        .        .   <0.000        .        -        .        .
+    Vina                 <0.001   <0.002        .        .   <0.000        .        .        -        .
     Vina/Glide box       <0.000   <0.000        .        .   <0.000        .        .        .        -
 
   '>' means the row arm is better, '<' worse. '.' = not separable.

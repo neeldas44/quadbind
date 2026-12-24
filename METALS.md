@@ -66,7 +66,9 @@ the coordination sphere, so they are genuine side-chain cations, not artefacts:
 - `6H5R` FTQ: +1 in two instances, +2 in two. Same molecule.
 - `9B6Z` vs `8YU3` H9C: +0 and +2.
 - `6XCL` V4A: perceived as Pt-C2N4, Pt-C3N4 and Pt-C3N5 in three instances --
-  the charge survived at +2 each time, but the spheres disagree.
+  the charge survived at +2 each time, but the spheres disagree. Resolved on 24
+  December, and not the way this line assumed: see "`6XCL` V4A: the answer key
+  was wrong" below.
 
 A compound's charge must not depend on which instance it appears in. That
 invariant is worth enforcing in code and testing, whatever values we choose.
@@ -96,6 +98,7 @@ Glide alone, and the sentence above was half wrong until it was tested.
 | `6H5R` | FTQ | "Interaction of a **gold(i) dicarbene** anticancer drug...", 10.1039/c8dt03607a | +3 |
 | `7QVQ` | I6K | "Computationally enhanced X-ray diffraction analysis of a **gold(III) complex**", 10.1016/j.ijbiomac.2022.05.033 | +2 |
 | `5MVB` | AUZ | **Auoxo6**: "two bipyridyl **gold(III)** moieties connected through a dioxo bridge", 10.1002/anie.201702135 | +2 |
+| `6LNZ` | EL9 | "a non-charged and non-planar **platinum(II)** structure Pt1 that is transformed into a positive monovalent planar structure which binds G4s", 10.1002/anie.202104624 | +1 |
 
 `5MVB` is the only one that needed the paper itself rather than its title.
 Auoxo6 is 2 x Au(III) at +6 with two bridging oxo ligands at -4, so the cation
@@ -163,18 +166,135 @@ every `obrms` comparison are untouched. The five files were re-docked in all
 nine arms; what moved is in RESULTS.md, and it is two best-of-10 hits gained
 and one lost across 206 instances.
 
-Twenty-seven instances now pass through `metal_fix.py`. The twenty repaired
-earlier came through it again unchanged -- 0 bonds, 0 protons, charge already
-at target -- which is the idempotence claim holding rather than being
-asserted.
+Twenty-eight instances now pass through `metal_fix.py`, `6LNZ` EL9 included
+from 24 December. The twenty repaired earlier came through it again unchanged
+-- 0 bonds, 0 protons, charge already at target -- which is the idempotence
+claim holding rather than being asserted.
 
-## Still open: `6XCL` V4A
+The EL9 amendment was applied under a guard: `el9_amend.ps1` hashes all 210
+prepared ligands before and after, and refuses to re-dock unless EL9 is the
+only file that changed. It printed `changed ligand files: 6LNZ_EL9_A101.mae`.
+The guard hashes `.mae`, which only Glide reads, so the `.sdf` side that Smina
+and RxDock read was checked separately afterwards: 209 of 210 unchanged, one
+changed, none absent, and the one was EL9. The hand-written V2000 writer is
+byte-deterministic on both.
 
-All three instances carry +2 and the charge is not in doubt, but the perceived
-coordination spheres differ between them, so `obrms` refuses a graph match and
-all three score as misses. QC2.md records that as a chemical failure rather
-than a 2 A miss, which is the right reading. It is the only metal entry left
-whose perception disagrees with itself.
+## `6LNZ` EL9: a carbene that was never bonded
+
+Found 24 December, after the charges were settled. Perception left the carbene
+carbon unbonded to the platinum, so Epik protonated it: the deposited compound
+is **C20H15F2N4Pt** (544.4) and ours was **C20H17F2N4Pt**, two hydrogens too
+many. The compound was also docking at +0.
+
+The depositors' paper decides every part of it, and was read before anything
+was changed:
+
+- *"a non-charged and non-planar platinum(II) structure Pt1 that is transformed
+  into a positive monovalent planar structure which binds G4s"* -- the bound
+  species is **+1**, not +2, so the charge is +2 on the platinum and -1 on the
+  carbanion donor of the cyclometalated ligand.
+- *"the platinum of Pt1 is coordinated by a bidentate cyclometalated ligand, a
+  unidentate N-heterocyclic carbene ligand, and a chloride anion"* -- the
+  carbene **is** a donor, and the deposited ligand has lost its chloride
+  (*"Cl--dissociation upon G4-binding"*), which is why ours has no Cl.
+
+Connectivity confirms it independently: C16's neighbours are N17 and N21, which
+is a textbook NHC carbene carbon.
+
+`metal_fix.py`'s existing rule only de-protonated *nitrogen* donors. It was
+extended to strip hydrogens from a **carbon** donor it has just bonded, with the
+limit written into the code: that is right for a carbene and would be wrong for
+a genuine agostic C-H contact. A scan over all 210 prepared ligands found four
+unbonded donors in total -- this carbene and three `6XCL` V4A carbons that carry
+no hydrogen at all -- so no entry in this set has such a contact. There is a
+self-test for it (`carbene_selftest`), alongside the KSB one.
+
+### One thing the paper says that our files still get wrong
+
+*"The nitrogen donor of the carbene ligand does not coordinate to the platinum
+center probably due to the ring tension of the carbene."* Our files have a
+Pt-N23 bond, and N23 is a pyridine-type nitrogen of the carbene ligand -- so
+that bond is spurious by the depositors' own account.
+
+**It was left in place, deliberately.** Pose and reference carry it identically,
+so every `obrms` comparison is unaffected; removing it would be a cosmetic
+change to a file that scores the same either way, at the cost of another
+re-dock. It is recorded here because a reader checking our connectivity against
+the paper will find it.
+
+Measured afterwards: platinum donors N1, C9, C16, N23; charges Pt +2 and C9 -1,
+net +1; formula C20H15F2N4Pt. EL9 then started docking in Glide XP and XP+NA,
+where it had been rejected outright as `INVALID ATOM(S), ETC.` -- so one of
+XP's seven metal rejections was our artefact, not XP's.
+
+### The other six were tested, and they are not ours
+
+Because EL9 turned out that way, the remaining six XP rejections could not be
+left as an assumption. Each was re-run in XP on its `.premetal` ligand, same
+grid, same keywords. **None produced a pose**, so our zero-order bonds are not
+what XP is refusing.
+
+The decisive pair is `5Z80_9F0_A101` and `5Z8F_9F0_A101`: `metal_fix.py` left
+both **byte-identical**, `.mae` and `.sdf`, because prepwizard had already
+perceived all twelve Pt-N bonds. XP rejects them with `INVALID ATOM(S), ETC.`
+either way. The other four fail pre-repair too, as `PROBLEM IN CONFGEN` -- a
+different message, but still no pose, and their pre-repair files are fragmented
+inputs so that half of the test proves less. The repair changed the name of the
+failure for four instances and the outcome for none.
+
+The jobs and logs are kept in `glide/dock_xp_premetal/`.
+
+## `6XCL` V4A: the answer key was wrong
+
+This file recorded V4A for a day as "the only metal entry left whose perception
+disagrees with itself", and read its three `inf` scores as a chemical failure.
+That reading was wrong, and the measurement that killed it is a direct one.
+
+A read-only comparison of the metal coordination in `prep/lig` against
+`prep/ref`, across every metal instance, found **exactly four disagreements**:
+
+| instance | ligand donors | reference donors |
+|---|---|---|
+| `6LNZ_EL9_A101` | C N N | C C N N |
+| `6XCL_V4A_A101` | N N N N N | C C C N N N N N |
+| `6XCL_V4A_A103` | N N N N | C C N N N N |
+| `6XCL_V4A_B503` | N N N N N | C C C N N N N N |
+
+Those four are exactly the four instances that were scoring `inf` for
+coordination reasons, and in every case **the reference had bonds the ligand
+lacked**. The cause is mechanical: `prep/ref` is built from the prepared
+crystal complex and `prep/lig` from LigPrep, and the same 2.60 A rule was
+applied to both. In the crystal those Pt-C contacts are inside 2.60 A; in the
+LigPrep conformer they are not. The rule did not invent anything -- it applied
+honestly to two different geometries and produced two different graphs.
+
+Before stripping anything, the effect was measured on the poses already on
+disk: with the references as stored, all nine V4A instance/arm pairs scored
+`inf`; with the bonds stripped, all nine returned real RMSDs (1.297, 1.339,
+1.603, 1.856, 2.110, 2.325, 2.336, 2.501, 3.008 among them). The three
+references were restored from their `.premetal` state, with the stripped
+versions kept beside them as `.sdf.prestrip`. Bonds to platinum: A101 8 to 5,
+A103 6 to 4, B503 8 to 5.
+
+**What the strip bought, and what it cost.** RxDock now scores all three at
+1.206, 0.594 and 0.987 A -- three hits the benchmark had been recording as
+chemical failures, and the whole of RxDock's rise from 46.6% to 48.1% on
+best-of-10. But four Glide rows that had matched the *unstripped* reference now
+return `inf`: `6XCL_V4A_A101` in SP+NA, and `A103` in SP, XP and XP+NA. I had
+predicted the strip would not do this, having tested it only on RxDock and
+Smina poses; Glide's poses keep the compressed metal contacts where the others
+relax past the threshold, so they match the unstripped reference instead. The
+prediction was wrong and the regression is ours.
+
+**The structural root cause, named and left open.** A pose's metal bonds are
+re-derived from its own coordinates at scoring time (`pose_bonds.py`); the
+reference's are fixed once. For a ligand whose donors sit near the 2.60 A
+threshold there is therefore **no single reference that matches every pose**,
+and no choice of reference topology resolves all eleven remaining `inf` rows.
+Scoring on a fixed topology instead would -- and would change the central
+metric of the study, so it is a decision for the paper rather than a patch.
+Net over the repair: 22 `inf` rows resolved, 4 created. `prep/ref` is not under
+version control, so this change exists on disk and in commit messages only.
 
 ## Glide XP's poses needed repairing too
 
@@ -204,9 +324,16 @@ Measured against the repaired references, on instances previously scored `inf`:
 | `5CCW_51O_A103` | XP | **1.08 A** | miss |
 | `2MCC_RUL_A101` | XP | **1.70 A** | miss |
 | `6H5R_FTQ_A104` | SP | 2.01 A | miss (still, by 0.01) |
+| `6LNZ_EL9_A101` | Vina / Vina-box | **0.628 / 0.514 A** | unscoreable |
+| `6LNZ_EL9_A101` | Vinardo / Vinardo-box | **0.895 / 1.627 A** | unscoreable |
+| `6XCL_V4A_A101` | RxDock | **1.206 A** | `inf` |
+| `6XCL_V4A_A103` | RxDock | **0.594 A** | `inf` |
+| `6XCL_V4A_B503` | RxDock | **0.987 A** | `inf` |
 
 `5LS8_KSB_A101` is reproduced to 0.47 A -- a near-exact answer that the
-benchmark was recording as a total failure.
+benchmark was recording as a total failure. Across the whole scored set the
+two repair rounds took `inf` rows from **29 to 11** and best-of-10 hits from
+**596 to 609**, of which four are EL9 and three are V4A.
 
 ## The references had to be repaired as well
 
@@ -216,3 +343,10 @@ always fine. But the references carried the same missing metal bonds, so a
 repaired pose would have been compared against a fragmented answer key and
 scored `inf` all over again. 22 references were repaired by the same rule,
 which only adds bonds and never moves an atom.
+
+**That rule reached three references too far.** Applied to `6XCL` V4A it added
+platinum bonds the matching ligands do not have, because the reference carries
+crystal coordinates and the ligand a LigPrep conformer, and the same 2.60 A
+cutoff reads those two geometries differently. Those three were restored to
+their `.premetal` state on 24 December. The section above has the measurement
+and what it cost.

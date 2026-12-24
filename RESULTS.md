@@ -7,22 +7,22 @@ METALS.md and the two QC passes in QC.md and QC2.md.
 |---|---|---:|---:|---:|---:|---:|
 | Glide | SP | 178 | **20.8%** | 44.4% | 18.0% | 38.3% |
 | Glide | SP + nucleic-acid mode | 178 | 20.2% | 43.3% | 17.5% | 37.4% |
-| Glide | XP | 183 | 15.8% | 32.8% | 14.1% | 29.1% |
-| Glide | XP + nucleic-acid mode | 183 | 16.9% | 30.6% | 15.0% | 27.2% |
-| RxDock | default | **206** | 15.5% | **46.6%** | 15.5% | **46.6%** |
-| Smina | Vinardo | 200 | 14.0% | 30.0% | 13.6% | 29.1% |
-| Smina | Vinardo, Glide's box | 200 | 9.5% | 28.5% | 9.2% | 27.7% |
-| Smina | Vina | 200 | 11.0% | 28.0% | 10.7% | 27.2% |
-| Smina | Vina, Glide's box | 200 | 9.5% | 27.5% | 9.2% | 26.7% |
+| Glide | XP | 184 | 15.8% | 32.6% | 14.1% | 29.1% |
+| Glide | XP + nucleic-acid mode | 184 | 16.8% | 30.4% | 15.0% | 27.2% |
+| RxDock | default | **206** | 15.5% | **48.1%** | 15.5% | **48.1%** |
+| Smina | Vinardo | 200 | 14.0% | 31.5% | 13.6% | 30.6% |
+| Smina | Vinardo, Glide's box | 200 | 10.0% | 30.5% | 9.7% | 29.6% |
+| Smina | Vina | 200 | 11.5% | 29.5% | 11.2% | 28.6% |
+| Smina | Vina, Glide's box | 200 | 9.0% | 27.5% | 8.7% | 26.7% |
 
 The two "Glide's box" arms test whether the search-volume difference was
 handicapping Smina. It was not: see BOX.md. Matching Glide's box exactly makes
 Smina no better and Vinardo significantly worse, so the loose box reported
 above is the Vina family's **best** case, not a handicap.
 
-On the 171 instances every arm answered: Glide SP 21.6% / 45.0%, RxDock
-15.8% / 46.2%, XP+NA 18.1% / 31.6%, XP 17.0% / 33.3%, Vinardo 15.2% / 31.6%,
-Vina 11.1% / 28.1%.
+On the 172 instances every arm answered: Glide SP 21.5% / 44.8%, RxDock
+15.7% / 47.1%, XP+NA 18.0% / 31.4%, XP 16.9% / 33.1%, Vinardo 15.1% / 33.1%,
+Vina 11.6% / 29.1%.
 
 ### What the differences actually are
 
@@ -32,30 +32,32 @@ an exact two-sided binomial test on the discordant pairs.
 
 | comparison | best-of-10 | discordant | p | verdict |
 |---|---|---:|---:|---|
-| **Glide SP vs RxDock** | **79/178 vs 80/178** | 27 : 28 | **1.000** | **tied** |
-| Glide SP vs Vinardo | 44.5% vs 31.2% | 40 : 17 | 0.003 | real |
-| Glide SP vs Vina | 44.5% vs 27.7% | 43 : 14 | <0.001 | real |
-| Glide SP vs Glide XP | 44.9% vs 33.5% | 32 : 12 | 0.004 | real |
+| **Glide SP vs RxDock** | **79/178 vs 82/178** | 27 : 30 | **0.791** | **tied** |
+| Glide SP vs Vinardo | 44.5% vs 32.9% | 39 : 19 | 0.012 | real |
+| Glide SP vs Vina | 44.5% vs 28.9% | 43 : 16 | 0.001 | real |
+| Glide SP vs Glide XP | 44.6% vs 33.3% | 32 : 12 | 0.004 | real |
 
 On top-1, Glide SP leads RxDock 20.8% to 15.2% and Vinardo 21.4% to 15.0%, but
 **neither gap is significant** (p = 0.174 and p = 0.117); only the gap over
-Vina is (21.4% vs 11.0%, p = 0.005), and SP over XP is not (p = 0.215).
+Vina is (21.4% vs 11.6%, p = 0.009), and SP over XP is not (p = 0.215).
 
 So, stated honestly:
 
 1. **Glide SP and RxDock are indistinguishable on best-of-10** -- 79 hits
-   against 80 out of the same 178 instances, 27 instances won one way and 28
-   the other, p = 1.000. A free program matches a commercial one at
-   recovering the crystal pose somewhere in ten.
+   against 82 out of the same 178 instances, 27 instances won one way and 30
+   the other, p = 0.791. A free program matches a commercial one at
+   recovering the crystal pose somewhere in ten. RxDock is nominally ahead
+   now, where before the metal repair Glide SP was nominally ahead by one;
+   the test could not separate them either way, which is the point.
 2. **No arm exceeds ~22% top-1.** This is the central result and it is robust:
    four of the five pairwise top-1 comparisons cannot separate the programs
    from each other, because they are all poor.
 3. **Nucleic-acid mode does nothing.** SP 20.8% vs SP+NA 20.2% (p = 1.000);
-   XP 15.8% vs XP+NA 16.9% (p = 0.845). Glide's one setting named for nucleic
+   XP 15.8% vs XP+NA 16.8% (p = 0.845). Glide's one setting named for nucleic
    acids does not measurably help on quadruplexes -- a useful negative result,
    and the comparison is clean: all 210 inputs differ only in that keyword.
 4. **RxDock answers every instance.** 206 of 206, against Glide SP's 178. On
-   the all-206 denominator it leads best-of-10 by eight points, which is a
+   the all-206 denominator it leads best-of-10 by ten points, which is a
    coverage result rather than a scoring one and should be reported as such.
 
 ### What the earlier versions of this table got wrong
@@ -84,6 +86,14 @@ benchmark after the exclusions below. Both Glide arms were rebuilt with the
 corrected outer box (see "The box, which is my fault"); the first run is kept
 in `diag/run1`.
 
+**These are one clean pass, not an accreted history.** Every arm was re-docked
+in a single run on 24 December from the inputs as they then stood -- the fault
+an earlier draft of this document asked for and did not have. The one amendment
+after it, `6LNZ` EL9, was applied with a guard that hashed all 210 prepared
+ligands before and after and refused to re-dock if anything but EL9 had moved;
+nothing had. The superseded directories are kept beside the live ones with a
+`_pre20261224_1437` suffix.
+
 ## Why the per-arm `n` differs, and why that matters
 
 A program asked for a pose and returning none has failed. Dividing hits by the
@@ -91,16 +101,16 @@ poses a program managed to produce rewards whichever program refuses the most
 hard cases, so the headline table gives both denominators and the 171-instance
 common subset alongside them.
 
-Counted over all 206, RxDock leads best-of-10 at 46.6% against Glide SP's
-38.3% -- entirely because it answers every instance where Glide SP answers
+Counted over all 206, RxDock leads best-of-10 at 48.1% against Glide SP's
+38.3% -- largely because it answers every instance where Glide SP answers
 178. A free program matching a commercial one is worth reporting; so is the
 fact that the ranking depends on which denominator you choose, which is
 precisely the methodological point a benchmark paper should make rather than
 bury.
 
-**XP has better coverage than SP and worse accuracy.** XP answers 183
+**XP has better coverage than SP and worse accuracy.** XP answers 184
 instances to SP's 178, running Glide's legacy backend where SP runs the
-optimized one, and is worse on both measures once it has: 15.8% / 32.8%
+optimized one, and is worse on both measures once it has: 15.8% / 32.6%
 against 20.8% / 44.4%. Those are two separate facts and both belong in the
 paper. Keeping the deprecated arm is what made either visible.
 
@@ -112,7 +122,7 @@ for every program tested.
 
 ## Why each program declined entries
 
-**Glide SP, 31 of 210 instances, no pose generated.** Not a receptor problem and not a
+**Glide SP, 29 of 210 instances, no pose generated.** Not a receptor problem and not a
 ligand problem. For `3R6R` the deposited pose scores −6.23 in place in the same
 grid, so the site accommodates it; the deposited conformer still fails under
 full sampling, so it is not a LigPrep artefact; `EXPANDED_SAMPLING` does not
@@ -238,6 +248,56 @@ lost, across 206 instances. The charges were wrong and are now right, and the
 honest summary is that correcting them changed the headline by less than half
 a point.
 
+The clean pass later that day re-docked all nine arms from scratch and returned
+`7QVQ_I6K_A105` at 1.809 A in SP and 0.843 A in SP+NA, and `5CCW_51O_A103` and
+`A104` at 4.834 A and 10.925 A top-1 -- the same values this document already
+recorded, to the digit. Those re-dockings are reproducible; the Smina arms, as
+the next section shows, are not.
+
+## What the second metal repair moved, 24 December
+
+Two further faults were found after the charges were settled, and the clean
+pass carries both. Neither is a scoring-function result; both are our files.
+
+**`6LNZ` EL9, a platinum carbene whose carbene was not bonded.** The deposited
+compound is C20H15F2N4Pt; ours was C20H17F2N4Pt, two hydrogens heavier, because
+perception left the carbene carbon unbonded to the platinum and Epik then
+protonated it. The depositors' paper settles the chemistry outright -- the
+platinum is coordinated by a bidentate cyclometalated ligand, a unidentate
+N-heterocyclic carbene and a chloride, and the bound species is the monovalent
+cation after chloride loss, so +1 with the carbanion donor at -1. With the
+carbene bonded and the two protons removed the formula matches the deposit, and
+the compound gained four best-of-10 hits it had not been able to score:
+
+| arm | EL9 best-of-10 |
+|---|---:|
+| Vina | **0.628 A** |
+| Vina, Glide's box | **0.514 A** |
+| Vinardo | **0.895 A** |
+| Vinardo, Glide's box | **1.627 A** |
+
+It also started docking in XP and XP+NA, where it had been one of the seven
+outright rejections.
+
+**`6XCL` V4A, where the answer key was wrong.** The three V4A references
+carried platinum bonds that the matching prepared ligands did not have -- the
+only four metal instances in the set where ligand and reference disagreed
+before docking, and the same four that were scoring `inf` for coordination
+reasons. Stripping the invented bonds from the references made all three
+instances score in RxDock, at **1.206, 0.594 and 0.987 A -- three hits**, which
+is exactly the whole of RxDock's rise from 46.6% to 48.1% on best-of-10.
+
+**And it broke four Glide rows.** A pose's metal bonds are re-derived from its
+own coordinates when it is scored; the reference's are frozen. RxDock and Smina
+poses relax past the 2.60 A bonding threshold, so they match the stripped
+reference; Glide's keep the compressed contacts, so four rows that had matched
+the unstripped one now return `inf`. The mismatch was relocated, not removed.
+
+Net over both repairs, across the 1730 scored rows: `inf` rows **29 to 11**,
+best-of-10 hits **596 to 609**, top-1 hits **253 to 254**. The honest summary
+is that the benchmark had been recording a dozen of our own preparation errors
+as docking failures, and still records four.
+
 ## The box, which is my fault
 
 On `3R6R` the outer box alone decides it:
@@ -315,40 +375,81 @@ now. Both recovered poses are misses (top-1 4.83 A and 10.93 A), so SP gained
 two instances of denominator and no hits, which is why top-1 fell from 21.0%
 to 20.8% while the count rose from 176 to 178.
 
-### Why this matters more than two instances
+### Why this mattered, and what the clean pass settled
 
-The headline numbers are an accreted history, not one run. The grids come from
-a batch on 23 December at 14:14; 161 SP poses from the run that followed it;
-13 more from a metal re-dock at 20:13 that evening; 5 from the charge re-dock
-on 24 December; 2 from a retry nobody intended. Every individual number has
-been checked, and the re-scores reproduce to the digit -- but the inputs that
-produced them were assembled over two days, and two poses exist that the
-earlier state of that history says should not.
+The numbers this section was written about were an accreted history: grids from
+a batch on 23 December at 14:14, 161 SP poses from the run that followed it, 13
+more from a metal re-dock at 20:13 that evening, 5 from the charge re-dock on 24
+December, and 2 from a retry nobody intended. Every individual number checked
+out and every re-score reproduced to the digit, but the inputs had been
+assembled over two days and two poses existed that the earlier state of that
+history said should not.
 
-**Before the paper is written, every arm should be re-docked once, clean, from
-the current inputs**, so that each number comes from a single reproducible
-pass. Nothing found so far suggests the figures would move -- the three
-re-scores in this document all reproduced exactly -- but "we cannot explain two
-of our poses" is not a sentence a benchmark can survive in review, and a clean
-pass costs one overnight run.
+**That pass has now been run.** All nine arms were re-docked on 24 December in
+one go from the current inputs, and the headline table is that run. The figures
+moved only where the metal repair reached: Glide SP and SP+NA land on the same
+178 instances and the same percentages as the patchwork, and the two instances
+this section is about, `5CCW_51O_A103` and `A104`, come back at 4.83 A and
+10.93 A top-1 -- the same values, to the digit, as before.
+
+So the provenance objection is answered and the anomaly is not. Two SP poses
+appeared on 24 December that the 23 December run says should not exist, the log
+that would have shown why was overwritten, and a clean pass cannot recover it.
+It costs the study nothing numerically -- both are misses -- and it is reported
+here rather than tidied away.
 
 ### Glide XP refuses ligands Glide SP accepts
 
-The 23 XP instances with no pose are not one failure. 16 report `NO GOOD POSES
+The 22 XP instances with no pose are not one failure. 16 report `NO GOOD POSES
 FOUND` -- the same rough-score collapse SP reports under a different name. The
-other **7 are rejected outright**, `SKIP LIG ... INVALID ATOM(S), ETC.`, and
-every one is a metal complex: the five `9F0` triple-platinum instances,
-`6LNZ` EL9 and `7V3T` 5L1.
+other **6 are rejected outright**, `SKIP LIG ... INVALID ATOM(S), ETC.`, and
+every one is a metal complex: the five `9F0` triple-platinum instances
+(`5Z80_9F0_A101` and four in `5Z8F`) and `7V3T` 5L1.
 
-Two of those, EL9 and 5L1, **dock without trouble in SP and SP+NA from the
-same ligand file**. That is an XP-specific intolerance, not a property of the
-ligand. The five `9F0` instances fail in all four Glide arms -- SP with a ring
-conformer collapse, XP with the rejection -- while RxDock and all four Smina
-arms dock them.
+**There were seven, and the seventh was ours.** `6LNZ` EL9 was rejected by XP
+until 24 December, when its platinum carbene was found to be unbonded and
+carrying two hydrogens the deposited compound does not have -- our preparation,
+not XP's intolerance. With the carbene bonded and those protons removed, EL9
+docks in XP and XP+NA, taking both arms from 187 to 188 of 210. One of the
+seven rejections was an artefact of our own files, which is exactly why the
+remaining six cannot be reported as XP's behaviour without the test below.
 
-Whether the rejection is caused by the zero-order metal bonds `metal_fix.py`
-adds is **not tested**. If it is, it is our artefact to disclose rather than
-XP's behaviour, and the test is one XP run on a `.premetal` ligand.
+5L1 **docks without trouble in SP and SP+NA from the same ligand file**. That
+is an XP-specific intolerance, not a property of the ligand. The five `9F0`
+instances fail in all four Glide arms -- SP with a ring conformer collapse, XP
+with the rejection -- while RxDock and all four Smina arms dock them.
+
+**The remaining six are XP's, and that is now measured.** All six were re-run
+in XP on their `.premetal` ligands, same grid and same keywords -- the six job
+files differ from the real arm's only in `GRIDFILE` and `LIGANDFILE`, diffed to
+confirm it. **None of the six produced a pose.**
+
+| instance | metal bonds, pre -> post | premetal XP | repaired XP |
+|---|---|---|---|
+| `5Z80_9F0_A101` | 12 -> 12 (**file byte-identical**) | `INVALID ATOM(S), ETC.` | `INVALID ATOM(S), ETC.` |
+| `5Z8F_9F0_A101` | 12 -> 12 (**file byte-identical**) | `INVALID ATOM(S), ETC.` | `INVALID ATOM(S), ETC.` |
+| `5Z8F_9F0_A102` | 3 -> 12 | `PROBLEM IN CONFGEN` | `INVALID ATOM(S), ETC.` |
+| `5Z8F_9F0_B101` | 4 -> 12 | `PROBLEM IN CONFGEN` | `INVALID ATOM(S), ETC.` |
+| `5Z8F_9F0_B102` | 3 -> 12 | `PROBLEM IN CONFGEN` | `INVALID ATOM(S), ETC.` |
+| `7V3T_5L1_A101` | 2 -> 4 | `PROBLEM IN CONFGEN` | `INVALID ATOM(S), ETC.` |
+
+**The two strongest cases carry the argument.** `5Z80_9F0_A101` and
+`5Z8F_9F0_A101` are byte-identical before and after the repair, `.mae` and
+`.sdf` both: prepwizard perceived all twelve Pt-N bonds itself and
+`metal_fix.py` wrote nothing. XP rejects them regardless, and reproduced the
+rejection exactly on re-run. There are no bonds of ours to blame.
+
+For the other four the pre-repair file is a fragmented input in its own right
+-- three or four metal bonds where the chemistry needs twelve, plus the
+spurious protons -- so `PROBLEM IN CONFGEN` on it is unsurprising and that half
+of the comparison is the weaker one. What it does establish is that the repair
+did not create the failure; it changed the failure's *name* for four instances
+and the outcome for none.
+
+So the six rejections are XP's limitation and can be reported as such: **Glide
+XP cannot pose this set's polynuclear platinum complexes, while SP, RxDock and
+all four Smina arms can.** EL9 was the one case where the fault was ours, and
+it is the reason this was tested rather than assumed.
 
 ## Open: Glide crashes on the gold carbene
 
@@ -400,27 +501,32 @@ access violation each time.
 
 ## What is not settled
 
-- 43 metal instances across 21 entries are in this run. `metal_fix.py`
-  restores the metal-donor bonds prepwizard broke and sets the charge for all
-  nine metal compounds it covers -- four from the depositors' papers, five
-  from this set agreeing with itself. The last two were applied on 24
-  December and those instances re-docked, so the headline table is
-  post-repair throughout. What is still unsettled is `6XCL` V4A: its three
-  instances carry the same +2 but disagree with each other on the perceived
-  coordination sphere, so `obrms` refuses a graph match and all three score
-  as misses. QC2.md calls that a chemical failure rather than a 2 A miss,
-  which is the right reading, and the paper must say so. See METALS.md and
-  `ligand_charges.tsv`.
-- **The headline run should be rebuilt clean before publication.** Its inputs
-  were assembled across 23 and 24 December and two SP poses exist that the
-  earlier state of that history says should not. Every number has been
-  re-scored and reproduces exactly, so this is a provenance problem rather
-  than a numerical one -- but it is the kind a reviewer is right to press.
-  One overnight pass over all nine arms settles it.
-- **Whether Glide XP's 7 outright ligand rejections are our artefact is not
-  tested.** They are all metal complexes, and `metal_fix.py` gives those
-  zero-order metal bonds. One XP run on a `.premetal` ligand decides whether
-  the rejection belongs to XP or to our repair, and that has not been done.
+- 43 metal instances across 21 entries are in this run, of which **28 now pass
+  through `metal_fix.py`**. It restores the metal-donor bonds prepwizard broke
+  and sets the charge for all nine metal compounds it covers -- four from the
+  depositors' papers, four from this set agreeing with itself, and `6LNZ` EL9
+  from its own paper on 24 December. The headline table is post-repair
+  throughout. See METALS.md and `ligand_charges.tsv`.
+- **Eleven rows still score `inf`, and four of them we created.** `6XCL` V4A's
+  three references carried platinum bonds the matching ligands did not have;
+  stripping those bonds made all three dock and score in RxDock -- three hits
+  that were being recorded as chemical failures -- and simultaneously broke
+  four Glide rows that had matched the unstripped reference. Net over the
+  repair: 22 `inf` rows resolved, 4 created. The root cause is structural and
+  is deliberately left unfixed: a pose's metal bonds are re-derived from its
+  own coordinates at scoring time while the reference's are frozen, so for a
+  ligand whose donors sit near the 2.60 A threshold **no single reference can
+  match every pose**. Comparing on a fixed topology would settle all eleven and
+  would change the central metric, so it is a decision for the paper, not a
+  quiet patch. QC2.md has the row-by-row account.
+- **Settled 24 December: Glide XP's 6 outright ligand rejections are XP's, not
+  ours.** All six were re-run in XP on their pre-repair ligands and none
+  produced a pose; two of the six are byte-identical before and after the
+  repair, so there were never any bonds of ours in them to blame. There had
+  been seven until EL9 turned out to be our own preparation error, which is why
+  this was measured rather than assumed. What remains open is the narrower
+  question of *why* XP cannot pose polynuclear platinum when SP, RxDock and
+  Smina all can -- a question for the discussion, not a pending test.
 - Receptors are dry; no program can reproduce a water-mediated contact.
 - All nine arms used the repaired receptors: the phosphate repair landed
   at 12:00 and every Smina and RxDock result for those entries was written
