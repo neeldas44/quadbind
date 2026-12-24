@@ -516,6 +516,109 @@ The attribution to a particular ligand in a particular grid is from timing;
 the dumps themselves are read above, and say only that the fault is the same
 access violation each time.
 
+## Reproducibility: Smina measured over three passes, 25 December
+
+Every success rate in this file is quoted to a tenth of a percent. That is only
+defensible if re-running the same command reproduces it, so the four Smina arms
+were docked three times from inputs nothing had touched -- same binary, same
+`--seed 42`, same `--exhaustiveness 16`, same `--cpu 1`, same boxes, with the
+input manifest verified before each pass. 816 pose files per pass, 2448 in all.
+`replicate_compare.py` produces every number below.
+
+### Smina is not deterministic, and the seed does not make it so
+
+| arm | n | rows moved | median shift | largest shift | top-1 flips | best-10 flips |
+|---|---:|---:|---:|---:|---:|---:|
+| Vina | 200 | 19 | 0.099 Å | 5.441 Å | 1 | 1 |
+| Vinardo | 200 | 18 | 0.016 Å | **16.076 Å** | 0 | 2 |
+| Vina, Glide box | 200 | 19 | 0.027 Å | 10.872 Å | 0 | 1 |
+| Vinardo, Glide box | 200 | 17 | 0.032 Å | 3.627 Å | 1 | 3 |
+| **total** | **800** | **73** | | | **2** | **7** |
+
+The largest shifts are not threshold jitter. `5LS8_KSB_A101` top-1 reads
+17.561 Å in pass 1 and 2.109 Å in pass 2 under Vinardo, and 17.607 / 2.128 Å
+under Vina -- a complete failure and a near-hit, from nothing but a re-run.
+
+It is not parallelism either, which was the obvious explanation and the wrong
+one. `3NZ7_SNS_A17` was re-docked through the driver's own `--one` code path,
+three times, alone on the machine with nothing else running:
+
+    script-run 1   60a70f4d...   = pass 2
+    script-run 2   e31ea0dd...   = pass 1
+    script-run 3   60a70f4d...   = pass 2
+
+**The same command, run solo, returns two different answers.** An earlier test
+that re-ran one instance three times and got three identical files was a streak,
+not reproducibility; the failure mode is streaky, which means any short
+determinism check will overstate how deterministic the program is.
+
+### The instability is concentrated, and not where it was expected
+
+Classifying each of the 1730 rows across the three passes:
+
+| | rows |
+|---|---:|
+| identical in all three passes | 1657 |
+| two distinct values | 16 |
+| **three distinct values** | **57** |
+
+Fifty-seven rows gave a different answer every time, so for those there is no
+value to quote at all. They belong to **19 instances of the 204 Smina docks
+(9.3%), spread over 14 entries**, and 16 of the 19 are unstable in all four
+arms -- both scoring functions and both box definitions. The arm is not the
+variable; the instance is.
+
+What those 19 are not: they are not the metal complexes (6 of 19 carry `METAL`,
+11 carry no flag at all), and they are not the big ligands (median 36 heavy
+atoms against 35 for the whole set). Six are the small 20-23 atom ligands of the
+`8FI*`/`8FHX` series. My earlier reading of this -- that it was the ruthenium
+complex carrying the noise -- was drawn from two passes and was too narrow.
+
+No entry is partly unstable: every unstable entry is unstable in all of its
+instances. That hints at the receptor or the site rather than the ligand, but
+the hint is weak and is stated as one -- 12 of the 14 entries have a single
+instance, so the test is nearly vacuous for them, and the claim really rests on
+`5LS8`, where all six copies across two different ligands are unstable.
+
+### What may and may not be quoted
+
+Per-arm success, each of the three passes:
+
+| arm | top-1 | spread | best-of-10 | spread |
+|---|---|---:|---|---:|
+| Vina | 11.5 / 11.5 / 11.0 | 0.5 | 29.5 / 29.5 / 29.0 | 0.5 |
+| Vinardo | 14.0 / 14.0 / 14.0 | 0.0 | 31.5 / 31.5 / 31.0 | 0.5 |
+| Vina, Glide box | 9.0 / 9.0 / 9.0 | 0.0 | 27.5 / 27.0 / 27.0 | 0.5 |
+| Vinardo, Glide box | 10.0 / 9.5 / 9.5 | 0.5 | 30.5 / 29.5 / 30.0 | 1.0 |
+
+So the two halves of this point in opposite directions, and both have to be
+said:
+
+- **In aggregate the headline is stable.** Across three passes no Smina arm
+  moves more than 1.0 percentage point, and most move 0.5 or less. The flips
+  cancel: an instance that gains a hit in one pass is matched by one that loses
+  it. A success rate quoted with a 1-point band is honest.
+- **Per instance it is not reproducible at all.** For 9.3% of instances the RMSD
+  is not a property of the method, and no single pose comparison from this
+  benchmark should be cited as a fact about that complex without saying how
+  many times it was run.
+
+The practical consequence for the paper is that the Smina arms get a range, not
+a point, and that the failure taxonomy must not attribute a specific failure to
+a specific complex on one run. It is also a result about the field: the G4
+docking literature this benchmark audits reports Vina numbers from single runs,
+and on this evidence roughly one complex in eleven would not survive a repeat.
+
+### What is not yet measured
+
+The five rows above showing 0 moved for Glide and RxDock are **not** a
+determinism result. Those arms were not re-docked for the Smina replicates --
+the same pose files were scored three times, and they produced identical
+numbers. That is a real finding about something else: the scoring pipeline
+(`gunzip`, `pose_bonds`, `obrms`) is deterministic over 568 rows scored three
+times, so every difference above is docking, not scoring. The Glide and RxDock
+replicate is running as this is written.
+
 ## The headline tie is two opposite results cancelling, 25 December
 
 Re-reading MAESTRO.md turned up two exclusions this project decided on and
