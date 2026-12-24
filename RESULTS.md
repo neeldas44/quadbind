@@ -283,10 +283,13 @@ skips anything that already has output, so every instance with no pose was
 attempted again as a side effect -- and two of them, `5CCW_51O_A103` and
 `5CCW_51O_A104`, produced poses this time.
 
-Nothing about them had changed. 51O was already at +3, their prepared ligand
-files are byte-identical to the previous run's, and both jobs now finish in
-seven seconds with no poses rejected by the energy filters. The previous
-attempt wrote `ROUGH POSE REFINE FAILED` and no pose file.
+Nothing about them had changed, and this was tested rather than assumed. 51O
+was already at +3, so no charge moved; and `metal_fix.py`'s writer is
+byte-deterministic -- running it a second time over all 210 prepared ligands
+changed **not one file** -- so the `.mae` Glide read this time is byte for
+byte the file it had already failed on. Both jobs now finish in seven seconds
+with no poses rejected by the energy filters. The previous attempt wrote
+`ROUGH POSE REFINE FAILED` and no pose file at all.
 
 So part of what this document has been calling a Glide failure is a failure
 that does not repeat. That is uncomfortable for a benchmark: the no-pose set
