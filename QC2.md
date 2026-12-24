@@ -55,19 +55,66 @@ written to three decimals. **Disagreements: 0.**
 
 ## What is still unscoreable, and why
 
-Five instances, all metal complexes, where the pose's coordination sphere is
-distorted past 2.6 A so no graph match exists: `5MVB_AUZ_A103` (XP),
-`6LNZ_EL9_A101`, `6XCL_V4A_A101`, `6XCL_V4A_A103`, `6XCL_V4A_B503`. They are
-counted as misses, which is right -- a pose that does not reproduce the
-coordination of a metal complex has not reproduced the structure -- but the
-reason is chemical, not a 2 A threshold, and the paper should say so.
+**This section said the wrong thing until 24 December, and the correction
+matters more than the count.** It read: five instances "where the pose's
+coordination sphere is distorted past 2.6 A so no graph match exists",
+counted as misses because "a pose that does not reproduce the coordination
+of a metal complex has not reproduced the structure". That blamed the search
+for something our own preparation had done.
 
-Down from 18 (RxDock), 14 (Smina, Vinardo) and 18 (XP) before the repair.
+For four of the five, the docked ligand and its reference disagreed about
+what the metal was bonded to *before any docking happened*. The references
+were repaired by a distance rule that bonds any donor inside 2.60 A; the
+ligands were repaired only for compounds listed in metal_fix's TARGET. EL9
+and V4A were in neither list, so their references gained bonds their ligands
+never had, and obrms refused the match. Comparing the two sides across every
+metal instance, the only four that disagreed were exactly the four that
+scored inf for coordination reasons.
+
+Both have since been repaired at the source: EL9's carbene carbon is bonded
+and de-protonated (see METALS.md), and the three V4A references are reverted
+to their pre-repair state, since a bis(N^N) platinum(II) has no Pt-C bond and
+6XCL is a 2.70 A structure where that geometry is not determined finely
+enough to bond on a distance rule.
+
+**Eleven rows remain, all of them Glide:**
+
+| instance | arms |
+|---|---|
+| `5MVB_AUZ_A103` | xp, xp_na |
+| `6XCL_V4A_A101` | sp, sp_na, xp, xp_na |
+| `6XCL_V4A_A103` | sp, xp, xp_na |
+| `6XCL_V4A_B503` | xp, xp_na |
+
+`6LNZ_EL9_A101` is gone from the list: it now scores in all nine arms, and in
+the four Smina arms at 0.628, 0.514, 0.895 and 1.627 A. The three V4A score
+in RxDock (1.206, 0.594, 0.987 -- all hits) and in every Smina arm.
+
+Of the eleven, **four are a regression this repair introduced**: V4A in
+sp_na A101 and in sp, xp and xp_na A103 were scoreable before the references
+were stripped. The strip was measured against RxDock and Smina poses, where
+it resolved every mismatch; Glide's poses keep the crystal's compressed metal
+contacts, so for Glide the stripped reference disagrees in the opposite
+direction. The mismatch was relocated, not removed, and the paper must not
+claim otherwise: 22 rows resolved, 4 created.
+
+The root cause is structural and still open. A pose's metal bonds are
+re-derived from its own coordinates at scoring time, while the reference's
+are frozen as stored, so no single reference can match every pose of a
+ligand whose donors sit near the 2.60 A threshold. Comparing on a fixed
+topology instead of a geometry-derived one would settle it for all of them;
+that is a change to the central metric and has not been made.
+
+`5MVB_AUZ_A103` is the only instance where the original explanation stands.
+Its ligand and reference have always agreed, so its two XP rows really are a
+pose that distorted the coordination sphere.
 
 ## Other checks
 
-- **Composition, all seven arms: 1352 reference/pose pairs, 0 mismatches.**
-  Before the repair there were 46.
+- **Composition, seven arms: 1352 reference/pose pairs, 0 mismatches.**
+  Before the repair there were 46. Seven, not nine: this check predates the
+  two nucleic-acid-mode arms and has not been re-run since. It is quoted as
+  what it measured, not as a current figure over all nine.
 - **Fragmented inputs: 0 of 210.** Was 18.
 - **Preparation unchanged:** 126 of 126 receptors (the same 3 known failures),
   210 of 210 ligands, 0 failures.
