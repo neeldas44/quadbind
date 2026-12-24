@@ -272,39 +272,83 @@ the benchmark docked without trouble. Both Glide arms were regenerated with
 the corrected box rule, and the headline table is that rebuilt run.
 
 Glide SP's count is now 181 of 210, so 29 still produce no pose -- one more
-than 41 minus 13. Two of the three that were unaccounted for came back on a
-plain re-attempt, which is its own problem: see "Glide SP's failures are not
-all reproducible" below.
+than 41 minus 13. Two of the three that were unaccounted for produced poses on
+a later re-attempt from inputs that had not changed, which is its own problem:
+see "Two SP recoveries I cannot account for" below.
 
-## Glide SP's failures are not all reproducible
+## Two SP recoveries I cannot account for
 
 The 24 December re-dock re-attempted the five changed instances. The driver
 skips anything that already has output, so every instance with no pose was
 attempted again as a side effect -- and two of them, `5CCW_51O_A103` and
-`5CCW_51O_A104`, produced poses this time.
+`5CCW_51O_A104`, produced poses where the 23 December run had produced none.
 
-Nothing about them had changed, and this was tested rather than assumed. 51O
-was already at +3, so no charge moved; and `metal_fix.py`'s writer is
-byte-deterministic -- running it a second time over all 210 prepared ligands
-changed **not one file** -- so the `.mae` Glide read this time is byte for
-byte the file it had already failed on. Both jobs now finish in seven seconds
-with no poses rejected by the energy filters. The previous attempt wrote
-`ROUGH POSE REFINE FAILED` and no pose file at all.
+My first reading was that Glide's rough-pose failure is not deterministic.
+That reading is wrong, and the test that killed it is simple: delete
+`5CCW_51O_A103`'s pose file and run the same job again, three times. It
+produced poses all three times, and `pose_rmsd.tsv` came back **byte-identical**
+after all of them. Glide is deterministic on this input today. So something
+differed on 23 December, and the honest position is that I cannot say what.
 
-So part of what this document has been calling a Glide failure is a failure
-that does not repeat. That is uncomfortable for a benchmark: the no-pose set
-is partly a function of how many times the job was run, not of the program's
-ability on the target.
+What is ruled out, each with evidence rather than inference:
 
-What it does not do is flatter anything. Both recovered poses are misses
-(top-1 4.83 A and 10.93 A), so SP gained two instances in its denominator and
-no hits, which is why top-1 fell from 21.0% to 20.8% while the count rose.
+- **Not the ligand.** 51O was already at +3 and `metal_fix.py`'s dry run on 24
+  December reported it as 1 component, +3 to +3, 0 bonds and 0 protons -- so
+  the file was already repaired before anything was written that day. The
+  writer is byte-deterministic: running it a second time over all 210 prepared
+  ligands changed not one `.mae`.
+- **Not the grid.** Both grids were built on 23 December at 14:23 and 14:24
+  and have not been rebuilt since. All 210 were built in that one batch.
+- **Not the job file.** Both `.in` files date from 23 December 14:14.
+- **Not a run that stopped early.** Alphabetically these two precede
+  `5CCW_51O_A105`, which did get a pose in the same 20:13 batch, so the run
+  reached them.
 
-29 instances still produce no SP pose and every one of their logs carries
-`ROUGH POSE REFINE FAILED`. Whether re-attempting those 29 recovers more is
-**not measured**. Until it is, "Glide SP answers 178 of 206" is a lower
-bound, and the paper cannot describe the no-pose set as a property of Glide
-on quadruplexes without saying how many attempts produced it.
+What cannot be checked is their 23 December log, because the successful run
+overwrote it. That is the actual failure here: the evidence for the earlier
+failure was destroyed by the run that contradicted it.
+
+A third attempt on all 104 remaining no-pose instances -- SP 29, SP+NA 29, XP
+23, XP+NA 23 -- recovered **nothing**. So whatever this was, it is rare: two
+instances across roughly 210 re-attempts, and neither behaves like a coin flip
+now. Both recovered poses are misses (top-1 4.83 A and 10.93 A), so SP gained
+two instances of denominator and no hits, which is why top-1 fell from 21.0%
+to 20.8% while the count rose from 176 to 178.
+
+### Why this matters more than two instances
+
+The headline numbers are an accreted history, not one run. The grids come from
+a batch on 23 December at 14:14; 161 SP poses from the run that followed it;
+13 more from a metal re-dock at 20:13 that evening; 5 from the charge re-dock
+on 24 December; 2 from a retry nobody intended. Every individual number has
+been checked, and the re-scores reproduce to the digit -- but the inputs that
+produced them were assembled over two days, and two poses exist that the
+earlier state of that history says should not.
+
+**Before the paper is written, every arm should be re-docked once, clean, from
+the current inputs**, so that each number comes from a single reproducible
+pass. Nothing found so far suggests the figures would move -- the three
+re-scores in this document all reproduced exactly -- but "we cannot explain two
+of our poses" is not a sentence a benchmark can survive in review, and a clean
+pass costs one overnight run.
+
+### Glide XP refuses ligands Glide SP accepts
+
+The 23 XP instances with no pose are not one failure. 16 report `NO GOOD POSES
+FOUND` -- the same rough-score collapse SP reports under a different name. The
+other **7 are rejected outright**, `SKIP LIG ... INVALID ATOM(S), ETC.`, and
+every one is a metal complex: the five `9F0` triple-platinum instances,
+`6LNZ` EL9 and `7V3T` 5L1.
+
+Two of those, EL9 and 5L1, **dock without trouble in SP and SP+NA from the
+same ligand file**. That is an XP-specific intolerance, not a property of the
+ligand. The five `9F0` instances fail in all four Glide arms -- SP with a ring
+conformer collapse, XP with the rejection -- while RxDock and all four Smina
+arms dock them.
+
+Whether the rejection is caused by the zero-order metal bonds `metal_fix.py`
+adds is **not tested**. If it is, it is our artefact to disclose rather than
+XP's behaviour, and the test is one XP run on a `.premetal` ligand.
 
 ## Open: Glide crashes on the gold carbene
 
@@ -367,6 +411,16 @@ access violation each time.
   as misses. QC2.md calls that a chemical failure rather than a 2 A miss,
   which is the right reading, and the paper must say so. See METALS.md and
   `ligand_charges.tsv`.
+- **The headline run should be rebuilt clean before publication.** Its inputs
+  were assembled across 23 and 24 December and two SP poses exist that the
+  earlier state of that history says should not. Every number has been
+  re-scored and reproduces exactly, so this is a provenance problem rather
+  than a numerical one -- but it is the kind a reviewer is right to press.
+  One overnight pass over all nine arms settles it.
+- **Whether Glide XP's 7 outright ligand rejections are our artefact is not
+  tested.** They are all metal complexes, and `metal_fix.py` gives those
+  zero-order metal bonds. One XP run on a `.premetal` ligand decides whether
+  the rejection belongs to XP or to our repair, and that has not been done.
 - Receptors are dry; no program can reproduce a water-mediated contact.
 - All nine arms used the repaired receptors: the phosphate repair landed
   at 12:00 and every Smina and RxDock result for those entries was written
