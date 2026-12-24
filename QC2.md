@@ -1,5 +1,25 @@
 # Second QC pass: trying to break my own repair
 
+> **Re-read end to end on 25 December, against the clean nine-arm pass.** Unlike
+> QC.md, which had two claims that were wrong rather than stale, nothing in this
+> file is false. Its weak points were already declared in it, and they are still
+> open:
+>
+> - **"1102 RMSDs checked, 0 below their centroid distance"** was measured on the
+>   pre-clean-run table. `pose_rmsd.tsv` now holds 1730 rows. The check has not
+>   been re-run since, so the count is history, not a current figure.
+> - **"Composition, seven arms: 1352 pairs, 0 mismatches"** still predates the two
+>   nucleic-acid-mode arms, exactly as the line says.
+> - **The eleven unscoreable rows and the four-row regression stand**, re-counted
+>   against the clean pass: 11 rows, all Glide, the same instances listed below.
+>
+> The one thing re-reading did change is elsewhere: MAESTRO.md called a
+> symmetry-aware RMSD check on POH "non-negotiable" and it had never been run.
+> It has now -- `obrms` returns 0 for a reversed atom order where an order-blind
+> RMSD gives 7.667 Å, and 1.716 Å against a 90° rotation where blind gives
+> 7.859 Å. The central metric is symmetry-aware, as required, and this is the
+> first time that was demonstrated rather than assumed.
+
 The first pass audited the pipeline. This one assumes the repair itself is
 wrong and tries to prove it, because a repair that quietly corrupts the
 comparison raises every score while looking like a success. Every check below

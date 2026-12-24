@@ -86,6 +86,22 @@ The docking is running on everything regardless, because a wrong-charge run is
 still worth having as the "what happens if you trust the defaults" arm — but it
 must not be reported as the metal result.
 
+> **Superseded, 25 December.** The charges *were* set by hand, which is what
+> `metal_fix.py` and the oxidation-state table in METALS.md are; 28 instances
+> were repaired and everything was re-docked from the repaired inputs. The
+> clean nine-arm pass is not a trust-the-defaults run.
+>
+> **`ligand_charges.tsv` still says `IMPLAUSIBLE 9`, and the table above still
+> reads off it.** The repair was applied downstream, to the prepared `.mae` and
+> `.sdf`, and the verdict table was never regenerated. So the file records what
+> preparation perceived before the repair, not what was docked.
+>
+> Checked before this was written off as harmless: the only thing in the
+> repository that reads `ligand_charges.tsv` is `freeze_inputs.py`, which hashes
+> it for the manifest. Nothing in any docking or scoring path consumes it, so the
+> stale verdicts cannot have reached a result. The file is left as the
+> pre-repair record it is, rather than rewritten to agree with a later decision.
+
 Of the 41 `differs`, most look like Epik protonating an aliphatic amine the
 depositor modelled neutral — `3TVB` daunomycin 0 → +1, for instance, which is
 physically right at pH 7.4 and is exactly the `0?` situation §4 anticipated.

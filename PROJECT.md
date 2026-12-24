@@ -42,7 +42,7 @@ Everything here is CPU-only by design. No GPU is needed at any stage.
 
 ```
   collect  ->  triage  ->  curate  ->  prepare  ->  dock  ->  score  ->  write
-   DONE        DONE        DONE        SCRIPTED    running   todo      todo
+   DONE        DONE        DONE        DONE        DONE      DONE      todo
 ```
 
 1. **Collect** every PDB entry that is a quadruplex with a bound small molecule.
@@ -137,7 +137,7 @@ These are in the paper because they would have changed somebody's results:
 
 ## What remains
 
-### 1. Structure preparation in Maestro — by hand, the current phase
+### 1. Structure preparation in Maestro — done, and scripted rather than by hand
 
 126 receptors and 210 ligands, worked in batch order from `dock/instances.tsv`:
 
@@ -153,7 +153,15 @@ Export `prep/rec/<id>.pdb`, `prep/rec/<id>.mae` and `prep/lig/<instance>.sdf`, t
 the deposited file and fails on lost channel ions, deleted atoms, an unprepared file, a
 ligand left inside the receptor, or extra ligand states.
 
-`8GP7` and `8IJC` are covalent and are excluded rather than prepared.
+~~`8GP7` and `8IJC` are covalent and are excluded rather than prepared.~~
+
+**That is not true, and it was never true.** Both are in `dock/instances.tsv`, both were
+prepared, and both were docked non-covalently in all nine arms. `8IJC_Q3Z_A101` is scored
+a best-of-10 hit by XP and `8GP7_JOC_A101` a top-1 hit by RxDock -- hits for reproducing,
+without a covalent bond, the pose of a ligand that is covalently attached. Two instances
+cannot move a headline, but a sentence asserting an exclusion that was not performed is
+worse than no sentence: it is the kind of claim a reviewer checks. **Whether to exclude
+them now is open and is the user's call.**
 
 ### 2. The docking runs
 
@@ -162,6 +170,11 @@ smoke-tested in WSL; Glide is verified end to end on this machine.
 
 Rough cost: SP ≈ 1 h per arm, XP ≈ 7 h per arm, by extrapolation from one ligand. Run arms
 one after another — parallel arms contend for the same Glide licence tokens.
+
+**Measured, from the clean pass's own log, at `-Jobs 6`: SP 17 min, SP+NA 17 min, XP 52
+min, XP+NA 59 min, RxDock 3 min.** The extrapolation from one ligand was out by four to
+eight times, in the pessimistic direction. Kept so the estimate and the measurement can
+be compared.
 
 ### 3. Scoring and analysis
 
@@ -188,6 +201,14 @@ one after another — parallel arms contend for the same Glide licence tokens.
   placed by Glide at all under any sampling setting, in its own site or a foreign one.
   Five more large Ru entries are likely to behave the same way. Report "no pose" and
   "wrong pose" as different failures.
+
+  **The `6RNL` half is now wrong.** After the metal repair it places three of its four
+  instances in both SP and XP, and `5LS8` places all six of its own. The refinement
+  failure was caused by coordination spheres our preparation had mis-perceived, not by
+  the ligand's size. Three entries still produce nothing in either precision -- `8P6B`,
+  `5Z80`, `5Z8F` -- and atom count does not explain which: `5LS8` at 53 atoms docks
+  everywhere, `5Z80` at 61 nowhere. See MAESTRO.md §1b for the per-entry table. The
+  "no pose" vs "wrong pose" instruction stands and is what the taxonomy does.
 
 ---
 

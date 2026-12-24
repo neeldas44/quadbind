@@ -48,6 +48,34 @@ right to.
 `3TVB` (too few guanines in the asymmetric unit — generate the biological assembly first),
 `2KVY`, `6KXZ`, `6SX3`, `7CSK` (2-5 coordination anywhere). Flag: `NO_CHANNEL_ION`.
 
+> **This exclusion was never carried out.** All six are in `dock/instances.tsv` and all
+> **14 of their instances were docked in every arm**, each with `ions_deposited 0` and
+> `ions_placed 0`. So fourteen instances went through the pipeline in exactly the state
+> the top of this section says makes a run meaningless.
+>
+> **What they actually do is the opposite of what this section predicts.** The warning
+> above is that an empty channel is a deep artificial negative well, that Glide will find
+> it, and that cationic ligands will be threaded into it and "scored brilliantly" -- an
+> inflated success rate. Measured on the clean pass, best-of-10, the no-cation subset is
+> *far worse* than the rest in every one of the nine arms:
+>
+> | arm | no cation (n=14) | the rest | arm | no cation (n=14) | the rest |
+> |---|---:|---:|---|---:|---:|
+> | SP | 21.4% | 46.9% | RxDock | 28.6% | 49.5% |
+> | XP | 7.1% | 34.5% | Vina | 7.1% | 31.5% |
+> | SP+NA | 21.4% | 45.7% | Vinardo | 0.0% | 34.2% |
+>
+> Including them therefore *depresses* the headline by 1.5-2.5 points rather than
+> inflating it (SP best-of-10 44.9% with, 46.9% without). The predicted artefact did not
+> materialise. That is worth saying plainly: a mechanism argued from first principles,
+> and a reasonable one, did not survive measurement.
+>
+> It does not make keeping them right. They are confounded several ways at once -- `6KXZ`
+> and `7CSK` are also on the ambiguous-reference list below, `3QCR` and `3TVB` also need
+> the biological assembly built -- so the subset cannot be read as a clean "no cation"
+> result either. **The decision of whether to drop, keep, or report them apart is open and
+> is the user's**; what is settled is that they are in the numbers as they stand.
+
 ### 1b. 23 entries are metal complexes — OPLS4 cannot type them
 
 Ru, Pt, Au, Ir, Ni, Cu, Co: **20 distinct ligands across 23 entries, 45 instances**. OPLS4 has
@@ -94,7 +122,28 @@ reported.
 
 That likely takes out the other large Ru entries -- `5LS8` (53 atoms), `7OTB` and `8P6B`
 (61), `2MCC` and `2MCO` (80) -- and possibly `5Z80`/`5Z8F` (61 atoms, three Pt). **This is a
-result, not an obstacle.** A benchmark whose job is to say where docking fails has just
+result, not an obstacle.**
+
+> **Measured after the metal repair, 25 December: the prediction above is mostly wrong,
+> including for `6RNL` itself.** Poses produced, of inputs, in the clean pass:
+>
+> | entry | SP | XP | | entry | SP | XP |
+> |---|---|---|---|---|---|---|
+> | `6RNL` | 3/4 | 3/4 | | `5Z80` | 0/1 | 0/1 |
+> | `5LS8` | 6/6 | 6/6 | | `5Z8F` | 0/4 | 0/4 |
+> | `2MCC` | 1/1 | 1/1 | | `8P6B` | 0/1 | 0/1 |
+> | `2MCO` | 0/1 | 1/1 | | `7OTB` | 0/1 | 1/1 |
+>
+> `6RNL`, the entry this whole paragraph was built on, now places three of its four
+> instances in both precisions, and `5LS8` places all six. The `ROUGH POSE REFINE FAILED`
+> above was real, but it was a consequence of the metal bonds our own preparation had got
+> wrong, not of the ligand's size: repairing the coordination spheres fixed it. The
+> prediction survives only for `8P6B`, `5Z80` and `5Z8F`.
+>
+> The claim worth keeping is the narrow one: **size alone does not stop Glide here, and
+> the failures that remain are not explained by atom count** -- `5LS8` at 53 atoms docks
+> in every arm while `5Z80` at 61 docks in none. Left in place because the reasoning was
+> sound on the evidence then available, and because the correction is the point. A benchmark whose job is to say where docking fails has just
 found a class where one of the three programs returns nothing at all. Record the skip
 reason verbatim per instance; "no pose" and "wrong pose" are different failures and the
 taxonomy must not merge them.
@@ -412,7 +461,7 @@ Two things to settle once there are real numbers:
 - **RxDock** — the only one of the three whose scoring function was *parameterised and
   validated against nucleic-acid targets*; it descends from RiboDock, which was built for RNA.
   Note the precise claim: it is one general function, not a separate DNA term. I checked the
-  installed 0.1.0 data files and there is no nucleic-acid scoring file — what is nucleic-acid
+  installed data files and there is no nucleic-acid scoring file — what is nucleic-acid
   specific is the CHARMM topology (`top_all22_prot_na.inp`) and the formal-charge table.
   Leaving it out would still be the real gap in the paper, but do not overstate it.
 
@@ -467,7 +516,7 @@ perturbations as input. That is a real question. It is not this benchmark.
   stacking platform. If XP underperforms SP, that is a finding, not a mistake.
 - **Cognate redocking first** — each ligand back into its own structure. That is the baseline;
   cross-docking is a harder, separate arm.
-- **Write 5 poses per ligand.** Report **top-1 success** and **best-of-5 sampling success**
+- **Write 10 poses per ligand.** Report **top-1 success** and **best-of-10 sampling success**
   separately. The gap between them is the single most informative number in the paper: it
   separates "cannot sample the pose" from "samples it but cannot rank it", and almost nobody
   reports both.
@@ -503,10 +552,35 @@ perturbations as input. That is a real question. It is not this benchmark.
 - Use **`rmsd_cut_A`** from the run sheet: 2.0 Å by default, raised to that entry's own
   ensemble spread for the 8 entries whose reference pose is internally looser than 2 Å
   (`2MCC`, `2MGN`, `5MVB`, `6K3Y`, `6KN4`, `6KXZ`, `7CPS`, `7CSK`). Scoring those at 2.0 Å
-  measures the deposition, not the docking.
+  measures the deposition, not the docking. Seven of the eight are in the benchmark and
+  carry their raised cut in `instances.tsv`; **`6K3Y` is not in it at all.** It was dropped
+  at triage, correctly -- its "ligand" is 3'-3' cGAMP, a cyclic dinucleotide, not a
+  drug-like G4 binder -- and this list was written before that drop.
 - **Use symmetry-aware RMSD.** Non-negotiable. TMPyP4 (`POH`) is four-fold symmetric; a
-  correct pose rotated 90° scores as a ~4 Å failure without it. Schrödinger's RMSD utility
-  takes a symmetry flag — use it, and verify on POH before trusting any number.
+  correct pose rotated 90° scores as a ~4 Å failure without it.
+
+  **Verified on POH, 25 December, and not with the tool this line originally named.**
+  Scoring uses openbabel's `obrms`, not Schrödinger's RMSD utility, and the check this
+  line called non-negotiable had never actually been run. It has now, on
+  `2HRI_POH_A26` (one of four POH instances), two ways, against a symmetry-blind
+  in-place RMSD written for the purpose as the control:
+
+  | test | symmetry-blind control | `obrms` |
+  |---|---:|---:|
+  | same coordinates, atom records reversed | 7.667 Å | **0** |
+  | rotated 90° about the porphyrin 4-fold axis | 7.859 Å | **1.716 Å** |
+
+  So `obrms` is fully order-independent, and on the 90° rotation it finds a mapping
+  worth 6.1 Å over the naive one: it is exploiting the four-fold equivalence, which is
+  exactly what this line demands. The residual 1.716 Å is the molecule's real departure
+  from C4 -- the deposited porphyrin core is ruffled and the four N-methylpyridinium
+  arms sit at different twist angles -- not a failure of the matching. A pose that is
+  the true pose turned 90° therefore scores ~1.7 Å and counts as a hit at the 2.0 Å cut,
+  which for a four-fold symmetric ligand on a tetrad face is the right answer.
+
+  One caveat kept rather than buried: `obrms` prints *Failed to kekulize aromatic bonds*
+  on the porphyrin. It still matched the graph exactly (the 0 above), so the kekulization
+  failure does not break the matching, but it is in the log and belongs in the methods.
 - Report per-tier. Tier A (61 entries) is the clean set; B and C exist so the benchmark
   includes the hard cases, not so they can be averaged away.
 
