@@ -1,6 +1,6 @@
 ## Headline
 
-Seven arms over a 206-instance benchmark, after the metal repair documented in
+Nine arms over a 206-instance benchmark, after the metal repair documented in
 METALS.md and the two QC passes in QC.md and QC2.md.
 
 | program | arm | n | top-1 /n | best-10 /n | top-1 /206 | best-10 /206 |
@@ -72,77 +72,47 @@ lesson for the paper is the one worth publishing: **this benchmark's ranking
 moved twice under changes that had nothing to do with the scoring functions**
 -- a grid parameter and a bond-perception bug.
 
-# First complete pass: what the four programs actually did
+## How these numbers were produced
 
 Numbers from `score_poses.py`, which writes `pose_rmsd.tsv`. RMSD is
-symmetry-corrected (`obrms`) and **in place** — no superposition, so these
+symmetry-corrected (`obrms`) and **in place** -- no superposition, so these
 compare the pose where the program put the ligand against the pose the
 depositor found. Per-entry thresholds come from `dock/instances.tsv`.
 
-All five arms are finished runs over all 210 instances.
-
-Both Glide arms were rebuilt with the corrected outer box (see "The box, which
-is my fault"). Glide SP went from 169 answered to 179, XP from 166 to 173. The
-first run is kept in `diag/run1`.
-
-## The headline
-
-The benchmark is **206 instances**: four were excluded by the rule in
-`exclusions.py` (below). On the 161 that every arm answered:
-
-| program | arm | top-1 | best of 10 |
-|---|---|---:|---:|
-| Glide | SP | **22.4%** | 43.5% |
-| Smina | Vinardo | 15.5% | 31.7% |
-| Glide | XP | 14.3% | 29.2% |
-| RxDock | default | 13.7% | **44.7%** |
-| Smina | Vina | 11.8% | 28.6% |
-
-**RxDock, which is free, edges Glide SP on best-of-10 — 44.5% against 43.9%.**
-On the first pass, with undersized boxes, Glide led this column 48.3 to 42.4.
-Giving Glide boxes it could work with recovered ten entries it had refused,
-and those entries are hard ones, so its average fell while its coverage rose.
-The two programs are now level on best-of-10 by any denominator, and Glide
-keeps a clear lead only on top-1, where it is better by eight points.
-
-That reversal is worth stating plainly: the headline ranking of this benchmark
-changed because of a grid parameter, not because of anything about the
-programs.
-
-**XP is worse than SP**, clearly and on both measures, despite running Glide's
-legacy backend which poses entries SP cannot. Those are two separate facts and
-both belong in the paper: the legacy backend has better *coverage* on this set
-and worse *accuracy*. Keeping the deprecated arm is what made either visible.
-
-**Nothing reaches a quarter of entries correct on its first pose.** For
-protein–ligand benchmarks Glide SP is usually quoted somewhere between 50% and
-80% top-1 under 2 Å. On quadruplexes it manages 22.7%. That gap is the result
-this benchmark exists to measure, and it holds for every program tested.
+All nine arms are finished runs over all 210 instances, of which 206 form the
+benchmark after the exclusions below. Both Glide arms were rebuilt with the
+corrected outer box (see "The box, which is my fault"); the first run is kept
+in `diag/run1`.
 
 ## Why the per-arm `n` differs, and why that matters
 
 A program asked for a pose and returning none has failed. Dividing hits by the
 poses a program managed to produce rewards whichever program refuses the most
-hard cases, so the table above uses the common subset and the table below gives
-both denominators.
+hard cases, so the headline table gives both denominators and the 169-instance
+common subset alongside them.
 
-| program | arm | answered | top-1 /answered | top-1 /210 | best /answered | best /210 |
-|---|---|---:|---:|---:|---:|---:|
-| Glide | SP | 176 | 21.0% | 18.0% | 44.3% | 37.9% |
-| Glide | XP | 169 | 13.6% | 11.2% | 29.0% | 23.8% |
-| RxDock | default | **206** | 12.1% | 12.1% | 42.7% | **42.7%** |
-| Smina | Vina | 200 | 11.0% | 10.7% | 26.5% | 25.7% |
-| Smina | Vinardo | 200 | 13.0% | 12.6% | 28.0% | 27.2% |
+Counted over all 206, RxDock leads best-of-10 at 46.6% against Glide SP's
+37.9% -- entirely because it answers every instance where Glide SP answers
+176. A free program matching a commercial one is worth reporting; so is the
+fact that the ranking depends on which denominator you choose, which is
+precisely the methodological point a benchmark paper should make rather than
+bury.
 
-**Counted over all 210, RxDock beats Glide SP on best-of-10** — 42.9% against
-38.6% — purely because it answers all 210 where Glide answers 169. A free program
-matching a commercial one is worth reporting; so is the fact that the ranking
-depends on which denominator you choose, which is precisely the methodological
-point a benchmark paper should make rather than bury.
+**XP has better coverage than SP and worse accuracy.** XP answers 183
+instances to SP's 176, running Glide's legacy backend where SP runs the
+optimized one, and is worse on both measures once it has: 15.8% / 32.8%
+against 21.0% / 44.3%. Those are two separate facts and both belong in the
+paper. Keeping the deprecated arm is what made either visible.
+
+**Nothing reaches a quarter of entries correct on its first pose.** For
+protein-ligand benchmarks Glide SP is usually quoted somewhere between 50% and
+80% top-1 under 2 A. On quadruplexes it manages 21.0%, or 21.9% on the common
+subset. That gap is the result this benchmark exists to measure, and it holds
+for every program tested.
 
 ## Why each program declined entries
 
-**Glide, 41 instances, no pose generated.** Not a receptor problem and not a
+**Glide SP, 31 of 210 instances, no pose generated.** Not a receptor problem and not a
 ligand problem. For `3R6R` the deposited pose scores −6.23 in place in the same
 grid, so the site accommodates it; the deposited conformer still fails under
 full sampling, so it is not a LigPrep artefact; `EXPANDED_SAMPLING` does not
@@ -197,7 +167,7 @@ Schrodinger writes V3000, whose counts line is all zeros, so RxDock saw 210
 ligands with no bonds and refused each one behind a `>/dev/null`. The run
 exited 0 having written only cavity files. `prep/lig_v2000/` holds openbabel
 conversions, verified against the originals for heavy-atom count and formal
-charge on all 210. RxDock went from 0 to 198.
+charge on all 210. RxDock went from 0 to 210.
 
 **`obrms` pairs files by index**, so one reference against ten poses scored
 only the first. Every best-of-N figure above would otherwise have been the
@@ -226,9 +196,10 @@ Distance to the ligand is the measure, not the total count: `8G2N` is missing
 atoms sit. It is also per instance rather than per entry -- three of `7QVQ`'s
 four instances stay, because the damage is not near their sites.
 
-**The conclusions do not depend on these exclusions.** Before them Glide SP
-read 22.6 / 43.9 and RxDock 13.4 / 44.5; after, 22.4 / 43.5 and 13.7 / 44.7.
-Every ranking is unchanged, which is the point of deciding the rule first and
+**The conclusions do not depend on these exclusions.** Scored over all 210,
+Glide SP reads 21.2 / 44.7 and RxDock 15.7 / 46.7; over the 206 benchmark,
+21.0 / 44.3 and 15.5 / 46.6. Every ranking is unchanged and no figure moves by
+more than 0.4 points, which is the point of deciding the rule first and
 reporting both.
 
 ## The box, which is my fault
@@ -259,11 +230,14 @@ sampling by some route other than simply holding the ligand, and the honest
 statement is that enlarging it helps without my being able to say why.
 
 **Consequence:** roughly a third of what this document called a Glide failure
-was a grid I built. The remaining 28 of 210 are still unexplained, and the
-receptors rule themselves out -- 40 of the 41 have no missing atom within 8 A
-of the ligand, while the worst hole in the benchmark docked without trouble.
-Both Glide arms need regenerating with a corrected box rule before the numbers
-above can be published.
+was a grid I built. The receptors rule themselves out -- 40 of
+the 41 have no missing atom within 8 A of the ligand, while the worst hole in
+the benchmark docked without trouble. Both Glide arms were regenerated with
+the corrected box rule, and the headline table is that rebuilt run.
+
+Glide SP's final count is 179 of 210, so 31 still produce no pose -- three
+more than 41 minus 13. That difference is unaccounted for and should be
+resolved before publication.
 
 ## Open: Glide crashes on the gold carbene
 
@@ -273,7 +247,7 @@ The two jobs whose logs stop seconds later are `6H5R_FTQ_A106` and
 Both were re-run afterwards, one at a time with nothing else on the machine,
 and **both crashed again at the same instruction**. It is deterministic for
 those two inputs, not contention and not load. They stay unanswered: Glide SP
-reaches 179 of 210, not 181.
+reaches 179 of 210, not 181 -- 176 of the 206 benchmark instances.
 
 It is also not the compound as such. Of the four `6H5R` instances, `A104` and
 `A105` dock without trouble; only `A106` and `A107` crash. Same ligand, same
@@ -308,16 +282,18 @@ experiment, since abandoned, and those probably were memory.)
 breaks its Au-C bonds and gives the gold its own residue, Smina refuses it for
 having no `Au` atom type, and Glide crashes on it. For a benchmark paper that
 is a result about metal-complex support across the field, not an inconvenience.
-The attribution is from timing, not from the crash dump, which has not been
-read.
+The attribution to a particular ligand in a particular grid is from timing;
+the dumps themselves are read above, and say only that the fault is the same
+access violation each time.
 
 ## What is not settled
 
-- The 23 metal entries carry charges prepwizard perceived from dative bonds,
-  nine of them implausible (+6, +11, +12). Any metal result is provisional
-  until those are set by hand. See `ligand_charges.tsv`.
+- The 23 metal entries were repaired before this run. `metal_fix.py` restores
+  the metal-donor bonds prepwizard broke and sets each oxidation state from the
+  depositors' own papers; the headline table is post-repair. See METALS.md and
+  `ligand_charges.tsv`.
 - Receptors are dry; no program can reproduce a water-mediated contact.
-- All four programs used the repaired receptors: the phosphate repair landed
+- All nine arms used the repaired receptors: the phosphate repair landed
   at 12:00 and every Smina and RxDock result for those entries was written
   between 12:39 and 12:47, so the comparison is like for like.
 - Three receptors still fail `check_prep.py`, and these are real losses rather
@@ -338,9 +314,9 @@ discordant pairs. Generated by `qc_matrix.py`; the printed matrix is in
 `MATRIX.txt`.
 
 **Best-of-10.** Glide SP and RxDock sit together at the top and are **not
-separable from each other**. Both are significantly better than all five
-remaining arms -- Glide XP, Glide XP+NA, Vinardo, Vina and both Glide-box
-variants. Nothing in the study is significantly better than either of them:
+separable from each other**. Both are significantly better than six of the
+seven remaining arms -- Glide XP, Glide XP+NA, Vinardo, Vina and both
+Glide-box variants -- and neither separates from Glide SP+NA. Nothing in the study is significantly better than either of them:
 
 > arms significantly better than Glide SP on best-of-10: **none**
 > arms significantly better than RxDock on best-of-10: **none**
@@ -353,3 +329,12 @@ arms, not a ranking at all.
 That is the central result stated at full strength: on this benchmark the
 programs are mostly indistinguishable from one another, and all of them are
 poor -- no arm exceeds ~22% top-1.
+
+## Superseded material
+
+Two earlier result sets -- the first pass on undersized Glide boxes, and the
+pre-metal-repair run -- were cut from this document on 24 December 2026. They
+stated figures the headline table has replaced, in the present tense, which is
+how this file came to carry three different values for the same number. They
+are in the git history (`git log -p RESULTS.md`), which is where superseded
+results belong.
