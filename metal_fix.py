@@ -51,6 +51,10 @@ TARGET = {
                 "Au +1 on a four-coordinate gold, which no Au(I) ever is."),
     "H9C": (+2, "Pt(II)-N4; C24H16N4 is two neutral phenanthrolines, so +2. "
                 "8YU3 perceives it, 9B6Z gives the identical graph +0."),
+    "EL9": (+1, "cyclometalated-carbene Pt(II), 10.1002/anie.202104624; the "
+                "carbanion donor is already -1, so +2-1. Its carbene carbon "
+                "was unbonded and carried 2 H: the deposited compound is "
+                "C20H15F2N4Pt (544.4), ours was C20H17F2N4Pt."),
 }
 
 
@@ -95,6 +99,7 @@ def components(st):
 def repair(st, target):
     """Bond the metals to their donors, de-protonate them, re-place charge."""
     added = 0
+    bonded_here = set()
     for m in metals(st):
         bonded = {b.index for b in m.bonded_atoms}
         for d in donors(st, m):
@@ -103,6 +108,7 @@ def repair(st, target):
                 # which OPLS4 types without inventing a covalent bond order.
                 st.addBond(m.index, d.index, 0)
                 added += 1
+                bonded_here.add(d.index)
 
     # A donor that was protonated because it looked like a free pyridine.
     kill = []
@@ -113,6 +119,23 @@ def repair(st, target):
                 if hs:
                     kill.append(hs[0].index)
                     d.formal_charge = 0
+            elif d.element == "C" and d.index in bonded_here:
+                # Same fault on a carbon. With no bond to the metal, 6LNZ's
+                # carbene carbon looked like a free CH2 and was saturated:
+                # the deposited EL9 is C20H15F2N4Pt (544.4) and ours carried
+                # two hydrogens more, both on the atom 2.18 A from the Pt.
+                # Only a carbon we had to bond ourselves qualifies, so a
+                # correctly perceived Pt-C never loses a hydrogen here.
+                # shortcut: strips every H from such a carbon, which is right
+                # for a carbene and would be wrong for a real agostic C-H
+                # contact; no entry in this set has one -- the scan over all
+                # 210 found four unbonded donors, this and three 6XCL V4A
+                # carbons that carry no hydrogen at all.
+                kill += [b.index for b in d.bonded_atoms if b.element == "H"]
+    # A donor shared between two metals is visited twice; deleteAtoms must
+    # not be handed the same index twice, and the count we report has to be
+    # the number actually removed.
+    kill = sorted(set(kill))
     if kill:
         st.deleteAtoms(kill)
 
@@ -226,10 +249,46 @@ def selftest():
           % (probe, before, added, removed, tot), file=sys.stderr)
 
 
+def carbene_selftest():
+    """The carbon rule: EL9's carbene must lose exactly its two hydrogens.
+
+    Runs against the preserved original once the repair has been applied, for
+    the same reason the KSB test does: afterwards the live file is already
+    correct and cannot exercise the fix.
+    """
+    src = "prep/lig/6LNZ_EL9_A101.mae"
+    if not os.path.exists(src):
+        return
+    if os.path.exists(src + ".premetal"):
+        import tempfile
+        tmp = os.path.join(tempfile.gettempdir(), "qb_el9_probe.mae")
+        shutil.copy2(src + ".premetal", tmp)
+        src = tmp
+    st = next(structure.StructureReader(src))
+    h0 = sum(1 for a in st.atom if a.element == "H")
+    if h0 != 17:
+        print("self-test SKIPPED: EL9 probe has %d H, not the unrepaired 17"
+              % h0, file=sys.stderr)
+        return
+    added, removed = repair(st, TARGET["EL9"][0])
+    h1 = sum(1 for a in st.atom if a.element == "H")
+    tot = sum(a.formal_charge for a in st.atom)
+    assert added == 1, "expected one missing Pt-C bond, added %d" % added
+    assert removed == 2, "expected two spurious protons, removed %d" % removed
+    # the deposited compound is C20H15F2N4Pt, 544.4
+    assert h1 == 15, "H %d -> %d, wanted 15" % (h0, h1)
+    assert tot == 1, "total %+d, wanted +1" % tot
+    assert components(st) == 1, "EL9 not one molecule after repair"
+    print("self-test OK: EL9 carbene %d->%d H, 1 bond added, %+d"
+          % (h0, h1, tot), file=sys.stderr)
+
+
 def main():
     if "--selftest" in sys.argv:
-        return selftest()
+        selftest()
+        return carbene_selftest()
     selftest()
+    carbene_selftest()
     dry = "--dry-run" in sys.argv
     rows = [l.rstrip("\n").split("\t")
             for l in open("dock/instances.tsv", encoding="utf-8")]
