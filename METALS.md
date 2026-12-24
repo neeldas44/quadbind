@@ -132,7 +132,7 @@ never needed repairing.
 
 - **obabel discards metal bonds when writing V2000.** It reads our repaired
   V3000 correctly -- its SMILES shows the gold bonded -- then drops the two
-  Au-C bonds on output, 60 bonds in and 58 out. RxDock 0.1.0 reads V2000 only,
+  Au-C bonds on output, 60 bonds in and 58 out. RxDock reads V2000 only,
   so `metal_fix.py` now writes that file itself.
 - **Line 2 of an MDL file is not free text.** Columns 21-22 hold the
   dimensionality code. Without `3D` there, RxDock throws `RBT_MODEL_ERROR` at

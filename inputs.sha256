@@ -1,3 +1,7 @@
+# tool openbabel openbabel-3.2.1-py314h27ff5b7_1
+# tool rxdock rxdock-2013.1.1_148c5bd1-pl5321h8ddd9a4_3
+# tool schrodinger Schrodinger Suite 2025-3, Build 131
+# tool smina smina-2017.11.9-0
 b6e8b675ba2bc4a727be486c705ae793c4cb7511349c034e82d0f97697e896c8  dock/instances.tsv
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  dock/rxdock/.charges_ok
 3c77f929c1e4352fb431efa61a2eab499fa4bb1b4d39864bfd5d73d649ab571e  dock/rxdock/1L1H.mol2

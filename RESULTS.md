@@ -76,6 +76,23 @@ moved twice under changes that had nothing to do with the scoring functions**
 
 ## How these numbers were produced
 
+**Program versions, as the machine reports them**, not as remembered:
+
+| program | version |
+|---|---|
+| Schrodinger Suite | 2025-3, Build 131 |
+| Smina | `smina-2017.11.9-0` (bioconda), AutoDock Vina 1.1.2 lineage |
+| RxDock | `rxdock-2013.1.1_148c5bd1`, build `pl5321h8ddd9a4_3` (bioconda) |
+| Open Babel | 3.2.1 |
+
+Three earlier drafts of these documents cited "RxDock 0.1.0". Nothing on this
+machine says that: the installed bioconda package reports `2013.1.1_148c5bd1`,
+which is rDock's version lineage with the fork's commit appended, and the
+binaries print no version at all. The 0.1.0 was an inference, and it has been
+removed rather than restated. `freeze_inputs.py` now re-probes all four
+versions on every run and refuses to dock if one has moved.
+
+
 Numbers from `score_poses.py`, which writes `pose_rmsd.tsv`. RMSD is
 symmetry-corrected (`obrms`) and **in place** -- no superposition, so these
 compare the pose where the program put the ligand against the pose the
@@ -172,7 +189,7 @@ type for three-coordinate neutral phosphorus. `fix_phosphate.py` deletes the
 group and caps the `O5'`; all 210 grids now build and five of the nine dock.
 Every affected group sits 9.3 A or further from its ligand.
 
-**RxDock produced nothing at all, silently** (the first of two RxDock faults). RxDock 0.1.0 reads V2000 MDL;
+**RxDock produced nothing at all, silently** (the first of two RxDock faults). RxDock reads V2000 MDL;
 Schrodinger writes V3000, whose counts line is all zeros, so RxDock saw 210
 ligands with no bonds and refused each one behind a `>/dev/null`. The run
 exited 0 having written only cavity files. `prep/lig_v2000/` holds openbabel

@@ -474,7 +474,7 @@ perturbations as input. That is a real question. It is not this benchmark.
 - **Both pipelines are tested end to end**, on `1L1H`/`PYN` with openbabel standing in for
   Maestro: Smina returns 5 poses under both functions (top −9.5), RxDock 3 poses (−33.1).
   The stand-in inputs were deleted afterwards — `prep/` must come from Maestro.
-- **RxDock 0.1.0 does not match any rDock tutorial you will find.** The commands are
+- **This RxDock does not match any rDock tutorial you will find.** The commands are
   `rxcmd cavity-search` and `rxcmd dock`, not `rbcavity`/`rbdock`; the receptor parameter
   file is **JSON**, not `RBT_PARAMETER_FILE_V1.00`; `RBT_ROOT` must point at the directory
   *containing* `data/`, and if it does not, RxDock hands an empty stream to its JSON parser
