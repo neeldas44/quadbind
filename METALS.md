@@ -74,10 +74,15 @@ invariant is worth enforcing in code and testing, whatever values we choose.
 ## What a charge change costs
 
 Every charge change forces a re-preparation and a re-dock of the affected
-entries. It matters most for Glide and RxDock, which use formal charge in
-their electrostatics; Vina and Vinardo score on atom types and will barely
-notice. That cost was paid for the seven compounds below, and is the reason
-the two still-open charges have not been changed on a hunch.
+entries. The expectation here was that it would matter to Glide and to
+RxDock, both of which use formal charge in their electrostatics, and barely
+to Vina and Vinardo, which score on atom types.
+
+**Measured, only Glide sees it.** When the last two charges were applied on
+24 December the five affected files were re-docked in all nine arms: the four
+Glide arms moved, and RxDock, Vina, Vinardo and both tight-box arms returned
+scores identical to the digit. So the cost of a wrong metal charge falls on
+Glide alone, and the sentence above was half wrong until it was tested.
 
 ---
 
@@ -89,7 +94,7 @@ the two still-open charges have not been changed on a hunch.
 |---|---|---|---:|
 | `5CCW` | 51O | "Determinants for Tight and Selective Binding of a Medicinal **Dicarbene Gold(I)**", 10.1002/anie.201511999 | +3 |
 | `6H5R` | FTQ | "Interaction of a **gold(i) dicarbene** anticancer drug...", 10.1039/c8dt03607a | +3 |
-| `7QVQ` | I6K | "Computationally enhanced X-ray diffraction analysis of a **gold(III) complex**", 10.1016/j.ijbiomac.2022.05.033 | +2, **never applied** |
+| `7QVQ` | I6K | "Computationally enhanced X-ray diffraction analysis of a **gold(III) complex**", 10.1016/j.ijbiomac.2022.05.033 | +2 |
 | `5MVB` | AUZ | **Auoxo6**: "two bipyridyl **gold(III)** moieties connected through a dioxo bridge", 10.1002/anie.201702135 | +2 |
 
 `5MVB` is the only one that needed the paper itself rather than its title.
@@ -133,34 +138,43 @@ never needed repairing.
 
 RxDock now docks these with the metal in place: `[Ru]12(N3=CC=C4)...`.
 
-## Still open: two charges the files do not carry
+## The last two, applied 24 December
 
-`metal_fix.py` repaired the seven compounds in its `TARGET` table and nothing
-else. Measured on disk: **43 metal instances across 21 entries are docked, 20
-of them repaired** (they carry a `.premetal` backup), 23 untouched. Almost all
-of the 23 were untouched because perception held and nothing was wrong. Two
-were not:
+For a day this file recorded two charges that `metal_fix.py` never applied,
+because its `TARGET` table held seven compounds and these were not among them.
+Measured on disk at the time: 43 metal instances across 21 entries docked, 20
+repaired, 23 untouched. Almost all of the 23 were untouched because perception
+held. Two were not.
 
-| compound | instances docked | charge in `prep/lig` | what this document claims | status |
+| compound | files | was | now | why |
 |---|---:|---:|---:|---|
-| `7QVQ` I6K | 3 (A104 is excluded) | **+0** (Au +1, Cl -1) | +2, Au(III), from the depositors' paper | **not applied** |
-| H9C | 3 | `8YU3` **+2**, `9B6Z` **+0** | +2 for both | **not applied** |
+| `7QVQ` I6K | 4 (A104 excluded from scoring) | +0 (Au +1, Cl -1) | **+2** (Au +3, Cl -1) | C15H9N9 is neutral TPymT; the gold has four donors, and no Au(I) does. The depositors' paper says gold(III) |
+| H9C `9B6Z` | 1 | +0 | **+2** | C24H16N4 is two neutral phenanthrolines on a square-planar Pt. `8YU3` already perceived it |
 
-I6K is the sharper one: the paper is explicit about gold(III), this document's
-own table above records +2, and the three docked instances went through every
-arm at +0 as an Au(I) chloride. H9C is the invariant violation named earlier --
-the same compound carrying two different charges in the same benchmark --
-still uncorrected.
+Neither was a judgement call once the formula was written out, and neither
+needed the paper to decide it -- I6K's own connectivity rules out Au(I), and
+H9C's two instances are the same molecular graph, which cannot carry two
+charges. The paper agrees with the geometry rather than settling it.
 
-Neither has been changed, because changing either means re-preparing and
-re-docking those six instances, and that is a decision, not a repair. Until it
-is taken, the claim to make in the paper is the measured one: seven compounds
-repaired, two charges carried as deposited and known to disagree.
+The change is charge only. Diffed against the pre-repair backups, each file
+differs in its `CHG` field and in the matching `ZCH` data field, and nowhere
+else: no atom moved and no proton was added or removed, so the references and
+every `obrms` comparison are untouched. The five files were re-docked in all
+nine arms; what moved is in RESULTS.md, and it is two best-of-10 hits gained
+and one lost across 206 instances.
 
-`6XCL` V4A is a third kind of open: all three instances carry +2 and the charge
-is not in doubt, but the perceived coordination spheres differ between them, so
-`obrms` refuses a graph match and all three score as misses. QC2.md records
-that as a chemical failure rather than a 2 A miss, which is the right reading.
+Twenty-seven instances now pass through `metal_fix.py`. The twenty repaired
+earlier came through it again unchanged -- 0 bonds, 0 protons, charge already
+at target -- which is the idempotence claim holding rather than being
+asserted.
+
+## Still open: `6XCL` V4A
+
+All three instances carry +2 and the charge is not in doubt, but the perceived
+coordination spheres differ between them, so `obrms` refuses a graph match and
+all three score as misses. QC2.md records that as a chemical failure rather
+than a 2 A miss, which is the right reading. It is the only metal entry left
+whose perception disagrees with itself.
 
 ## Glide XP's poses needed repairing too
 

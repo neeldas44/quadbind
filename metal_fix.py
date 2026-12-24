@@ -45,6 +45,12 @@ TARGET = {
     "FTQ": (+3, "gold(i) dicarbene, 10.1039/c8dt03607a, +1 and 2 cations"),
     "AUZ": (+2, "Auoxo6, 10.1002/anie.201702135: 2x Au(III), 2 mu-oxo bridges"),
     "5L1": (+0, "Pt(II) with three carbanion donors, 7V3T"),
+    # settled 24 Dec 2026: both were recorded in METALS.md and never applied
+    "I6K": (+2, "Au(III)-ClN3 square planar, 10.1016/j.ijbiomac.2022.05.033; "
+                "C15H9N9 is neutral TPymT, Cl -1, so +3-1. The file carried "
+                "Au +1 on a four-coordinate gold, which no Au(I) ever is."),
+    "H9C": (+2, "Pt(II)-N4; C24H16N4 is two neutral phenanthrolines, so +2. "
+                "8YU3 perceives it, 9B6Z gives the identical graph +0."),
 }
 
 
