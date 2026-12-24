@@ -33,6 +33,7 @@ Append with `sh dock/mlog.sh "<what happened>"`.
 | 25 Dec 02:24 | re-read MAESTRO/PREPARATION/PROJECT/QC2; two exclusions found never applied; POH symmetry check run for the first time |  |
 | 25 Dec 02:30 | flags.tsv derived, 65 of 210 flagged; clean/flagged split shows the SP-RxDock tie is two opposite significant results |  |
 | 25 Dec 02:44 | replicate_compare.py added; true Smina drift is up to 15.5 A, not the 2.4 A reported earlier |  |
+| 25 Dec 05:13 | three-pass Smina reproducibility written: 19 of 204 instances unstable, headline stable to 1 point |  |
 
 ## What the passes are called on disk
 
