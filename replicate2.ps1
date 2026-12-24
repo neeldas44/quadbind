@@ -36,6 +36,15 @@ foreach ($d in @("glide/dock_sp", "glide/dock_sp_na", "glide/dock_xp", "glide/do
     if (-not (Test-Path $d)) { Say "ABORT: $d missing"; exit 1 }
     Move-Item $d $r
     New-Item -ItemType Directory -Force $d | Out-Null
+    # The Glide job files live INSIDE the arm directory, so moving it aside
+    # takes the inputs with it and run_dock.ps1 would find zero *.in and dock
+    # nothing -- silently, in about four seconds. Put them back, and check.
+    if ($d -like "glide/*") {
+        Copy-Item "$r/*.in" $d
+        $n = (Get-ChildItem "$d/*.in" -ErrorAction SilentlyContinue).Count
+        if ($n -ne 210) { Say "ABORT: $d has $n .in files, expected 210"; exit 1 }
+        Say "  restored $n job files into $d"
+    }
     Say ("preserved $r (" + (Get-ChildItem $r -File -ErrorAction SilentlyContinue).Count + " files)")
 }
 
