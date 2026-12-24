@@ -21,3 +21,8 @@
 !dock/
 dock/*
 !dock/*.sh
+
+# The input manifest is the record of what the published numbers were docked
+# from, so it is versioned even though it is not source. Its extension is not
+# in the list above; this exception is deliberate.
+!inputs.sha256
