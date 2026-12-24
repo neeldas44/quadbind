@@ -15,6 +15,19 @@ New-Item -ItemType Directory -Force logs | Out-Null
 $log = "logs/clean_run.log"
 function Say($m) { $t = Get-Date -Format "HH:mm:ss"; "$t  $m" | Tee-Object -FilePath $log -Append }
 
+# Gate: refuse to dock unless the inputs are the ones inputs.sha256 records.
+# A re-preparation between two runs moves the output for a reason that is not
+# sampling, and the diff then reads as noise. The gate sits at the entry
+# points, not in each leaf runner, so it costs one check per run.
+# python on PATH here is the Microsoft Store stub, so the interpreter is named.
+$py = "C:\Program Files\Python314\python.exe"
+& $py freeze_inputs.py
+if ($LASTEXITCODE -ne 0) {
+    Say "ABORT: inputs do not match inputs.sha256 (above). If the change is"
+    Say "       intended, re-record it with: python freeze_inputs.py --write"
+    exit 1
+}
+
 Say "clean run start"
 foreach ($arm in @("dock_sp", "dock_sp_na", "dock_xp", "dock_xp_na")) {
     Say "glide $arm"
