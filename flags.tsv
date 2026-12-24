@@ -1,0 +1,140 @@
+instance	flag	detail
+1L1H_PYN_A8001	OVERSIZE	span 20.2 A
+26JR_A1EOV_A101	EXCLUDED	dropped at scoring, see excluded.tsv
+2JT7_DMY_A7	OVERSIZE	span 21.8 A
+2JT7_DMY_B7	OVERSIZE	span 21.8 A
+2JT7_DMY_E7	OVERSIZE	span 21.8 A
+2JT7_DMY_F7	OVERSIZE	span 21.8 A
+2KVY_KVY_A27	NO_CHANNEL_ION	no cation in the channel, deposited or placed
+2KVY_KVY_A27	SPECIAL	needed a decision before preparation
+2KVY_KVY_B28	NO_CHANNEL_ION	no cation in the channel, deposited or placed
+2KVY_KVY_B28	SPECIAL	needed a decision before preparation
+2KVY_KVY_C25	NO_CHANNEL_ION	no cation in the channel, deposited or placed
+2KVY_KVY_C25	SPECIAL	needed a decision before preparation
+2KVY_KVY_D26	NO_CHANNEL_ION	no cation in the channel, deposited or placed
+2KVY_KVY_D26	SPECIAL	needed a decision before preparation
+2MCC_RUL_A101	METAL	contains Ru
+2MCC_RUL_A101	RAISED_CUT	hit cut 3.5 A, the reference's own spread
+2MCC_RUL_A101	SPECIAL	needed a decision before preparation
+2MCO_2FJ_A101	METAL	contains Ru
+2MCO_2FJ_A101	SPECIAL	needed a decision before preparation
+2MGN_PQ3_A25	RAISED_CUT	hit cut 3.2 A, the reference's own spread
+3CCO_NII_A1	ASSEMBLY_NEEDED	MAESTRO.md section 7
+3CCO_NII_A1	SPECIAL	needed a decision before preparation
+3CCO_NII_A2	ASSEMBLY_NEEDED	MAESTRO.md section 7
+3CCO_NII_A2	SPECIAL	needed a decision before preparation
+3CCO_NII_A3	ASSEMBLY_NEEDED	MAESTRO.md section 7
+3CCO_NII_A3	SPECIAL	needed a decision before preparation
+3CE5_BRA_A27	OVERSIZE	span 21.9 A
+3EM2_NCE_A29	OVERSIZE	span 20.2 A
+3EQW_NCI_A29	OVERSIZE	span 21.0 A
+3ERU_NCJ_A29	OVERSIZE	span 20.5 A
+3ET8_NCL_A29	OVERSIZE	span 21.6 A
+3EUI_NC5_A57	OVERSIZE	span 20.9 A
+3EUI_NCI_C58	OVERSIZE	span 21.5 A
+3EUM_NCQ_A29	OVERSIZE	span 20.8 A
+3NYP_RNR_A17	OVERSIZE	span 21.8 A
+3QCR_R14_A15	NO_CHANNEL_ION	no cation in the channel, deposited or placed
+3QCR_R14_A15	SPECIAL	needed a decision before preparation
+3QSC_CUF_X3016	METAL	contains Cu
+3QSF_NUF_X3016	METAL	contains Ni
+3SC8_R8G_A23	OVERSIZE	span 24.0 A
+3T5E_T5E_A23	OVERSIZE	span 26.2 A
+3TVB_DM1_A10	ASSEMBLY_NEEDED	MAESTRO.md section 7
+3TVB_DM1_A10	NO_CHANNEL_ION	no cation in the channel, deposited or placed
+3TVB_DM1_A10	SPECIAL	needed a decision before preparation
+3TVB_DM1_A9	ASSEMBLY_NEEDED	MAESTRO.md section 7
+3TVB_DM1_A9	NO_CHANNEL_ION	no cation in the channel, deposited or placed
+3TVB_DM1_A9	SPECIAL	needed a decision before preparation
+3TVB_DM1_B11	ASSEMBLY_NEEDED	MAESTRO.md section 7
+3TVB_DM1_B11	NO_CHANNEL_ION	no cation in the channel, deposited or placed
+3TVB_DM1_B11	SPECIAL	needed a decision before preparation
+3TVB_DM1_B12	ASSEMBLY_NEEDED	MAESTRO.md section 7
+3TVB_DM1_B12	NO_CHANNEL_ION	no cation in the channel, deposited or placed
+3TVB_DM1_B12	SPECIAL	needed a decision before preparation
+3UYH_0DX_A104	OVERSIZE	span 25.0 A
+4DA3_0DX_A104	OVERSIZE	span 24.8 A
+4DAQ_R8G_A104	OVERSIZE	span 25.1 A
+5CCW_51O_A103	METAL	contains Au
+5CCW_51O_A104	METAL	contains Au
+5CCW_51O_A105	METAL	contains Au
+5LS8_KSB_A101	METAL	contains Ru
+5LS8_KSB_B101	METAL	contains Ru
+5LS8_KSB_C101	METAL	contains Ru
+5LS8_KSB_D101	METAL	contains Ru
+5LS8_QHL_A102	METAL	contains Ru
+5LS8_QHL_C102	METAL	contains Ru
+5MVB_AUZ_A103	METAL	contains Au
+5MVB_AUZ_A103	RAISED_CUT	hit cut 4.1 A, the reference's own spread
+5Z80_9F0_A101	METAL	contains Pt
+5Z8F_9F0_A101	METAL	contains Pt
+5Z8F_9F0_A102	METAL	contains Pt
+5Z8F_9F0_B101	METAL	contains Pt
+5Z8F_9F0_B102	METAL	contains Pt
+6H5R_FTQ_A104	METAL	contains Au
+6H5R_FTQ_A105	METAL	contains Au
+6H5R_FTQ_A106	METAL	contains Au
+6H5R_FTQ_A107	METAL	contains Au
+6KN4_DM2_A101	AMBIGUOUS_REF	MAESTRO.md section 7, anthracyclines
+6KN4_DM2_A101	RAISED_CUT	hit cut 2.2 A, the reference's own spread
+6KN4_DM2_A102	AMBIGUOUS_REF	MAESTRO.md section 7, anthracyclines
+6KN4_DM2_A102	RAISED_CUT	hit cut 2.2 A, the reference's own spread
+6KXZ_DM6_A101	AMBIGUOUS_REF	MAESTRO.md section 7, anthracyclines
+6KXZ_DM6_A101	NO_CHANNEL_ION	no cation in the channel, deposited or placed
+6KXZ_DM6_A101	RAISED_CUT	hit cut 3.0 A, the reference's own spread
+6KXZ_DM6_A101	SPECIAL	needed a decision before preparation
+6KXZ_DM6_A102	AMBIGUOUS_REF	MAESTRO.md section 7, anthracyclines
+6KXZ_DM6_A102	NO_CHANNEL_ION	no cation in the channel, deposited or placed
+6KXZ_DM6_A102	RAISED_CUT	hit cut 3.0 A, the reference's own spread
+6KXZ_DM6_A102	SPECIAL	needed a decision before preparation
+6LNZ_EL9_A101	METAL	contains Pt
+6RNL_RKL_A102	METAL	contains Ru
+6RNL_RKL_A103	METAL	contains Ru
+6RNL_RKL_C102	METAL	contains Ru
+6RNL_RKL_D101	METAL	contains Ru
+6SX3_LWQ_A101	NO_CHANNEL_ION	no cation in the channel, deposited or placed
+6SX3_LWQ_A101	SPECIAL	needed a decision before preparation
+6XCL_V4A_A101	METAL	contains Pt
+6XCL_V4A_A103	METAL	contains Pt
+6XCL_V4A_B503	METAL	contains Pt
+7CPS_DM6_A101	AMBIGUOUS_REF	MAESTRO.md section 7, anthracyclines
+7CPS_DM6_A101	RAISED_CUT	hit cut 5.3 A, the reference's own spread
+7CPS_DM6_A102	AMBIGUOUS_REF	MAESTRO.md section 7, anthracyclines
+7CPS_DM6_A102	RAISED_CUT	hit cut 5.3 A, the reference's own spread
+7CSK_DM2_A101	AMBIGUOUS_REF	MAESTRO.md section 7, anthracyclines
+7CSK_DM2_A101	NO_CHANNEL_ION	no cation in the channel, deposited or placed
+7CSK_DM2_A101	RAISED_CUT	hit cut 2.2 A, the reference's own spread
+7CSK_DM2_A101	SPECIAL	needed a decision before preparation
+7CSK_DM2_A102	AMBIGUOUS_REF	MAESTRO.md section 7, anthracyclines
+7CSK_DM2_A102	NO_CHANNEL_ION	no cation in the channel, deposited or placed
+7CSK_DM2_A102	RAISED_CUT	hit cut 2.2 A, the reference's own spread
+7CSK_DM2_A102	SPECIAL	needed a decision before preparation
+7EL7_J70_A101	METAL	contains Pt
+7OTB_0K8_A106	EXCLUDED	dropped at scoring, see excluded.tsv
+7OTB_0K8_A106	METAL	contains Ru
+7QVQ_I6K_A104	EXCLUDED	dropped at scoring, see excluded.tsv
+7QVQ_I6K_A104	METAL	contains Au
+7QVQ_I6K_A104	MULTI_POSITION	MAESTRO.md section 7, 4 x 0.25 occupancy
+7QVQ_I6K_A104	SPECIAL	needed a decision before preparation
+7QVQ_I6K_A105	METAL	contains Au
+7QVQ_I6K_A105	MULTI_POSITION	MAESTRO.md section 7, 4 x 0.25 occupancy
+7QVQ_I6K_A105	SPECIAL	needed a decision before preparation
+7QVQ_I6K_A106	METAL	contains Au
+7QVQ_I6K_A106	MULTI_POSITION	MAESTRO.md section 7, 4 x 0.25 occupancy
+7QVQ_I6K_A106	SPECIAL	needed a decision before preparation
+7QVQ_I6K_A107	METAL	contains Au
+7QVQ_I6K_A107	MULTI_POSITION	MAESTRO.md section 7, 4 x 0.25 occupancy
+7QVQ_I6K_A107	SPECIAL	needed a decision before preparation
+7V3T_5L1_A101	METAL	contains Pt
+7X2Z_7U0_A101	OVERSIZE	span 24.7 A
+7X3A_7V8_A101	OVERSIZE	span 20.2 A
+8G2N_YSQ_A104	EXCLUDED	dropped at scoring, see excluded.tsv
+8GP7_JOC_A101	COVALENT	MAESTRO.md section 7
+8GP7_JOC_A101	SPECIAL	needed a decision before preparation
+8IJC_Q3Z_A101	COVALENT	MAESTRO.md section 7
+8IJC_Q3Z_A101	METAL	contains Pt
+8IJC_Q3Z_A101	SPECIAL	needed a decision before preparation
+8P6B_0K8_A101	METAL	contains Ru
+8YU3_H9C_A101	METAL	contains Pt
+8YU3_H9C_A102	METAL	contains Pt
+9B6Z_H9C_A101	METAL	contains Pt

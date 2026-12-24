@@ -73,8 +73,15 @@ right to.
 > It does not make keeping them right. They are confounded several ways at once -- `6KXZ`
 > and `7CSK` are also on the ambiguous-reference list below, `3QCR` and `3TVB` also need
 > the biological assembly built -- so the subset cannot be read as a clean "no cation"
-> result either. **The decision of whether to drop, keep, or report them apart is open and
-> is the user's**; what is settled is that they are in the numbers as they stand.
+> result either.
+>
+> **Decided 25 December: keep them in the set and report them apart.** Dropping
+> instances that are depressing the headline is the move a reviewer is trained to look
+> for, and this project's own rule is that hard cases stay. `flags.py` derives the
+> subset and writes `flags.tsv`; `python3 flags.py --check` re-derives it and fails if
+> any count moves. See RESULTS.md, "The headline tie is two opposite results
+> cancelling" -- splitting on these flags turned out to matter far more than the
+> fourteen instances themselves did.
 
 ### 1b. 23 entries are metal complexes — OPLS4 cannot type them
 

@@ -160,8 +160,11 @@ prepared, and both were docked non-covalently in all nine arms. `8IJC_Q3Z_A101` 
 a best-of-10 hit by XP and `8GP7_JOC_A101` a top-1 hit by RxDock -- hits for reproducing,
 without a covalent bond, the pose of a ligand that is covalently attached. Two instances
 cannot move a headline, but a sentence asserting an exclusion that was not performed is
-worse than no sentence: it is the kind of claim a reviewer checks. **Whether to exclude
-them now is open and is the user's call.**
+worse than no sentence: it is the kind of claim a reviewer checks.
+
+**Decided 25 December: both stay in the set, flagged `COVALENT` in `flags.tsv`, and
+every reported figure is broken out clean against flagged.** One policy for all sixteen
+wrongly-included instances rather than two.
 
 ### 2. The docking runs
 

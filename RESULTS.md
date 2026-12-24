@@ -516,6 +516,117 @@ The attribution to a particular ligand in a particular grid is from timing;
 the dumps themselves are read above, and say only that the fault is the same
 access violation each time.
 
+## The headline tie is two opposite results cancelling, 25 December
+
+Re-reading MAESTRO.md turned up two exclusions this project decided on and
+never carried out: the six entries with no channel cation (section 1a) and the
+two covalent entries (section 7). The decision taken on 25 December is to
+**keep them and report them apart**, not to drop them. `flags.py` derives the
+subsets from the inputs and writes `flags.tsv`; `python3 flags.py --check`
+re-derives and fails if any count moves.
+
+**65 of 210 instances carry at least one flag.**
+
+| flag | instances | where it comes from |
+|---|---:|---|
+| `METAL` | 43 | the prepared ligand's own element list |
+| `NO_CHANNEL_ION` | 14 | `ions_deposited` and `ions_placed` both 0 |
+| `AMBIGUOUS_REF` | 8 | MAESTRO.md section 7, the anthracyclines |
+| `ASSEMBLY_NEEDED` | 7 | MAESTRO.md section 7 |
+| `MULTI_POSITION` | 4 | `7QVQ`, four positions at 0.25 occupancy |
+| `COVALENT` | 2 | MAESTRO.md section 7 |
+
+Split that way, the clean pass reads (best-of-10, replicate 1):
+
+| arm | clean | flagged | all |
+|---|---:|---:|---:|
+| Glide SP | **53.2%** (n=124) | 24.1% (n=54) | 44.4% |
+| Glide SP+NA | 52.4% | 22.2% | 43.3% |
+| Glide XP | 37.2% (n=129) | 21.8% (n=55) | 32.6% |
+| RxDock | 49.0% (n=143) | **46.0%** (n=63) | 48.1% |
+| Vina | 28.4% (n=141) | 32.2% (n=59) | 29.5% |
+| Vinardo | 31.9% | 30.5% | 31.5% |
+
+**Glide SP loses 29 points between the two subsets. RxDock loses three.** Vina
+is marginally *better* on the flagged set than off it.
+
+### What this does to the main comparison
+
+The headline said Glide SP and RxDock were tied on best-of-10: 79:82 of 178
+discordant pairs, p=0.791. Paired on the two subsets separately:
+
+| comparison | subset | metric | n | W:L | p |
+|---|---|---|---:|---|---:|
+| SP vs RxDock | clean | top-1 | 124 | 25:8 | **0.005** |
+| SP vs RxDock | clean | best-10 | 124 | 23:17 | 0.430 |
+| SP vs RxDock | flagged | best-10 | 54 | 4:13 | **0.049** |
+| SP vs RxDock | flagged | top-1 | 54 | 2:9 | 0.065 |
+| SP vs XP | clean | best-10 | 124 | 23:4 | **<0.001** |
+| SP vs XP | flagged | best-10 | 53 | 9:8 | 1.000 |
+| SP vs Vinardo | clean | best-10 | 123 | 32:9 | **<0.001** |
+| SP vs Vinardo | flagged | best-10 | 50 | 7:10 | 0.629 |
+| RxDock vs Vinardo | clean | best-10 | 141 | 32:9 | **<0.001** |
+| RxDock vs Vinardo | flagged | best-10 | 59 | 17:6 | **0.035** |
+
+**The tie was not a tie. It was two significant effects in opposite directions,
+cancelling.** Glide SP beats RxDock on clean complexes at top-1 (25:8,
+p=0.005); RxDock beats Glide SP on flagged ones at best-of-10 (4:13, p=0.049).
+Averaged over both populations the two cancel to p=0.791, and the average is
+the number that would have gone in the abstract.
+
+The same shape holds elsewhere. XP's entire deficit against SP is on clean
+complexes -- 23:4 there, 9:8 on the flagged set, where the two are
+indistinguishable. So is Vinardo's. RxDock is the only program that is not
+much worse on the hard subset than the easy one, and it is significantly ahead
+of Vinardo on both.
+
+Stated as a result rather than a table: **Glide SP is the strongest program on
+well-behaved quadruplex complexes and among the weakest on the awkward ones;
+RxDock is the most robust across the set.** An undifferentiated success rate
+hides both facts, and almost every G4 docking paper in the literature this
+benchmark audits reports exactly that undifferentiated number.
+
+### What is honest to claim here, and what is not
+
+The flag definitions are **pre-specified**: every one was written into
+MAESTRO.md before any docking ran, from structural properties of the
+depositions, with no reference to how any program performed. That is the part
+that makes this more than subgroup-hunting.
+
+What came afterwards is the **decision to analyse along them**, which was taken
+on 25 December, after the numbers existed. The p-values above are **not
+corrected for multiple comparisons** -- there are twenty of them. The
+flagged set is also dominated by `METAL` (43 of 65), so "flagged" is close to
+"metal complex, plus fifteen others", and the subsets are not independent of
+each other.
+
+So the defensible claim is the large, consistent one -- the direction and size
+of the clean/flagged gap, which is 29 points for Glide SP and 3 for RxDock --
+not any single p-value near 0.05. The `flagged best-10` SP-vs-RxDock result at
+p=0.049 is exactly the kind of number that should not be leaned on alone.
+
+### One check this forced, with a clean answer
+
+MAESTRO.md section 2a warns that the Protein Preparation Wizard pulled `6H5R`'s
+gold bis-carbene apart and absorbed the metal into the receptor, and says
+"the metal needs an eye". Deriving `METAL` from element content made it cheap
+to check all 210 at once rather than by eye: for every instance, compare the
+metals in `dock/ref/<id>.pdb` against those in `prep/lig/<id>.sdf`.
+
+**Instances whose reference carries a metal the prepared ligand lacks: 0.**
+
+No silent metal loss anywhere in the set. The failure mode that section
+describes was real and is fixed, and this is the first time that was
+established over the whole benchmark instead of on the three entries it was
+found on.
+
+It also settles a count: MAESTRO.md section 1b says "20 distinct ligands across
+23 entries, 45 instances". Derived from the prepared ligands it is **21 entries
+and 43 instances**. The difference is bookkeeping in the older figure, not loss
+-- the zero above rules loss out. Seven metal instances sit outside the
+`3-metal` batch (`2MCC`, `2MCO`, `7QVQ` x4 and `8IJC`), which is why the batch
+column cannot be used to count them.
+
 ## What is not settled
 
 - 43 metal instances across 21 entries are in this run, of which **28 now pass
