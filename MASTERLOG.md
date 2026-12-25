@@ -88,6 +88,7 @@ times are a lower bound; the docking rows come from run logs and are exact.
 | 26 Dec 02:08 | added a derived WEAK_CONTACT flag (deposited pose >5 A from its receptor) | 4 instances, all inside the by-hand ASSEMBLY_NEEDED set; kept in the set, reported apart; 0 hits in 36 rows across the 9 scored arms |
 | 26 Dec 03:44 | GB/SA arm was broken for every instance: dock6 appends prompted parameters back into dock.in with no value, and the rescore aborts on substr of an empty string | fixed by stripping valueless lines when building resc.in; defaults are unchanged so no score moves. Arm now returns 10 re-ranked poses |
 | 26 Dec 03:47 | validated d6_derive.sh against the full GB/SA arm on 2JT7_DMY_A7 | byte-identical out_scored.mol2, 2 s against 133 s; grid path confirmed untouched (still reads dock.in) |
+| 26 Dec 03:52 | derived the GB/SA arm for 183 of 187 finished grid runs | 4 failed with empty dock6 output and had left a byte-identical copy of the GRID poses where a GB/SA result belongs; d6_derive.sh now moves the grid poses aside first, removes its output dir on any failure, and refuses a result with no Hawkins_GBSA_Score |
 <!-- mlog: new rows are inserted immediately above this line -->
 
 ## Where each thing is written up

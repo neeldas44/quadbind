@@ -61,12 +61,25 @@ simplex_final_min                      no
 GB
 grep -q '@' resc.in && { echo "$(basename "$SRC"): unsubstituted placeholder" >&2; exit 8; }
 
+# The grid poses are moved out of the way BEFORE dock6 runs. If anything
+# below fails, the output directory is removed. Both matter: a failed
+# derivation that leaves out_scored.mol2 behind leaves a byte-identical copy
+# of the GRID pose file sitting where a GB/SA result belongs, which
+# d6_all.sh's skip guard then treats as done and the scorer reads as a GB/SA
+# arm. Four instances did exactly that before this guard existed, and because
+# best-of-10 is identical between the arms by construction, only top-1 would
+# have been wrong -- silently.
+mv out_scored.mol2 grid_poses.mol2 || { rm -rf "$OUT"; exit 2; }
+sed -i 's|^ligand_atom_file .*|ligand_atom_file                       grid_poses.mol2|' resc.in
+
 "$B/dock6" -i resc.in </dev/null >resc.log 2>&1
-[ -s resc_scored.mol2 ] || { echo "$(basename "$SRC"): GB/SA rescore produced nothing" >&2; exit 10; }
+[ -s resc_scored.mol2 ] || { echo "$(basename "$SRC"): GB/SA rescore produced nothing (empty output)" >&2; rm -rf "$OUT"; exit 10; }
 # dock6 writes rescored poses in INPUT order, so this re-rank is what makes
 # top-1 mean "the pose GB/SA chose" rather than the grid arm's.
-mv out_scored.mol2 grid_poses.mol2
 python3 "$Q/d6_rescore.py" resc_scored.mol2 out_scored.mol2 >/dev/null \
-    || { echo "$(basename "$SRC"): re-rank failed" >&2; exit 11; }
+    || { echo "$(basename "$SRC"): re-rank failed" >&2; rm -rf "$OUT"; exit 11; }
+# A GB/SA result that carries no GB/SA score is not a GB/SA result.
+grep -q 'Hawkins_GBSA_Score' out_scored.mol2 \
+    || { echo "$(basename "$SRC"): no GB/SA score in the output" >&2; rm -rf "$OUT"; exit 12; }
 cp "$SRC/site.txt" . 2>/dev/null || true
 exit 0
