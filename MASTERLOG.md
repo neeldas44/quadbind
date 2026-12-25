@@ -74,6 +74,7 @@ times are a lower bound; the docking rows come from run logs and are exact.
 | 25 Dec 12:38 | analysis done and PAPER.md drafted: scoring is the bottleneck (no arm ranks first >58% of poses it found), 71 of 206 unsolved by any program, consensus headroom 17.9 points that no majority vote can reach | verify_doc.py now re-derives 67 figures across RESULTS.md and PAPER.md |
 | 25 Dec 12:39 | guarded the exclusion list and corrected two paper wordings (MULTI_POSITION described as partial occupancy; 65-of-210 sitting beside a 63-of-206 table) | verify_doc.py at 73 figures, 0 mismatched |
 | 25 Dec 12:49 | literature check before writing the introduction: found Dickerhoff et al. IJMS 2021 22:10801, the only prior systematic G4 docking evaluation, which already concluded scoring-not-sampling on 8 MycG4 complexes and called for a larger set | reframed the paper as confirmation-at-scale rather than discovery; introduction and discussion written; DOCK 6 absence, topology gap, self-docking and no validity filter added to limitations |
+| 25 Dec 13:46 | DOCK 6.13 built from the BSD-licensed GitHub source (gcc 15 needed -std=gnu17: C23 reads K&R foo() as foo(void); flex absent, used DOCK's own pre-generated lexer) | dock6, grid, sphgen, showbox, sphere_selector, nchemgrid_GB/SA all built; mksurf.py generates the .ms surface dms would, validated byte-for-byte against DOCK's tutorial file; sphgen gives 666 spheres in 12 clusters for 1L1H |
 <!-- mlog: new rows are inserted immediately above this line -->
 
 ## Where each thing is written up
