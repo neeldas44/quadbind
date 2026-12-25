@@ -1,5 +1,17 @@
 #!/bin/sh
-# Dock one instance with DOCK 6. Usage: d6_run.sh <instance> <charge-model> <outdir>
+# Dock one instance with DOCK 6.
+#   Usage: d6_run.sh <instance> <charge-model> <outdir> [arm]
+#   arm: grid (default) = grid score only
+#        gbsa           = grid score plus Hawkins GB/SA rescoring of the poses
+#
+# The GB/SA arm exists because Dickerhoff et al. got their best result that way
+# (top-1 37.5% -> 50% on eight complexes) and it is the intervention this
+# study's sampling-versus-scoring result predicts should work: it rescores an
+# unchanged pose set. It uses gbsa_hawkins, which reads the receptor mol2
+# directly. The older nchemgrid_GB/SA route is NOT used: its nucleic-acid
+# charge table (na.table.ambcrg) carries 1984 united-atom charges, names
+# residues ADE/GUA/CYT/THY rather than DA/DG/DC/DT, and has no potassium entry
+# at all -- so it cannot charge an all-atom quadruplex with a channel K+.
 #
 # Every stage runs in its own clean directory because sphgen leaves temp files
 # (temp1.ms, temp3.atc) that silently corrupt a subsequent run in the same
@@ -10,7 +22,8 @@
 # within 10 A of the reference ligand, so the search volume is centred on the
 # same place Glide's grid and RxDock's cavity are.
 set -u
-INST="$1"; CHG="$2"; OUT="$3"
+INST="$1"; CHG="$2"; OUT="$3"; ARM="${4:-grid}"
+case "$ARM" in grid|gbsa) ;; *) echo "unknown arm: $ARM" >&2; exit 2 ;; esac
 PDB=$(echo "$INST" | cut -d_ -f1)
 Q=${QUADBIND:-/mnt/d/Kushi/quadbind}
 B=${DOCK6BIN:-/home/suhotra/dock6src/repo/bin}
@@ -54,7 +67,7 @@ python3 "$Q/dock6_mol2.py" l0.mol2 lig_d6.mol2 lig >/dev/null || exit 7
 # 5. grids
 sed "s|@PARM@|$P|" > grid.in <<'GRID'
 compute_grids                  yes
-grid_spacing                   0.4
+grid_spacing                   0.3
 output_molecule                no
 contact_score                  no
 energy_score                   yes
@@ -120,7 +133,7 @@ footprint_similarity_score_secondary   no
 pharmacophore_score_secondary          no
 descriptor_score_secondary             no
 gbsa_zou_score_secondary               no
-gbsa_hawkins_score_secondary           no
+gbsa_hawkins_score_secondary           @GBSA@
 SASA_score_secondary                   no
 amber_score_secondary                  no
 minimize_ligand                        yes
@@ -149,11 +162,26 @@ num_final_scored_poses                 10
 write_conformations                    yes
 cluster_conformations                  yes
 num_preclustered_conformers            1000
-cluster_rmsd_threshold                 2.0
+cluster_rmsd_threshold                 1.0
 rank_ligands                           no
 DOCK
+if [ "$ARM" = gbsa ]; then
+    sed -i 's|@GBSA@|yes|' dock.in
+    cat >> dock.in <<'GB'
+gbsa_hawkins_score_rec_filename        rec_d6.mol2
+gbsa_hawkins_score_solvent_dielectric  78.5
+gbsa_hawkins_use_salt_screen           no
+gbsa_hawkins_score_gb_offset           0.09
+gbsa_hawkins_score_cont_vdw_and_es     no
+gbsa_hawkins_score_grid_cont_vdw_and_es no
+gbsa_hawkins_score_vdw_att_exp         6
+gbsa_hawkins_score_vdw_rep_exp         12
+GB
+else
+    sed -i 's|@GBSA@|no|' dock.in
+fi
 "$B/dock6" -i dock.in </dev/null >dock.log 2>&1
 [ -s out_scored.mol2 ] || { echo "$INST: dock6 produced no poses" >&2; exit 9; }
-echo "$INST ok spheres=$NSPH poses=$(grep -c '@<TRIPOS>MOLECULE' out_scored.mol2)"
+echo "$INST ok arm=$ARM spheres=$NSPH poses=$(grep -c '@<TRIPOS>MOLECULE' out_scored.mol2)"
 # The grids are large and reproducible from the inputs; keep the poses only.
 rm -f grid.nrg grid.bmp rec.ms
