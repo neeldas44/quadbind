@@ -13,13 +13,21 @@ import collections, gzip, math, os, sys
 import qc_composition as q
 import pose_bonds
 
+# Keys are the arm names as they appear in pose_rmsd.tsv, not the program
+# names. RxDock's arm is called "default" there, so the old "rxdock" key
+# matched nothing and all 206 RxDock rows were skipped without a word --
+# which is also why the sp-vs-rxdock line below read "0 shared". The two
+# tight-box arms were simply never added. 1112 rows were checked where
+# 1718 were available.
 ARMS = {"sp": "glide/dock_sp/%s_lib.sdfgz",
         "sp_na": "glide/dock_sp_na/%s_lib.sdfgz",
         "xp": "glide/dock_xp/%s_lib.sdfgz",
         "xp_na": "glide/dock_xp_na/%s_lib.sdfgz",
-        "rxdock": "out/rxdock/%s.sd",
+        "default": "out/rxdock/%s.sd",
         "vina": "out/smina/%s.sdf",
-        "vinardo": "out/vinardo/%s.sdf"}
+        "vinardo": "out/vinardo/%s.sdf",
+        "vina_tight": "out/smina_tight/%s.sdf",
+        "vinardo_tight": "out/vinardo_tight/%s.sdf"}
 
 
 def centroid(mol):
@@ -103,7 +111,7 @@ def main():
 
     # paired comparison, best-of-N, on instances BOTH arms answered
     print()
-    for x, y in (("sp", "rxdock"), ("sp", "sp_na"), ("xp", "xp_na")):
+    for x, y in (("sp", "default"), ("sp", "sp_na"), ("xp", "xp_na")):
         both = set(hits[x]) & set(hits[y])
         b = sum(1 for i in both if hits[x][i] and not hits[y][i])
         c = sum(1 for i in both if hits[y][i] and not hits[x][i])

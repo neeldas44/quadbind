@@ -10,11 +10,20 @@ may differ freely, but the composition may not.
 """
 import collections, gzip, os, sys
 
-ARMS = {"glide_sp": ("glide/dock_sp", "%s_lib.sdfgz"),
-        "glide_xp": ("glide/dock_xp", "%s_lib.sdfgz"),
-        "rxdock":   ("out/rxdock", "%s.sd"),
-        "smina":    ("out/smina", "%s.sdf"),
-        "vinardo":  ("out/vinardo", "%s.sdf")}
+# All nine scored arms. This used to list five, so the two nucleic-acid-mode
+# arms and the two tight-box arms were never composition-checked and the
+# figure in QC2.md was quoted as what it measured rather than as current.
+# Keep this in step with ARMS in score_poses.py: an arm that is scored but
+# not checked here is an arm whose RMSDs rest on an unchecked assumption.
+ARMS = {"glide_sp":      ("glide/dock_sp", "%s_lib.sdfgz"),
+        "glide_sp_na":   ("glide/dock_sp_na", "%s_lib.sdfgz"),
+        "glide_xp":      ("glide/dock_xp", "%s_lib.sdfgz"),
+        "glide_xp_na":   ("glide/dock_xp_na", "%s_lib.sdfgz"),
+        "rxdock":        ("out/rxdock", "%s.sd"),
+        "smina":         ("out/smina", "%s.sdf"),
+        "vinardo":       ("out/vinardo", "%s.sdf"),
+        "smina_tight":   ("out/smina_tight", "%s.sdf"),
+        "vinardo_tight": ("out/vinardo_tight", "%s.sdf")}
 
 
 def first_mol(text):

@@ -5,11 +5,19 @@
 > file is false. Its weak points were already declared in it, and they are still
 > open:
 >
-> - **"1102 RMSDs checked, 0 below their centroid distance"** was measured on the
->   pre-clean-run table. `pose_rmsd.tsv` now holds 1730 rows. The check has not
->   been re-run since, so the count is history, not a current figure.
-> - **"Composition, seven arms: 1352 pairs, 0 mismatches"** still predates the two
->   nucleic-acid-mode arms, exactly as the line says.
+> - ~~**"1102 RMSDs checked, 0 below their centroid distance"**~~ **Closed
+>   25 December, and it found a bug.** Re-run against the clean pass it checked
+>   1112 rows, not the 1718 available, because `qc_bound.py` keyed its arm map
+>   on program names while `pose_rmsd.tsv` calls the RxDock arm `default`. All
+>   206 RxDock rows were skipped in silence -- the only visible symptom was a
+>   comparison line reading "sp vs rxdock on 0 shared", which is exactly the
+>   kind of zero that looks like a formatting quirk. The two tight-box arms
+>   were never in the map at all. Fixed, and **1718 of 1730 rows checked
+>   (the other 12 are `inf`), 0 below their centroid distance.**
+> - ~~**"Composition, seven arms: 1352 pairs, 0 mismatches"**~~ **Closed
+>   25 December.** `qc_composition.py` listed five arm directories; it now
+>   lists all nine, in step with `score_poses.py`. **1764 reference/pose pairs,
+>   0 mismatches.**
 > - **The eleven unscoreable rows and the four-row regression stand**, re-counted
 >   against the clean pass: 11 rows, all Glide, the same instances listed below.
 >
@@ -64,7 +72,10 @@ RMSD between two point sets can never be smaller than the distance between
 their centroids. That is arithmetic, so it tests the numbers without trusting
 the tool that made them.
 
-**1102 RMSDs checked, 0 below their centroid distance.**
+**1718 RMSDs checked, 0 below their centroid distance** (25 December,
+all nine arms; the remaining 12 rows of 1730 are `inf` and have no value
+to bound). The earlier figure, 1102, was measured on the pre-clean table
+and with a broken arm map -- see the banner.
 
 ## Does the record agree with itself?
 
@@ -131,10 +142,9 @@ pose that distorted the coordination sphere.
 
 ## Other checks
 
-- **Composition, seven arms: 1352 reference/pose pairs, 0 mismatches.**
-  Before the repair there were 46. Seven, not nine: this check predates the
-  two nucleic-acid-mode arms and has not been re-run since. It is quoted as
-  what it measured, not as a current figure over all nine.
+- **Composition, all nine arms: 1764 reference/pose pairs, 0 mismatches**
+  (25 December). Before the repair there were 46. The earlier figure, 1352
+  pairs over seven arms, is superseded.
 - **Fragmented inputs: 0 of 210.** Was 18.
 - **Preparation unchanged:** 126 of 126 receptors (the same 3 known failures),
   210 of 210 ligands, 0 failures.
