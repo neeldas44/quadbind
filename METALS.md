@@ -290,7 +290,11 @@ prediction was wrong and the regression is ours.
 re-derived from its own coordinates at scoring time (`pose_bonds.py`); the
 reference's are fixed once. For a ligand whose donors sit near the 2.60 A
 threshold there is therefore **no single reference that matches every pose**,
-and no choice of reference topology resolves all eleven remaining `inf` rows.
+and no choice of reference *topology* resolves all eleven remaining `inf` rows
+-- which is why, on 25 December, the answer taken was not to choose a reference
+but to remove the metal bonds from both sides. All eleven are now scored. See
+"The metal-bond rule changed" in RESULTS.md, including the disclosure that the
+change can only ever lower an RMSD, never raise one.
 Scoring on a fixed topology instead would -- and would change the central
 metric of the study, so it is a decision for the paper rather than a patch.
 Net over the repair: 22 `inf` rows resolved, 4 created. `prep/ref` is not under
@@ -332,7 +336,8 @@ Measured against the repaired references, on instances previously scored `inf`:
 
 `5LS8_KSB_A101` is reproduced to 0.47 A -- a near-exact answer that the
 benchmark was recording as a total failure. Across the whole scored set the
-two repair rounds took `inf` rows from **29 to 11** and best-of-10 hits from
+two repair rounds took `inf` rows from **29 to 11** (and the 25 December rule
+change took them to **0**) and best-of-10 hits from
 **596 to 609**, of which four are EL9 and three are V4A.
 
 ## The references had to be repaired as well

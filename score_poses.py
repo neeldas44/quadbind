@@ -26,6 +26,28 @@ import sys
 import tempfile
 
 OBRMS = os.environ.get("OBRMS", "obrms")
+# Scoring rule for metal bonds, changed 25 December.
+#
+#   strip  (default) -- remove every bond touching a metal, from the reference
+#                       and from every pose, so neither side's graph depends on
+#                       a distance threshold or on who prepared it.
+#   repair (legacy)  -- re-derive the pose's metal bonds at 2.60 A and take the
+#                       reference's bonds as prepared. This is what every figure
+#                       published before 25 December used; kept so they can be
+#                       reproduced exactly.
+#
+# Why it changed: the two sides were being treated differently. A pose's metal
+# bonds were re-derived from its own coordinates; the reference's were fixed
+# once at preparation. For a ligand whose donors sit near 2.60 A there is then
+# no single reference that matches every pose, and eleven rows scored inf for
+# that reason alone -- counted in n AND as misses, so Glide XP was being
+# charged for a scoring artefact. METALS.md has the diagnosis; RESULTS.md has
+# what the change did to every figure, including the part that favours us.
+METAL_RULE = os.environ.get("METAL_RULE", "strip")
+if METAL_RULE not in ("strip", "repair"):
+    raise SystemExit("METAL_RULE must be 'strip' or 'repair', not %r" % METAL_RULE)
+FIXED_TOPOLOGY = METAL_RULE == "strip"
+OUT = os.environ.get("POSE_RMSD_OUT", "pose_rmsd.tsv")
 REF = os.path.join("prep", "ref")
 # where each arm's poses live, and how the file is named
 ARMS = [("glide", "sp", "glide/dock_sp/%s_lib.sdfgz"),
@@ -60,10 +82,33 @@ def plain(path, tmp):
         out = os.path.join(tmp, os.path.basename(path))
         shutil.copyfile(path, out)
     try:
-        pose_bonds.repair_file(out, out)
+        if FIXED_TOPOLOGY:
+            pose_bonds.strip_file(out, out)
+        else:
+            pose_bonds.repair_file(out, out)
     except Exception:
         pass            # a pose we cannot parse is obrms's problem, not ours
     return out
+
+
+def reference(inst, tmp):
+    """The reference obrms is given, under whichever topology rule is active.
+
+    Default ("strip"): the file with every metal bond removed, matching what
+    plain() then does to the poses -- both sides get the same treatment, which
+    is the whole point; the eleven inf rows existed because they did not.
+    "repair": prep/ref as stored, which is what every pre-25-December figure
+    used.
+    """
+    src = os.path.join(REF, inst + ".sdf")
+    if not FIXED_TOPOLOGY or not os.path.exists(src):
+        return src
+    out = os.path.join(tmp, "ref_" + inst + ".sdf")
+    try:
+        pose_bonds.strip_file(src, out)
+        return out
+    except Exception:
+        return src
 
 
 def rmsds(ref, poses):
@@ -115,7 +160,7 @@ def main():
                           encoding="utf-8")]
     h = {c: i for i, c in enumerate(rows[0])}
     tmp = tempfile.mkdtemp()
-    out = open("pose_rmsd.tsv", "w", encoding="utf-8", newline="")
+    out = open(OUT, "w", encoding="utf-8", newline="")
     w = csv.writer(out, delimiter="\t", lineterminator="\n")
     w.writerow(["pdb_id", "instance", "program", "arm", "poses",
                 "top1_rmsd", "best_rmsd", "rmsd_cut", "hit_top1", "hit_best"])
@@ -135,7 +180,7 @@ def main():
         if inst in dropped:
             continue
         cut = float(r[h["rmsd_cut_A"]])
-        ref = os.path.join(REF, inst + ".sdf")
+        ref = reference(inst, tmp)
         if not os.path.exists(ref):
             continue
         for prog, arm, pat in ARMS:

@@ -68,6 +68,7 @@ times are a lower bound; the docking rows come from run logs and are exact.
 | 25 Dec 07:37 | QC2's two open checks closed: composition over all nine arms (1764 pairs, 0 mismatches); centroid bound re-run after fixing an arm-map bug that silently skipped RxDock and both tight arms (1718 of 1730 rows, 0 impossible) |  |
 | 25 Dec 11:01 | Smina quoting convention settled: replicate 1 plus the observed range, with the caveat that replicate 1 is never below the max of three; three scored passes versioned in replicates/ |  |
 | 25 Dec 11:18 | master log audited and backfilled to 17 December; the 6XCL V4A reference strip was missing entirely | that strip is the whole of RxDock's 46.6 to 48.1 rise; mlog.sh re-anchored on a marker after the new tables broke its old one |
+| 25 Dec 11:54 | metal-bond rule changed: every bond touching a metal stripped from reference and poses; all nine arms, three replicate passes and the all-210 table re-scored | 11 inf rows to 0, 6 of them hits; XP 32.6 to 33.7 and XP+NA 30.4 to 32.6 best-of-10; SP, SP+NA, RxDock, Vina unchanged; 20 of 20 moved rows improved, which is a mathematical property of the rule and is disclosed |
 <!-- mlog: new rows are inserted immediately above this line -->
 
 ## Where each thing is written up

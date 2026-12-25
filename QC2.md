@@ -18,8 +18,12 @@
 >   25 December.** `qc_composition.py` listed five arm directories; it now
 >   lists all nine, in step with `score_poses.py`. **1764 reference/pose pairs,
 >   0 mismatches.**
-> - **The eleven unscoreable rows and the four-row regression stand**, re-counted
->   against the clean pass: 11 rows, all Glide, the same instances listed below.
+> - ~~**The eleven unscoreable rows and the four-row regression stand**~~
+>   **Closed 25 December.** The metal-bond rule now strips every metal bond
+>   from the reference and from every pose, so all eleven are scored and the
+>   four-row regression is gone with them. The diagnosis below is what led
+>   there and is kept; the counts in it are history. The change can only lower
+>   an RMSD, never raise one, which is disclosed in RESULTS.md.
 >
 > The one thing re-reading did change is elsewhere: MAESTRO.md called a
 > symmetry-aware RMSD check on POH "non-negotiable" and it had never been run.
@@ -121,6 +125,7 @@ enough to bond on a distance rule.
 the four Smina arms at 0.628, 0.514, 0.895 and 1.627 A. The three V4A score
 in RxDock (1.206, 0.594, 0.987 -- all hits) and in every Smina arm.
 
+(Superseded 25 December: all eleven are now scored. Kept as the diagnosis.)
 Of the eleven, **four are a regression this repair introduced**: V4A in
 sp_na A101 and in sp, xp and xp_na A103 were scoreable before the references
 were stripped. The strip was measured against RxDock and Smina poses, where

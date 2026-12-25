@@ -7,11 +7,11 @@ METALS.md and the two QC passes in QC.md and QC2.md.
 |---|---|---:|---:|---:|---:|---:|
 | Glide | SP | 178 | **20.8%** | 44.4% | 18.0% | 38.3% |
 | Glide | SP + nucleic-acid mode | 178 | 20.2% | 43.3% | 17.5% | 37.4% |
-| Glide | XP | 184 | 15.8% | 32.6% | 14.1% | 29.1% |
-| Glide | XP + nucleic-acid mode | 184 | 16.8% | 30.4% | 15.0% | 27.2% |
+| Glide | XP | 184 | 16.8% | 33.7% | 15.0% | 30.1% |
+| Glide | XP + nucleic-acid mode | 184 | 19.0% | 32.6% | 17.0% | 29.1% |
 | RxDock | default | **206** | 15.5% | **48.1%** | 15.5% | **48.1%** |
-| Smina | Vinardo | 200 | 14.0% | 31.5%* | 13.6% | 30.6% |
-| Smina | Vinardo, Glide's box | 200 | 10.0%* | 30.5%* | 9.7% | 29.6% |
+| Smina | Vinardo | 200 | 14.0% | 32.0%* | 13.6% | 31.1% |
+| Smina | Vinardo, Glide's box | 200 | 10.0%* | 31.0%* | 9.7% | 30.1% |
 | Smina | Vina | 200 | 11.5%* | 29.5%* | 11.2% | 28.6% |
 | Smina | Vina, Glide's box | 200 | 9.0% | 27.5%* | 8.7% | 26.7% |
 
@@ -31,7 +31,7 @@ Smina no better and Vinardo significantly worse, so the loose box reported
 above is the Vina family's **best** case, not a handicap.
 
 On the 172 instances every arm answered: Glide SP 21.5% / 44.8%, RxDock
-15.7% / 47.1%, XP+NA 18.0% / 31.4%, XP 16.9% / 33.1%, Vinardo 15.1% / 33.1%,
+15.7% / 47.1%, XP+NA 19.8% / 33.1%, XP 17.4% / 33.7%, Vinardo 15.1% / 33.1%,
 Vina 11.6% / 29.1%.
 
 ### What the differences actually are
@@ -45,7 +45,7 @@ an exact two-sided binomial test on the discordant pairs.
 | **Glide SP vs RxDock** | **79/178 vs 82/178** | 27 : 30 | **0.791** | **tied** |
 | Glide SP vs Vinardo | 44.5% vs 32.9% | 39 : 19 | 0.012 | real |
 | Glide SP vs Vina | 44.5% vs 28.9% | 43 : 16 | 0.001 | real |
-| Glide SP vs Glide XP | 44.6% vs 33.3% | 32 : 12 | 0.004 | real |
+| Glide SP vs Glide XP | 44.6% vs 33.9% | 31 : 12 | 0.005 | real |
 
 On top-1, Glide SP leads RxDock 20.8% to 15.2% and Vinardo 21.4% to 15.0%, but
 **neither gap is significant** (p = 0.174 and p = 0.117); only the gap over
@@ -343,7 +343,8 @@ poses relax past the 2.60 A bonding threshold, so they match the stripped
 reference; Glide's keep the compressed contacts, so four rows that had matched
 the unstripped one now return `inf`. The mismatch was relocated, not removed.
 
-Net over both repairs, across the 1730 scored rows: `inf` rows **29 to 11**,
+Net over both repairs, across the 1730 scored rows: `inf` rows **29 to 11**
+(and to **0** once the metal-bond rule changed on 25 December -- see below),
 best-of-10 hits **596 to 609**, top-1 hits **253 to 254**. The honest summary
 is that the benchmark had been recording a dozen of our own preparation errors
 as docking failures, and still records four.
@@ -710,9 +711,9 @@ is one or two instances wide.
 | arm | top-1, three passes | quoted as | best-of-10, three passes | quoted as |
 |---|---|---|---|---|
 | Vina | 23, 23, 22 | 11.5% (11.0-11.5) | 59, 59, 58 | 29.5% (29.0-29.5) |
-| Vinardo | 28, 28, 28 | 14.0% | 63, 63, 62 | 31.5% (31.0-31.5) |
-| Vina, tight | 18, 18, 18 | 9.0% | 55, 54, 54 | 27.5% (27.0-27.5) |
-| Vinardo, tight | 20, 19, 19 | 10.0% (9.5-10.0) | 61, 59, 60 | 30.5% (29.5-30.5) |
+| Vinardo | 28, 28, 28 | 14.0% | 64, 64, 63 | 32.0% (31.5-32.0) |
+| Vina, tight | 18, 18, 18 | 9.0% | 55, 55, 54 | 27.5% (27.0-27.5) |
+| Vinardo, tight | 20, 19, 19 | 10.0% (9.5-10.0) | 62, 62, 60 | 31.0% (30.0-31.0) |
 
 **Why replicate 1 rather than the mean of three.** Not because it is the best
 run -- see the caveat below -- but because it is the only pass the rest of the
@@ -742,6 +743,77 @@ real reason it can be settled by consistency rather than by argument.
 The three scored tables are versioned in `replicates/`, and
 `replicates/headline.py` regenerates this table from them.
 
+## The metal-bond rule changed, 25 December, and it favours us
+
+Until 25 December the two sides of every RMSD were treated differently. A
+pose's metal bonds were re-derived from its own coordinates with a 2.60 A rule
+at scoring time; the reference's bonds were fixed once, when it was prepared.
+For a ligand whose donors sit near that threshold there is then **no single
+reference that matches every pose**, and eleven rows scored `inf` for that
+reason alone -- counted in `n` *and* as misses, so an arm was being charged for
+a scoring artefact rather than a docking failure.
+
+The rule now is one sentence: **every bond touching a metal is removed, from the
+reference and from every pose.** The metal is still an atom and still
+contributes to the RMSD; it is simply not bonded to anything, identically on
+both sides, so no distance threshold and no preparation decision about metals
+enters the comparison. `METAL_RULE=repair` reproduces the old behaviour exactly
+and is verified to return the pre-25-December table byte for byte.
+
+Metal-*metal* bonds go too, not only metal-donor. `5MVB_AUZ` is Auoxo6, "two
+bipyridyl gold(III) moieties connected through a dioxo bridge": it has no Au-Au
+bond. The reference had one anyway, because the two gold centres sit inside the
+threshold in the crystal, and the XP pose did not -- which is the entire reason
+that instance still scored `inf` with metal-donor bonds stripped from both
+sides.
+
+### What it changed
+
+| arm | top-1 | best-of-10 |
+|---|---|---|
+| Glide XP | 15.8% -> **16.8%** | 32.6% -> **33.7%** |
+| Glide XP+NA | 16.8% -> **19.0%** | 30.4% -> **32.6%** |
+| Vinardo | 14.0% (unchanged) | 31.5% -> 32.0% |
+| Vinardo, tight | 10.0% (unchanged) | 30.5% -> 31.0% |
+| **SP, SP+NA, RxDock, Vina, Vina-tight** | **unchanged** | **unchanged** |
+
+All eleven unscoreable rows resolved and none was created, so the table now has
+**no `inf` rows at all** and the centroid check covers 1730 of 1730. Six of the
+eleven are hits, and they land on the XP arms because XP writes its poses
+*without* metal bonds in the first place -- XP is the arm the old asymmetry
+penalised hardest. The headline comparison is untouched: Glide SP 44.4% and
+RxDock 48.1% on best-of-10 are the same figures as before.
+
+One ranking moves. In best-of-10 XP+NA goes from seventh to fifth, passing both
+Vinardo arms. And one verdict crosses, reported in the split section below.
+
+### The part a reader would otherwise find themselves
+
+**Of the twenty metal rows whose RMSD moved, twenty got better and none got
+worse.** That is not luck and it is not evidence of fairness -- it is a
+mathematical property of the change. Removing bonds can only enlarge the set of
+graph matchings `obrms` is permitted to use, and the RMSD it returns is the
+minimum over that set. A minimum over a larger set cannot increase. **This
+change is incapable of making any RMSD worse.** It is a monotone relaxation of
+the metric, and every figure it moved, it moved in our favour.
+
+Three things keep it defensible, and they are offered as argument rather than
+as proof:
+
+1. The rule it replaced was not neutral either. It charged eleven rows as
+   misses for a threshold artefact, and the direction of *that* error was also
+   systematic -- against whichever program writes poses with looser metal
+   geometry.
+2. It is one rule, stated in advance, applied identically to all 210 instances
+   and all nine arms. The control is that instances with no metal must be
+   bit-identical, since there is nothing in them to strip: **0 of them moved.**
+3. The effect is not evenly spread, and that is stated rather than buried: it
+   helps Glide XP most, for the identifiable reason given above.
+
+What it does not do is make the benchmark easier in general. 143 of the 206
+instances carry no metal and are untouched, and the two arms the paper's
+headline compares did not move by a single hit.
+
 ## The headline tie is two opposite results cancelling, 25 December
 
 Re-reading MAESTRO.md turned up two exclusions this project decided on and
@@ -768,7 +840,7 @@ Split that way, the clean pass reads (best-of-10, replicate 1):
 |---|---:|---:|---:|
 | Glide SP | **53.2%** (n=124) | 24.1% (n=54) | 44.4% |
 | Glide SP+NA | 52.4% | 22.2% | 43.3% |
-| Glide XP | 37.2% (n=129) | 21.8% (n=55) | 32.6% |
+| Glide XP | 37.2% (n=129) | 25.5% (n=55) | 33.7% |
 | RxDock | 49.0% (n=143) | **46.0%** (n=63) | 48.1% |
 | Vina | 28.4% (n=141) | 32.2% (n=59) | 29.5% |
 | Vinardo | 31.9% | 30.5% | 31.5% |
@@ -788,11 +860,19 @@ discordant pairs, p=0.791. Paired on the two subsets separately:
 | SP vs RxDock | flagged | best-10 | 54 | 4:13 | **0.049** |
 | SP vs RxDock | flagged | top-1 | 54 | 2:9 | 0.065 |
 | SP vs XP | clean | best-10 | 124 | 23:4 | **<0.001** |
-| SP vs XP | flagged | best-10 | 53 | 9:8 | 1.000 |
+| SP vs XP | flagged | best-10 | 53 | 8:8 | 1.000 |
 | SP vs Vinardo | clean | best-10 | 123 | 32:9 | **<0.001** |
 | SP vs Vinardo | flagged | best-10 | 50 | 7:10 | 0.629 |
 | RxDock vs Vinardo | clean | best-10 | 141 | 32:9 | **<0.001** |
-| RxDock vs Vinardo | flagged | best-10 | 59 | 17:6 | **0.035** |
+| RxDock vs Vinardo | flagged | best-10 | 59 | 16:6 | 0.052 |
+
+One verdict in this table crossed the line when the metal-bond rule changed on
+25 December: RxDock over Vinardo on flagged complexes was 17:6, p = 0.035, and
+is now 16:6, p = 0.052. Vinardo gained one flagged hit and that was enough.
+A result that moves from 0.035 to 0.052 on one instance was never a finding --
+it is reported as "not a difference" now, and it should not have been leaned on
+before. Nothing else in the table moved except SP against XP on flagged
+complexes, 9:8 to 8:8, which was p = 1.000 either way.
 
 **The tie was not a tie. It was two significant effects in opposite directions,
 cancelling.** Glide SP beats RxDock on clean complexes at top-1 (25:8,
@@ -870,7 +950,10 @@ column cannot be used to count them.
   is deliberately left unfixed: a pose's metal bonds are re-derived from its
   own coordinates at scoring time while the reference's are frozen, so for a
   ligand whose donors sit near the 2.60 A threshold **no single reference can
-  match every pose**. Comparing on a fixed topology would settle all eleven and
+  match every pose**. **Settled 25 December**: the rule now strips every metal
+  bond from both sides, all eleven are scored and none remain. The paragraph
+  below is kept as the reasoning that led there. Comparing on a fixed topology
+  would settle all eleven and
   would change the central metric, so it is a decision for the paper, not a
   quiet patch. QC2.md has the row-by-row account.
 - **Settled 24 December: Glide XP's 6 outright ligand rejections are XP's, not
