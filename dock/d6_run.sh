@@ -54,6 +54,14 @@ Q=${QUADBIND:-/mnt/d/Kushi/quadbind}
 CLUSTER_RMSD=${CLUSTER_RMSD:-1.0}
 B=${DOCK6BIN:-/home/suhotra/dock6src/repo/bin}
 P=${DOCK6PARM:-/home/suhotra/dock6src/repo/parameters}
+# Set PATH here rather than trusting the caller. Every direct invocation that
+# forgot it has failed at the obabel step with "could not read the reference
+# pose", which reads like a bad input file and is not one.
+PATH=${QUADBIND_ENV:-/home/suhotra/opt/mamba/envs/quadbind/bin}:$PATH
+export PATH
+for t in obabel python3; do
+    command -v "$t" >/dev/null || { echo "$INST: FATAL $t not on PATH" >&2; exit 2; }
+done
 
 rec="$Q/prep/rec/$PDB.pdb"
 lig="$Q/prep/lig/$INST.mol2"
