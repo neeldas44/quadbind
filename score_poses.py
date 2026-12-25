@@ -61,7 +61,15 @@ ARMS = [("glide", "sp", "glide/dock_sp/%s_lib.sdfgz"),
         # search volume, which is a harder question and not a worse function.
         ("smina", "vina_tight", "out/smina_tight/%s.sdf"),
         ("smina", "vinardo_tight", "out/vinardo_tight/%s.sdf"),
-        ("rxdock", "default", "out/rxdock/%s.sd")]
+        ("rxdock", "default", "out/rxdock/%s.sd"),
+        # DOCK 6. One directory per instance, so the pattern ends in a
+        # filename rather than naming the instance itself.
+        #   ambcc -- AM1-BCC charges, the native scheme, 165 of 206 instances
+        #   eem   -- EEM charges, which cover all 206 including every metal
+        #   gbsa  -- EEM charges plus Hawkins GB/SA rescoring of the same poses
+        ("dock6", "d6_ambcc", "out/dock6_ambcc/%s/out_scored.mol2"),
+        ("dock6", "d6_eem", "out/dock6_eem/%s/out_scored.mol2"),
+        ("dock6", "d6_gbsa", "out/dock6_gbsa/%s/out_scored.mol2")]
 
 
 def plain(path, tmp):
@@ -73,11 +81,24 @@ def plain(path, tmp):
     scored as misses for that alone; 2MCC_RUL_A101 is really a 1.70 A hit.
     pose_bonds re-adds a bond wherever a metal and a donor are within 2.6 A,
     and is idempotent, so a file that needs nothing is left as it is.
+
+    DOCK 6 writes mol2, which pose_bonds cannot parse, so it is converted to
+    SDF first. Without that the strip silently fails and every metal instance
+    scores inf.
     """
     if path.endswith(".sdfgz"):
         out = os.path.join(tmp, os.path.basename(path)[:-6] + ".sdf")
         with gzip.open(path, "rb") as a, open(out, "wb") as b:
             shutil.copyfileobj(a, b)
+    elif path.endswith(".mol2"):
+        # Name it after the instance, not out_scored, or every DOCK 6 arm
+        # would collide on one temp file.
+        tag = os.path.basename(os.path.dirname(path))
+        out = os.path.join(tmp, tag + ".d6.sdf")
+        subprocess.run(["obabel", path, "-O", out], stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL, check=False)
+        if not os.path.exists(out) or os.path.getsize(out) == 0:
+            return path          # let the caller's own checks reject it
     else:
         out = os.path.join(tmp, os.path.basename(path))
         shutil.copyfile(path, out)

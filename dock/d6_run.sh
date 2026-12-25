@@ -2,12 +2,29 @@
 # Dock one instance with DOCK 6.
 #   Usage: d6_run.sh <instance> <charge-model> <outdir> [arm]
 #   arm: grid (default) = grid score only
-#        gbsa           = grid score plus Hawkins GB/SA rescoring of the poses
+#        gbsa           = Hawkins GB/SA as the PRIMARY score
 #
 # The GB/SA arm exists because Dickerhoff et al. got their best result that way
 # (top-1 37.5% -> 50% on eight complexes) and it is the intervention this
 # study's sampling-versus-scoring result predicts should work: it rescores an
-# unchanged pose set. It uses gbsa_hawkins, which reads the receptor mol2
+# unchanged pose set.
+#
+# It has to run as the PRIMARY score, which is not what was intended. DOCK
+# 6.13.1 has the secondary-score hook commented out in its own source --
+# score_solvent.cpp:1269 reads
+#     //tmp = parm.query_param("gbsa_hawkins_score_secondary", "no", "yes no");
+# and the Zou equivalent at line 252 is commented out too -- so setting
+# gbsa_hawkins_score_secondary does nothing at all. A test run accepted the
+# parameter, printed "Hawkins GB/SA Score Parameters", then reported
+# "parameter gbsa_hawkins_score_secondary has not been used" and scored by
+# Grid_Score alone. gbsa_hawkins_score_primary at line 1255 IS live.
+#
+# So this arm is "DOCK 6 scored by GB/SA", not "grid poses rescored by GB/SA".
+# GB/SA drives the search and the minimisation rather than re-ranking a fixed
+# pose set, which is a weaker test of the scoring-versus-sampling claim and
+# must be described that way.
+#
+# It uses gbsa_hawkins, which reads the receptor mol2
 # directly. The older nchemgrid_GB/SA route is NOT used: its nucleic-acid
 # charge table (na.table.ambcrg) carries 1984 united-atom charges, names
 # residues ADE/GUA/CYT/THY rather than DA/DG/DC/DT, and has no potassium entry
@@ -166,14 +183,16 @@ cluster_rmsd_threshold                 1.0
 rank_ligands                           no
 DOCK
 if [ "$ARM" = gbsa ]; then
-    sed -i 's|@GBSA@|yes|' dock.in
+    sed -i 's|@GBSA@|no|' dock.in
+    sed -i 's|^grid_score_primary .*|grid_score_primary                     no|' dock.in
     cat >> dock.in <<'GB'
+gbsa_hawkins_score_primary             yes
 gbsa_hawkins_score_rec_filename        rec_d6.mol2
 gbsa_hawkins_score_solvent_dielectric  78.5
 gbsa_hawkins_use_salt_screen           no
 gbsa_hawkins_score_gb_offset           0.09
 gbsa_hawkins_score_cont_vdw_and_es     no
-gbsa_hawkins_score_grid_cont_vdw_and_es no
+gbsa_hawkins_score_grid_prefix         grid
 gbsa_hawkins_score_vdw_att_exp         6
 gbsa_hawkins_score_vdw_rep_exp         12
 GB
