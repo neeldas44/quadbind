@@ -82,6 +82,7 @@ times are a lower bound; the docking rows come from run logs and are exact.
 | 25 Dec 16:55 | ROOT CAUSE of the DOCK 6 sphere failures: prep/lig holds LigPrep output which for 92 of 210 instances (44%) is origin-centred, up to 231 A from its own receptor. sphere_selector was given that file, so the site was chosen at random | fixed to use prep/ref (deposited pose, in frame, >25A for only 8 of 210). EVERY DOCK 6 run before this is invalid, including the 2JT7 numbers used to argue about clustering |
 | 25 Dec 20:05 | DOCK 6 clustering sweep, corrected site, 40 instances in an isolated tree | threshold does not matter: top-1 tied on 36/36 (p=1.000), best-of-10 3 hits either way; DOCK 6 top-1 2/36 (5.6%), mean 9.72 A vs best-of-10 6.08 A |
 | 25 Dec 23:57 | DOCK 6 bulk run relaunched with a 6-slot job pool (barrier wasted 4.6x; MD run holds 8 cores) | 56 finished runs backed up and skipped; eem then gbsa, est 5 h |
+| 26 Dec 01:28 | corrected the GB/SA arm's header, which described a search the script does not do | Methods must say rescoring; best-of-10 identical to grid by construction |
 <!-- mlog: new rows are inserted immediately above this line -->
 
 ## Where each thing is written up

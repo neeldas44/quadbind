@@ -19,10 +19,18 @@
 # "parameter gbsa_hawkins_score_secondary has not been used" and scored by
 # Grid_Score alone. gbsa_hawkins_score_primary at line 1255 IS live.
 #
-# So this arm is "DOCK 6 scored by GB/SA", not "grid poses rescored by GB/SA".
-# GB/SA drives the search and the minimisation rather than re-ranking a fixed
-# pose set, which is a weaker test of the scoring-versus-sampling claim and
-# must be described that way.
+# So this arm RESCORES: it re-ranks the grid arm's ten poses rigidly
+# (conformer_search_type rigid, orient_ligand no, minimize_ligand no). An
+# earlier revision of this header claimed the opposite -- that GB/SA drives
+# the search and the minimisation -- and instructed that the paper describe it
+# that way. That described the primary-search attempt, which was ABANDONED
+# (8208 s, zero poses, "Could not complete growth"); it was never what this
+# script does. Methods must say "rescoring", or it states something false.
+#
+# Because the pose set is unchanged, best-of-10 is identical to the grid arm
+# BY CONSTRUCTION and only top-1 carries information. Note also that
+# Dickerhoff et al.'s GB/SA figure is therefore NOT directly comparable: a
+# rescore is a weaker intervention than scoring the search itself.
 #
 # It uses gbsa_hawkins, which reads the receptor mol2
 # directly. The older nchemgrid_GB/SA route is NOT used: its nucleic-acid
