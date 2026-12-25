@@ -34,3 +34,4 @@ dock/*
 replicates/*
 !replicates/*.tsv
 !replicates/*.py
+!.gitattributes

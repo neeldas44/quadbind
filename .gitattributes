@@ -1,0 +1,11 @@
+# Store every text file with LF endings.
+#
+# Without this the working tree is permanently dirty: git reports 22 files as
+# modified when `git diff --ignore-all-space` shows no content change at all,
+# because the checkout rewrites LF to CRLF and the index holds LF. A tree that
+# is always dirty hides a real change, which on this project is how several
+# faults survived longer than they should have.
+#
+# LF is also required, not merely tidy: every dock/*.sh runs under WSL, whose
+# /bin/sh is dash, and dash fails on a script with CRLF endings.
+* text=auto eol=lf
