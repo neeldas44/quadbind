@@ -108,6 +108,13 @@ obabel "$rec" -O r0.mol2 --partialcharge "$CHG" --title rec >/dev/null 2>&1
 obabel "$lig" -O l0.mol2 --partialcharge "$CHG" --title lig >/dev/null 2>&1
 [ -s r0.mol2 ] || { echo "$INST: $CHG charges failed on receptor" >&2; exit 7; }
 [ -s l0.mol2 ] || { echo "$INST: $CHG charges failed on ligand" >&2; exit 7; }
+# openbabel renames an atom whose mol2 TYPE is the unparameterised "1" -- the
+# six ruthenium-coordinating nitrogens of 5LS8 come back as H1..H6. For those
+# atoms the NAME is the only remaining carrier of the element, so DOCK 6 then
+# docks six nitrogens as hydrogens and the pose can never match its reference.
+# Seven instances were affected (5LS8 x6, 5MVB_AUZ_A103) and every one scored
+# inf. Restore the names before DOCK 6 sees the file.
+python3 "$Q/d6_names.py" "$lig" l0.mol2 >/dev/null || exit 7
 python3 "$Q/dock6_mol2.py" r0.mol2 rec_d6.mol2 rec >/dev/null || exit 7
 python3 "$Q/dock6_mol2.py" l0.mol2 lig_d6.mol2 lig >/dev/null || exit 7
 
