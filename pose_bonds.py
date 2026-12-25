@@ -329,7 +329,144 @@ def selftest():
     # idempotent: running twice must not double the bonds
     again, n2 = repair_mol(fixed)
     assert n2 == 0, "not idempotent, added %d more" % n2
+    _selftest_dummy()
     print("self-test OK", file=sys.stderr)
+
+
+
+
+# ---------------------------------------------------------------------------
+# DOCK 6 writes an unparameterised atom's mol2 TYPE as "Any" (or "1"), because
+# it has no parameters for the metal. openbabel's mol2->SDF translation table
+# then cannot resolve that type and writes the element as "*", so the pose
+# reaches strip_mol with its metal invisible: 0 bonds removed from the pose
+# against 12 from the reference, two different graphs, and obrms returns inf.
+# That cost 38 of 199 rows in the DOCK 6 EEM arm and 35 of 196 in GB/SA -- all
+# 38 metal instances, every one of which the other nine arms scored normally.
+#
+# The element survives in the atom NAME ("Ru1"), which DOCK 6 does not touch.
+# Take it from there and write it back into the SDF.
+
+_ELEMENTS = {"H", "B", "C", "N", "O", "F", "Si", "P", "S", "Cl", "Se", "Br",
+             "I", "Ru", "Pt", "Au", "Cu", "Ni"}
+
+
+def _element_from_name(name):
+    """'Ru1' -> 'Ru'. None when the name does not start with an element."""
+    lead = ""
+    for ch in name:
+        if ch.isalpha():
+            lead += ch
+        else:
+            break
+    for n in (2, 1):                    # two-letter first: Cu before C
+        if len(lead) >= n:
+            cand = lead[:n].capitalize()
+            if cand in _ELEMENTS:
+                return cand
+    return None
+
+
+def mol2_atom_names(path):
+    """[[name, ...], ...] -- one list per MOLECULE block, in file order."""
+    mols, cur, inb = [], None, False
+    with open(path) as fh:
+        for line in fh:
+            s = line.strip()
+            if s.startswith("@<TRIPOS>MOLECULE"):
+                if cur is not None:
+                    mols.append(cur)
+                cur, inb = [], False
+            elif s.startswith("@<TRIPOS>ATOM"):
+                inb = True
+            elif s.startswith("@<TRIPOS>"):
+                inb = False
+            elif inb and cur is not None and s:
+                f = s.split()
+                if len(f) >= 2:
+                    cur.append(f[1])
+    if cur is not None:
+        mols.append(cur)
+    return mols
+
+
+def fix_dummy_elements(sdf_path, mol2_path):
+    """Replace '*' atom symbols in a V2000 SDF using the source mol2's names.
+
+    Returns the number of symbols rewritten. Does nothing, and raises nothing,
+    when the two files disagree on atom count -- a silent wrong mapping would
+    be worse than the inf it replaces.
+    """
+    with open(sdf_path) as fh:
+        txt = fh.read()
+    names = mol2_atom_names(mol2_path)
+    parts = txt.split("$$$$")
+    fixed = 0
+    for mi, part in enumerate(parts):
+        if "V2000" not in part or mi >= len(names):
+            continue
+        lines = part.split("\n")
+        try:
+            ci = next(i for i, l in enumerate(lines) if l.rstrip().endswith("V2000"))
+            na, _ = _v2000_counts(lines[ci])
+        except (StopIteration, ValueError):
+            continue
+        if na != len(names[mi]):
+            continue                    # refuse to guess
+        for k in range(na):
+            li = ci + 1 + k
+            if li >= len(lines):
+                break
+            l = lines[li]
+            if len(l) >= 34 and l[31:34].strip() == "*":
+                el = _element_from_name(names[mi][k])
+                if el:
+                    lines[li] = l[:31] + "%-3s" % el + l[34:]
+                    fixed += 1
+        parts[mi] = "\n".join(lines)
+    if fixed:
+        with open(sdf_path, "w") as fh:
+            fh.write("$$$$".join(parts))
+    return fixed
+
+
+def _selftest_dummy():
+    assert _element_from_name("Ru1") == "Ru"
+    assert _element_from_name("RU2") == "Ru"
+    assert _element_from_name("C12") == "C"
+    assert _element_from_name("Cl3") == "Cl"
+    assert _element_from_name("Cu1") == "Cu"
+    assert _element_from_name("N") == "N"
+    assert _element_from_name("Xx9") is None
+    assert _element_from_name("") is None
+    import tempfile, os
+    d = tempfile.mkdtemp()
+    m2 = os.path.join(d, "a.mol2")
+    with open(m2, "w") as fh:
+        fh.write("@<TRIPOS>MOLECULE\nlig\n 2 1 0 0 0\n@<TRIPOS>ATOM\n"
+                 "      1 Ru1  0.0 0.0 0.0 Any  1 RES1 0.1\n"
+                 "      2 N1   2.0 0.0 0.0 N.3  1 RES1 -0.1\n"
+                 "@<TRIPOS>BOND\n     1    1    2 1\n")
+    assert mol2_atom_names(m2) == [["Ru1", "N1"]], mol2_atom_names(m2)
+    sd = os.path.join(d, "a.sdf")
+    with open(sd, "w") as fh:
+        fh.write("lig\n  x\n\n  2  1  0  0  0  0  0  0  0  0999 V2000\n"
+                 "    0.0000    0.0000    0.0000 *   0  0  0  0  0\n"
+                 "    2.0000    0.0000    0.0000 N   0  0  0  0  0\n"
+                 "  1  2  1  0\nM  END\n$$$$\n")
+    assert fix_dummy_elements(sd, m2) == 1
+    body = open(sd).read()
+    assert " Ru " in body, body
+    assert "*" not in body
+    # atom-count mismatch must change nothing
+    sd2 = os.path.join(d, "b.sdf")
+    with open(sd2, "w") as fh:
+        fh.write("lig\n  x\n\n  1  0  0  0  0  0  0  0  0  0999 V2000\n"
+                 "    0.0000    0.0000    0.0000 *   0  0  0  0  0\n"
+                 "M  END\n$$$$\n")
+    assert fix_dummy_elements(sd2, m2) == 0
+    assert "*" in open(sd2).read()
+    return True
 
 
 if __name__ == "__main__":

@@ -104,6 +104,14 @@ def plain(path, tmp):
                        stderr=subprocess.DEVNULL, check=False)
         if not os.path.exists(out) or os.path.getsize(out) == 0:
             return path          # let the caller's own checks reject it
+        # DOCK 6 types a metal it has no parameters for as "Any", and
+        # openbabel then writes the element as "*". The strip below would see
+        # no metal in the pose while the reference loses 12 bonds, so obrms
+        # compares two different graphs and returns inf. This recovers the
+        # element from the mol2 atom name. Without it, all 38 metal instances
+        # score inf in both DOCK 6 arms -- 19% of the arm, and exactly the
+        # instances the other nine arms score normally.
+        pose_bonds.fix_dummy_elements(out, path)
     else:
         out = os.path.join(tmp, os.path.basename(path))
         shutil.copyfile(path, out)
