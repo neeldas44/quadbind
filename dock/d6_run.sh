@@ -43,6 +43,7 @@ INST="$1"; CHG="$2"; OUT="$3"; ARM="${4:-grid}"
 case "$ARM" in grid|gbsa) ;; *) echo "unknown arm: $ARM" >&2; exit 2 ;; esac
 PDB=$(echo "$INST" | cut -d_ -f1)
 Q=${QUADBIND:-/mnt/d/Kushi/quadbind}
+CLUSTER_RMSD=${CLUSTER_RMSD:-1.0}
 B=${DOCK6BIN:-/home/suhotra/dock6src/repo/bin}
 P=${DOCK6PARM:-/home/suhotra/dock6src/repo/parameters}
 
@@ -179,7 +180,7 @@ num_final_scored_poses                 10
 write_conformations                    yes
 cluster_conformations                  yes
 num_preclustered_conformers            1000
-cluster_rmsd_threshold                 1.0
+cluster_rmsd_threshold                 @CLUS@
 rank_ligands                           no
 DOCK
 if [ "$ARM" = gbsa ]; then
@@ -199,8 +200,11 @@ GB
 else
     sed -i 's|@GBSA@|no|' dock.in
 fi
+sed -i "s|@CLUS@|$CLUSTER_RMSD|" dock.in
 "$B/dock6" -i dock.in </dev/null >dock.log 2>&1
 [ -s out_scored.mol2 ] || { echo "$INST: dock6 produced no poses" >&2; exit 9; }
 echo "$INST ok arm=$ARM spheres=$NSPH poses=$(grep -c '@<TRIPOS>MOLECULE' out_scored.mol2)"
 # The grids are large and reproducible from the inputs; keep the poses only.
-rm -f grid.nrg grid.bmp rec.ms
+# KEEP_GRID=1 retains them so a parameter sweep can re-dock against the very
+# same grid instead of rebuilding a nominally identical one.
+[ "${KEEP_GRID:-0}" = 1 ] || rm -f grid.nrg grid.bmp rec.ms
