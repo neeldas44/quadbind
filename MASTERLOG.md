@@ -87,6 +87,7 @@ times are a lower bound; the docking rows come from run logs and are exact.
 | 26 Dec 01:45 | re-audited reference framing with a self-tested parser (frame_audit.py) | NO reference is out of frame; the 8 at >25A centroid are multi-chain assemblies, all contacting at 2.5-3.4A. Real outliers are 4 instances whose ligand is >5A from the receptor: 3TVB A10/B11/B12 and 3CCO_NII_A3 |
 | 26 Dec 02:08 | added a derived WEAK_CONTACT flag (deposited pose >5 A from its receptor) | 4 instances, all inside the by-hand ASSEMBLY_NEEDED set; kept in the set, reported apart; 0 hits in 36 rows across the 9 scored arms |
 | 26 Dec 03:44 | GB/SA arm was broken for every instance: dock6 appends prompted parameters back into dock.in with no value, and the rescore aborts on substr of an empty string | fixed by stripping valueless lines when building resc.in; defaults are unchanged so no score moves. Arm now returns 10 re-ranked poses |
+| 26 Dec 03:47 | validated d6_derive.sh against the full GB/SA arm on 2JT7_DMY_A7 | byte-identical out_scored.mol2, 2 s against 133 s; grid path confirmed untouched (still reads dock.in) |
 <!-- mlog: new rows are inserted immediately above this line -->
 
 ## Where each thing is written up
