@@ -49,7 +49,16 @@ P=${DOCK6PARM:-/home/suhotra/dock6src/repo/parameters}
 
 rec="$Q/prep/rec/$PDB.pdb"
 lig="$Q/prep/lig/$INST.mol2"
-for f in "$rec" "$lig"; do
+# The SITE must be defined by the DEPOSITED pose, not the prepared ligand.
+# prep/lig holds LigPrep output, which for 92 of 210 instances (44%) is
+# centred on the origin rather than the crystal frame -- up to 231 A from its
+# own receptor. Selecting spheres around that file picked a site at random:
+# it is why 44% of instances reported zero spheres within 10 A, and why the
+# few that "worked" were ones whose receptor happens to sit near the origin.
+# prep/ref is the deposited ligand, in frame, and is what every other arm's
+# site is built from.
+ref="$Q/prep/ref/$INST.sdf"
+for f in "$rec" "$lig" "$ref"; do
     [ -f "$f" ] || { echo "$INST: missing $f" >&2; exit 2; }
 done
 
@@ -62,8 +71,11 @@ printf 'rec.ms\nR\nX\n0.0\n5.0\n1.4\nrec.sph\n' > INSPH
 "$B/sphgen" </dev/null >sphgen.log 2>&1
 [ -s rec.sph ] || { echo "$INST: sphgen produced no spheres" >&2; exit 4; }
 
-# 2. spheres near the reference ligand
-"$B/sphere_selector" rec.sph "$lig" 10.0 </dev/null >/dev/null 2>&1
+# 2. spheres near the reference ligand. sphere_selector reads mol2, and
+# prep/ref is V3000 SDF, so convert first.
+obabel "$ref" -O ref.mol2 >/dev/null 2>&1
+[ -s ref.mol2 ] || { echo "$INST: could not read the reference pose" >&2; exit 4; }
+"$B/sphere_selector" rec.sph ref.mol2 10.0 </dev/null >/dev/null 2>&1
 NSPH=$(grep -c '^ *[0-9]' selected_spheres.sph 2>/dev/null)
 case "$NSPH" in '' | *[!0-9]*) NSPH=0 ;; esac
 echo "$INST spheres=$NSPH" > site.txt
@@ -152,7 +164,7 @@ footprint_similarity_score_secondary   no
 pharmacophore_score_secondary          no
 descriptor_score_secondary             no
 gbsa_zou_score_secondary               no
-gbsa_hawkins_score_secondary           @GBSA@
+gbsa_hawkins_score_secondary           no
 SASA_score_secondary                   no
 amber_score_secondary                  no
 minimize_ligand                        yes
@@ -184,7 +196,8 @@ num_preclustered_conformers            1000
 cluster_rmsd_threshold                 @CLUS@
 rank_ligands                           no
 DOCK
-sed -i 's|@GBSA@|no|' dock.in
+sed -i "s|@CLUS@|$CLUSTER_RMSD|" dock.in
+grep -q '@' dock.in && { echo "$INST: unsubstituted placeholder in dock.in" >&2; exit 8; }
 "$B/dock6" -i dock.in </dev/null >dock.log 2>&1
 [ -s out_scored.mol2 ] || { echo "$INST: dock6 produced no poses" >&2; exit 9; }
 
