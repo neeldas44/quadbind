@@ -26,3 +26,11 @@ dock/*
 # from, so it is versioned even though it is not source. Its extension is not
 # in the list above; this exception is deliberate.
 !inputs.sha256
+
+# The three scored Smina passes and the all-210 sensitivity table. These are
+# the evidence behind every range quoted in RESULTS.md, so they are versioned
+# rather than left in a scratch directory a cleanup can empty. 95 KB each.
+!replicates/
+replicates/*
+!replicates/*.tsv
+!replicates/*.py

@@ -39,6 +39,7 @@ Append with `sh dock/mlog.sh "<what happened>"`.
 | 25 Dec 07:28 | `dock/canonical.sh`: replicate 1 restored to the bare directory names, re-scored | pose_rmsd.tsv byte-identical to the canonical table |
 | 25 Dec 07:30-07:31 | all-210 exclusion sensitivity re-measured on the clean pass, then restored | largest move 1.3 points (Glide XP+NA top-1); top-1 ranking unchanged |
 | 25 Dec 07:37 | QC2's two open checks closed: composition over all nine arms (1764 pairs, 0 mismatches); centroid bound re-run after fixing an arm-map bug that silently skipped RxDock and both tight arms (1718 of 1730 rows, 0 impossible) |  |
+| 25 Dec 11:01 | Smina quoting convention settled: replicate 1 plus the observed range, with the caveat that replicate 1 is never below the max of three; three scored passes versioned in replicates/ |  |
 
 ## What the passes are called on disk
 

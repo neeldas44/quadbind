@@ -10,10 +10,20 @@ METALS.md and the two QC passes in QC.md and QC2.md.
 | Glide | XP | 184 | 15.8% | 32.6% | 14.1% | 29.1% |
 | Glide | XP + nucleic-acid mode | 184 | 16.8% | 30.4% | 15.0% | 27.2% |
 | RxDock | default | **206** | 15.5% | **48.1%** | 15.5% | **48.1%** |
-| Smina | Vinardo | 200 | 14.0% | 31.5% | 13.6% | 30.6% |
-| Smina | Vinardo, Glide's box | 200 | 10.0% | 30.5% | 9.7% | 29.6% |
-| Smina | Vina | 200 | 11.5% | 29.5% | 11.2% | 28.6% |
-| Smina | Vina, Glide's box | 200 | 9.0% | 27.5% | 8.7% | 26.7% |
+| Smina | Vinardo | 200 | 14.0% | 31.5%* | 13.6% | 30.6% |
+| Smina | Vinardo, Glide's box | 200 | 10.0%* | 30.5%* | 9.7% | 29.6% |
+| Smina | Vina | 200 | 11.5%* | 29.5%* | 11.2% | 28.6% |
+| Smina | Vina, Glide's box | 200 | 9.0% | 27.5%* | 8.7% | 26.7% |
+
+\* **Smina only: this figure moved between runs.** The Smina arms are quoted as
+replicate 1 of three passes; the ranges are in "How the Smina numbers are
+quoted" below, and none is wider than one instance (0.5 points) in top-1 or two
+instances (1.0 point) in best-of-10. The star is placed on the per-arm columns
+only; the `/206` columns are the same hit counts over a fixed denominator, so
+they move in step with the starred figure beside them. The Glide and RxDock
+rows carry no star
+because both were re-docked in full and reproduce exactly -- a measured
+distinction, not an assumed one.
 
 The two "Glide's box" arms test whether the search-volume difference was
 handicapping Smina. It was not: see BOX.md. Matching Glide's box exactly makes
@@ -685,6 +695,52 @@ measured distinction rather than an implied one.
 What is still not a determinism result: the scoring pipeline has only ever been
 run on this one machine, and a different build of Glide, RxDock or OpenBabel is
 not covered by any of this.
+
+### How the Smina numbers are quoted, decided 25 December
+
+The convention, settled before the manuscript is drafted so it is not chosen
+to suit a sentence: **every Smina figure is replicate 1, followed by the range
+observed over three passes wherever the three did not agree.** Glide and RxDock
+are quoted as a point with no range, which the section above earns.
+
+Counts, not percentages, are the honest unit here: n = 200 for every Smina arm,
+so one instance is worth exactly half a percentage point and every range below
+is one or two instances wide.
+
+| arm | top-1, three passes | quoted as | best-of-10, three passes | quoted as |
+|---|---|---|---|---|
+| Vina | 23, 23, 22 | 11.5% (11.0-11.5) | 59, 59, 58 | 29.5% (29.0-29.5) |
+| Vinardo | 28, 28, 28 | 14.0% | 63, 63, 62 | 31.5% (31.0-31.5) |
+| Vina, tight | 18, 18, 18 | 9.0% | 55, 54, 54 | 27.5% (27.0-27.5) |
+| Vinardo, tight | 20, 19, 19 | 10.0% (9.5-10.0) | 61, 59, 60 | 30.5% (29.5-30.5) |
+
+**Why replicate 1 rather than the mean of three.** Not because it is the best
+run -- see the caveat below -- but because it is the only pass the rest of the
+paper can be computed on. The paired McNemar tests, the clean/flagged split and
+the failure taxonomy are all per instance, and a mean of three has no
+per-instance table behind it: there is no such thing as an instance that is
+0.33 of a hit. Quoting a mean in the headline and replicate 1 everywhere else
+would leave the paper's arithmetic unable to close against itself. The mean
+also invents precision. It needs two decimal places to differ from replicate 1
+at all (29.33% against 29.5%), and the metric's own granularity is 0.5%, so the
+second decimal is an artefact of dividing by three.
+
+**The caveat, stated here because it would otherwise look like cherry-picking.**
+Replicate 1 is **never below the maximum of the three** in any of the eight
+figures above: it is the strict maximum in three of them, tied for maximum in
+three, and all three passes agree in the remaining two. That is an accident of
+which pass happened to be made canonical -- replicate 1 was designated the
+analysis pass on 24 December, before the second and third passes existed, so
+the choice could not have been made to flatter it -- but a reader is entitled to
+notice it, and a reader who notices it unprompted will trust the rest less.
+Reporting the mean instead would lower every Smina figure by at most 0.5 points.
+It would change no ranking among the four Smina arms, in either metric, and it
+would not move any Smina arm past Glide XP, the nearest non-Smina arm. So the
+choice is immaterial to every conclusion drawn in this document, which is the
+real reason it can be settled by consistency rather than by argument.
+
+The three scored tables are versioned in `replicates/`, and
+`replicates/headline.py` regenerates this table from them.
 
 ## The headline tie is two opposite results cancelling, 25 December
 
