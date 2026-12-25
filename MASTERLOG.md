@@ -84,6 +84,7 @@ times are a lower bound; the docking rows come from run logs and are exact.
 | 25 Dec 23:57 | DOCK 6 bulk run relaunched with a 6-slot job pool (barrier wasted 4.6x; MD run holds 8 cores) | 56 finished runs backed up and skipped; eem then gbsa, est 5 h |
 | 26 Dec 01:28 | corrected the GB/SA arm's header, which described a search the script does not do | Methods must say rescoring; best-of-10 identical to grid by construction |
 | 26 Dec 01:35 | patched DOCK 6 sphere_selector: %s parsing merged run-together coordinate fields | 10 instances affected; 26JT had run with a corrupted site and was discarded; 38/40 controls byte-identical |
+| 26 Dec 01:45 | re-audited reference framing with a self-tested parser (frame_audit.py) | NO reference is out of frame; the 8 at >25A centroid are multi-chain assemblies, all contacting at 2.5-3.4A. Real outliers are 4 instances whose ligand is >5A from the receptor: 3TVB A10/B11/B12 and 3CCO_NII_A3 |
 <!-- mlog: new rows are inserted immediately above this line -->
 
 ## Where each thing is written up
