@@ -212,8 +212,9 @@ size of the prize and as an explicit negative result on naive consensus.
 ### 3.5 Difficulty tracks identifiable structural features
 
 65 of 210 instances carry at least one pre-specified flag (metal complex, no
-channel cation, ambiguous reference, assembly required, partial occupancy,
-covalent). Best-of-10 on the two subsets:
+channel cation, ambiguous reference, assembly required, ligand modelled in more
+than one position, covalent); 63 of these survive into the 206-instance scored
+benchmark. Best-of-10 on the two subsets:
 
 | arm | clean | flagged |
 |---|---:|---:|

@@ -72,6 +72,7 @@ times are a lower bound; the docking rows come from run logs and are exact.
 | 25 Dec 12:26 | three-pass Smina drift re-derived on the re-scored tables | every drift figure unchanged, down to the 16.076 A max; absolute rates moved (Vinardo best-of-10 per pass 32.0/32.0/31.5); two per-pass count triples in RESULTS.md were wrong and are now checked by verify_doc.py |
 | 25 Dec 12:33 | verify_doc.py extended to re-derive every table and key prose figure in RESULTS.md | 52 figures checked, 0 mismatched; found 3 stale: the Vinardo clean/flagged row, hits mislabelled as discordant pairs, and 19/204 mixing a scored numerator with a docked denominator |
 | 25 Dec 12:38 | analysis done and PAPER.md drafted: scoring is the bottleneck (no arm ranks first >58% of poses it found), 71 of 206 unsolved by any program, consensus headroom 17.9 points that no majority vote can reach | verify_doc.py now re-derives 67 figures across RESULTS.md and PAPER.md |
+| 25 Dec 12:39 | guarded the exclusion list and corrected two paper wordings (MULTI_POSITION described as partial occupancy; 65-of-210 sitting beside a 63-of-206 table) | verify_doc.py at 73 figures, 0 mismatched |
 <!-- mlog: new rows are inserted immediately above this line -->
 
 ## Where each thing is written up

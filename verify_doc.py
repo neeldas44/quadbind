@@ -142,6 +142,13 @@ class Check:
 
     name = DOC            # which document self.doc currently holds, for messages
 
+    def either(self, what, needles):
+        """Match any one of several spellings of the same figure."""
+        if any(x in self.doc for x in needles):
+            self.ok += 1
+        else:
+            self.bad.append("%s: %s contains none of %r" % (what, self.name, needles))
+
     def text(self, what, needle):
         if needle in self.doc:
             self.ok += 1
@@ -359,6 +366,26 @@ def run(c):
     c.text("paper solved-by-all", "only %d (%.1f%%) by all four"
            % (allfour, 100.0*allfour/len(solved)))
     c.text("paper unstable share", "19 of 200\n  instances (9.5%)")
+
+    # 10. The exclusion list, in both documents. Four named instances with a
+    # stated reason; the paper's copy was written from memory once.
+    exc = list(csv.DictReader(open("excluded.tsv", encoding="utf-8"), delimiter="\t"))
+    atomloss = sorted(r["pdb_id"] for r in exc if "atoms missing" in r["reason"])
+    ion = sorted(r["pdb_id"] for r in exc if "channel ions" in r["reason"])
+    if len(exc) != 4 or len(atomloss) != 3 or len(ion) != 1:
+        c.bad.append("excluded.tsv is no longer 3 atom-loss + 1 missing-ion over 4 rows")
+    else:
+        c.ok += 1
+        for code in atomloss + ion:
+            c.text("exclusion " + code, "`" + code + "`")
+        lo = min(int(re.search(r"(\d+) site atoms", r["reason"]).group(1))
+                 for r in exc if "atoms missing" in r["reason"])
+        hi = max(int(re.search(r"(\d+) site atoms", r["reason"]).group(1))
+                 for r in exc if "atoms missing" in r["reason"])
+        # The prose uses an en dash for the range; accept either dash so a
+        # typographic choice is not reported as a wrong number.
+        c.either("exclusion atom range",
+                 ["%d%s%d atoms each" % (lo, d, hi) for d in ("-", "\u2013")])
 
     c.skipped = [
         "anything sourced from a run log rather than a scored table: pose counts,"
