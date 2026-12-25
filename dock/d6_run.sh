@@ -64,7 +64,8 @@ printf 'rec.ms\nR\nX\n0.0\n5.0\n1.4\nrec.sph\n' > INSPH
 
 # 2. spheres near the reference ligand
 "$B/sphere_selector" rec.sph "$lig" 10.0 </dev/null >/dev/null 2>&1
-NSPH=$(grep -c '^ *[0-9]' selected_spheres.sph 2>/dev/null || echo 0)
+NSPH=$(grep -c '^ *[0-9]' selected_spheres.sph 2>/dev/null)
+case "$NSPH" in '' | *[!0-9]*) NSPH=0 ;; esac
 echo "$INST spheres=$NSPH" > site.txt
 # Anchor-and-grow has nothing to orient against below a handful of spheres.
 [ "$NSPH" -ge 5 ] || { echo "$INST: only $NSPH spheres within 10A" >&2; exit 5; }
