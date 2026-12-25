@@ -21,7 +21,7 @@ so the batch column would have missed six instances.
 shortcut: an instance carries a flag or it does not, with no severity. If the
 paper needs to rank them, add a column rather than reordering these.
 """
-import csv, os, sys
+import csv, glob, os, sys
 
 import frame_audit
 
@@ -53,6 +53,45 @@ EXPECT = {"NO_CHANNEL_ION": 14, "COVALENT": 2, "EXCLUDED": 4, "OVERSIZE": 21,
 # best-of-10 7.62 A against 3.85 A for the rest. They are kept in the set and
 # reported apart (26 December).
 CONTACT_CUT_A = 5.0
+POSE_DROP = {}
+
+
+def gbsa_pose_drop():
+    """{instance: (grid poses, GB/SA poses)} where DOCK 6's GB/SA pass handed
+    back fewer poses than it was given.
+
+    The GB/SA arm rescores the grid arm's ten poses, so the two arms share a
+    pose set and best-of-10 is identical between them BY CONSTRUCTION. That
+    holds on 195 of 199 instances. On four it does not: dock6's GB/SA pass
+    returns 5, 5, 6 and 8 poses from a byte-identical input, verified by
+    comparing the arm's own grid_poses.mol2 against the grid run's output.
+    For those four the arms are not strictly comparable, and on one --
+    5LS8_QHL_C102 -- it moves best-of-10, from 14.46 A to 14.78 A.
+
+    Kept in the set and flagged rather than dropped: a rescore of the poses
+    dock6 did return is still a valid rescore, and the effect on any reported
+    figure is one instance in an arm of 196. But a reader comparing the two
+    DOCK 6 arms is entitled to know the pose set is not quite shared.
+    """
+    out = {}
+    for d in sorted(glob.glob("out/dock6_eem/*/out_scored.mol2")):
+        inst = os.path.basename(os.path.dirname(d))
+        g = "out/dock6_gbsa/%s/out_scored.mol2" % inst
+        if not os.path.exists(g):
+            continue
+        a, b = _nposes(d), _nposes(g)
+        if a != b:
+            out[inst] = (a, b)
+    return out
+
+
+def _nposes(path):
+    n = 0
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            if line.startswith("@<TRIPOS>MOLECULE"):
+                n += 1
+    return n
 
 
 def elements(path):
@@ -74,6 +113,8 @@ def elements(path):
 def derive():
     global CONTACTS
     CONTACTS = frame_audit.contact_distances()
+    global POSE_DROP
+    POSE_DROP = gbsa_pose_drop()
     rows = list(csv.DictReader(open(INSTANCES), delimiter="\t"))
     excluded = {r["instance"] for r in csv.DictReader(open(EXCLUDED), delimiter="\t")}
     byhand = {f: set(p) for f, (p, _) in BY_HAND.items()}
@@ -96,6 +137,10 @@ def derive():
         if d is not None and d > CONTACT_CUT_A:
             add((inst, "WEAK_CONTACT",
                  "deposited pose is %.2f A from the receptor, not in contact" % d))
+        pd = POSE_DROP.get(inst)
+        if pd is not None:
+            add((inst, "GBSA_POSE_DROP",
+                 "GB/SA returned %d of the %d poses it was given" % (pd[1], pd[0])))
         if r["rmsd_cut_A"] != "2.0":
             add((inst, "RAISED_CUT", "hit cut %s A, the reference's own spread" % r["rmsd_cut_A"]))
         if inst in excluded:
