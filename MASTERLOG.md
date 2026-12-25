@@ -34,13 +34,28 @@ Append with `sh dock/mlog.sh "<what happened>"`.
 | 25 Dec 02:30 | flags.tsv derived, 65 of 210 flagged; clean/flagged split shows the SP-RxDock tie is two opposite significant results |  |
 | 25 Dec 02:44 | replicate_compare.py added; true Smina drift is up to 15.5 A, not the 2.4 A reported earlier |  |
 | 25 Dec 05:13 | three-pass Smina reproducibility written: 19 of 204 instances unstable, headline stable to 1 point |  |
+| 25 Dec 05:09-07:24 | **Glide x4 + RxDock replicate 2**, re-docked from scratch | SP 181, SP+NA 181, XP 188, XP+NA 188, RxDock 210 -- same counts as replicate 1 |
+| 25 Dec 07:26 | replicate 2 scored and compared | 738 Glide pose files byte-identical; RxDock identical in coordinates and all score fields; 0 of 930 scored rows moved |
+| 25 Dec 07:28 | `dock/canonical.sh`: replicate 1 restored to the bare directory names, re-scored | pose_rmsd.tsv byte-identical to the canonical table |
+| 25 Dec 07:30-07:31 | all-210 exclusion sensitivity re-measured on the clean pass, then restored | largest move 1.3 points (Glide XP+NA top-1); top-1 ranking unchanged |
 
 ## What the passes are called on disk
 
-    out/<arm>_rep1    replicate 1, the canonical scored pass
-    out/<arm>_rep2    replicate 2
-    out/<arm>         whichever pass is current; replicate 1 is restored here
-                      at the end, so pose_rmsd.tsv always matches its inputs
+Renamed 25 December by `dock/canonical.sh`, because "out/smina holds pass 3"
+is the kind of thing that is true until someone forgets it. The bare name is
+now always replicate 1, the canonical pass, and the repeats say which they are.
+
+    out/<arm>              replicate 1, the canonical scored pass
+    out/<arm>_rep2         replicate 2
+    out/<arm>_rep3         replicate 3 (Smina arms only)
+    glide/dock_<arm>       replicate 1, canonical
+    glide/dock_<arm>_rep2  replicate 2
+    out/rxdock, _rep2      the same two passes
+
+pose_rmsd.tsv is scored from the bare names, so it always matches replicate 1.
+After the renaming it was re-scored and came back byte-identical to the
+canonical table (sha256 12bee2ab...), which is the only check that the scored
+file still corresponds to the files on disk.
 
     glide/dock_<arm>_pre20261224_1437   pre-clean-run Glide output
     out/<arm>_pre20261224_1437          pre-clean-run free-arm output

@@ -223,11 +223,34 @@ Distance to the ligand is the measure, not the total count: `8G2N` is missing
 atoms sit. It is also per instance rather than per entry -- three of `7QVQ`'s
 four instances stay, because the damage is not near their sites.
 
-**The conclusions do not depend on these exclusions.** Scored over all 210,
-Glide SP reads 20.4 / 44.8 and RxDock 15.7 / 46.7; over the 206 benchmark,
-20.8 / 44.4 and 15.5 / 46.6. Every ranking is unchanged and no figure moves by
-more than 0.4 points, which is the point of deciding the rule first and
-reporting both.
+**The conclusions barely depend on these exclusions, and the earlier version of
+this paragraph overstated it.** Re-measured on 25 December by moving
+`excluded.tsv` aside, re-scoring all nine arms, restoring it and re-scoring back
+to a byte-identical table. Top-1 / best-of-10, as a percentage of the instances
+each arm answered:
+
+| arm | all 210 | the 206 benchmark | moves |
+|---|---|---|---|
+| Glide SP | 20.4 / 44.8 | 20.8 / 44.4 | 0.4 / 0.4 |
+| Glide SP+NA | 19.9 / 43.6 | 20.2 / 43.3 | 0.3 / 0.3 |
+| Glide XP | 16.0 / 33.5 | 15.8 / 32.6 | 0.2 / 0.9 |
+| Glide XP+NA | 18.1 / 31.4 | 16.8 / 30.4 | **1.3** / 1.0 |
+| RxDock | 15.7 / 48.1 | 15.5 / 48.1 | 0.2 / 0.0 |
+| Vina | 11.8 / 29.4 | 11.5 / 29.5 | 0.3 / 0.1 |
+| Vina, tight | 9.3 / 27.9 | 9.0 / 27.5 | 0.3 / 0.4 |
+| Vinardo | 13.7 / 31.4 | 14.0 / 31.5 | 0.3 / 0.1 |
+| Vinardo, tight | 10.3 / 30.9 | 10.0 / 30.5 | 0.3 / 0.4 |
+
+Two corrections to what this paragraph said before. RxDock's best-of-10 was
+quoted as 46.7 / 46.6; it is 48.1 in both columns, and the old figures came
+from the superseded pre-clean pass. And "no figure moves by more than 0.4
+points" is wrong: Glide XP+NA's top-1 moves 1.3 points, because four excluded
+instances out of 188 is enough to shift a rate that low. The defensible claim
+is narrower: **the top-1 ranking is identical in both columns, and in best-of-10
+the only exchange is Glide XP+NA with tight-box Vinardo, 0.1 point apart.** The
+four programs that matter to the headline do not move past each other. That is
+still the point of deciding the rule before looking at the scores, but it is a
+claim about the ordering, not about every figure.
 
 ## The last two metal charges, settled 24 December
 
@@ -616,8 +639,52 @@ determinism result. Those arms were not re-docked for the Smina replicates --
 the same pose files were scored three times, and they produced identical
 numbers. That is a real finding about something else: the scoring pipeline
 (`gunzip`, `pose_bonds`, `obrms`) is deterministic over 568 rows scored three
-times, so every difference above is docking, not scoring. The Glide and RxDock
-replicate is running as this is written.
+times, so every difference above is docking, not scoring.
+
+### Glide and RxDock are exactly reproducible, 25 December
+
+Measured, not assumed. Both were re-docked from scratch in a second independent
+run: `replicate2.ps1` moves each arm directory aside, copies back only the Glide
+job files, and lets the driver rebuild every pose. Replicate 1 ran 24 December
+14:37-17:27 (including the `6LNZ` EL9 repair, applied there as a separate step);
+replicate 2 ran 25 December 05:09-07:24 and reproduced the repaired result in
+one pass.
+
+| arm | pose files | identical | differ |
+|---|---|---|---|
+| Glide SP | 181 | 181 | 0 |
+| Glide SP+NA | 181 | 181 | 0 |
+| Glide XP | 188 | 188 | 0 |
+| Glide XP+NA | 188 | 188 | 0 |
+| RxDock | 210 | 210 | 0 |
+
+The four Glide arms are **byte-identical**, all 738 files. This is only testable
+because Glide zeroes the gzip mtime field in `.sdfgz`, so the compressed bytes
+of two runs are directly comparable.
+
+RxDock needs a sentence of its own, because the first look said the opposite.
+Raw bytes differ in all 210 files, and 113 still differ once the MDL datestamp
+line is stripped -- which is what would have been reported had the check stopped
+there. Parsing the records instead: coordinates are identical to the last
+written digit at every atom of every pose in all 210 files, and every
+`rxdock.score.*` field is identical in all 210. The one differing property is
+`rxdock.ri`, a recorded random integer, in 113 of them. So the comparison that
+matters is on parsed fields, not on bytes, and on parsed fields RxDock
+reproduces exactly.
+
+Scored, this shows up as **0 of 724 Glide rows and 0 of 206 RxDock rows moved**
+between the two replicates -- against 70 of 800 Smina rows moving between
+replicate 1 and pass 3 of the same comparison.
+
+The consequence for the paper is that the error bar belongs to Smina alone. A
+reviewer who repeats the Glide or RxDock arms gets the same files back; one who
+repeats the Smina arms does not, and that is a property of Smina, not of this
+pipeline. Quoting a range for Smina and a point for the others is therefore a
+measured distinction rather than an implied one.
+
+What is still not a determinism result: the scoring pipeline has only ever been
+run on this one machine, and a different build of Glide, RxDock or OpenBabel is
+not covered by any of this.
 
 ## The headline tie is two opposite results cancelling, 25 December
 
