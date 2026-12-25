@@ -26,6 +26,19 @@ rm -rf "$OUT"; mkdir -p "$OUT" || exit 2
 cp "$SRC/dock.in" "$SRC/rec_d6.mol2" "$SRC/out_scored.mol2" "$OUT/" || exit 2
 cd "$OUT" || exit 2
 
+# dock6 APPENDS every parameter it had to prompt for back into the input
+# file, with NO value: a finished dock.in carries five such lines
+# (pruning_orient_score_cutoff, grid_lig_efficiency,
+# minimize_flexible_growth_ramp, simplex_final_min, score_threshold).
+# The grid dock tolerates them -- it prompts, reads EOF from </dev/null and
+# takes the documented default -- but the GB/SA path aborts on one:
+# terminate called ... std::out_of_range
+# basic_string::substr: __pos (18446744073709551615) > size (0)
+# which is substr on an empty value. So drop valueless lines when building
+# resc.in. dock6 then prompts for them again and takes the SAME defaults,
+# so this changes no score; it only stops the abort. The template this
+# file writes has no valueless line -- these are dock6's own additions.
+awk 'NF>1' dock.in > dock.clean.in
 sed -e 's|^conformer_search_type .*|conformer_search_type                  rigid|' \
     -e 's|^ligand_atom_file .*|ligand_atom_file                       out_scored.mol2|' \
     -e 's|^orient_ligand .*|orient_ligand                          no|' \
@@ -34,7 +47,7 @@ sed -e 's|^conformer_search_type .*|conformer_search_type                  rigid
     -e 's|^grid_score_primary .*|grid_score_primary                     no|' \
     -e 's|^cluster_conformations .*|cluster_conformations                  no|' \
     -e 's|^ligand_outfile_prefix .*|ligand_outfile_prefix                  resc|' \
-    dock.in > resc.in
+    dock.clean.in > resc.in
 cat >> resc.in <<'GB'
 gbsa_hawkins_score_primary             yes
 gbsa_hawkins_score_rec_filename        rec_d6.mol2
