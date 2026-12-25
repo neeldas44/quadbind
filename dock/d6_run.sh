@@ -2,7 +2,7 @@
 # Dock one instance with DOCK 6.
 #   Usage: d6_run.sh <instance> <charge-model> <outdir> [arm]
 #   arm: grid (default) = grid score only
-#        gbsa           = Hawkins GB/SA as the PRIMARY score
+#        gbsa           = grid poses, then re-ranked by Hawkins GB/SA
 #
 # The GB/SA arm exists because Dickerhoff et al. got their best result that way
 # (top-1 37.5% -> 50% on eight complexes) and it is the intervention this
@@ -183,26 +183,50 @@ num_preclustered_conformers            1000
 cluster_rmsd_threshold                 @CLUS@
 rank_ligands                           no
 DOCK
+sed -i 's|@GBSA@|no|' dock.in
+"$B/dock6" -i dock.in </dev/null >dock.log 2>&1
+[ -s out_scored.mol2 ] || { echo "$INST: dock6 produced no poses" >&2; exit 9; }
+
+# GB/SA arm: rescore the SAME ten poses rigidly, then re-rank by GB/SA.
+#
+# This is a rescoring arm, not a second search. Running GB/SA as the primary
+# score was tried and abandoned: on this instance it ran for 8208 s -- two
+# hours seventeen -- and ended in "ERROR: Could not complete growth", because
+# a continuous Generalized Born evaluation is far too slow to drive
+# anchor-and-grow. Rigid rescoring of ten fixed poses takes 2 s.
+#
+# Consequence to keep in mind when reading the result: the ten poses are the
+# grid arm's ten, so best-of-10 is identical BY CONSTRUCTION and only top-1
+# carries information. That is precisely the sampling-versus-scoring test --
+# can a better function pick the right pose out of an unchanged sample.
 if [ "$ARM" = gbsa ]; then
-    sed -i 's|@GBSA@|no|' dock.in
-    sed -i 's|^grid_score_primary .*|grid_score_primary                     no|' dock.in
-    cat >> dock.in <<'GB'
+    sed -e 's|^conformer_search_type .*|conformer_search_type                  rigid|' \
+        -e 's|^ligand_atom_file .*|ligand_atom_file                       out_scored.mol2|' \
+        -e 's|^orient_ligand .*|orient_ligand                          no|' \
+        -e 's|^minimize_ligand .*|minimize_ligand                        no|' \
+        -e 's|^use_internal_energy .*|use_internal_energy                    no|' \
+        -e 's|^grid_score_primary .*|grid_score_primary                     no|' \
+        -e 's|^cluster_conformations .*|cluster_conformations                  no|' \
+        -e 's|^ligand_outfile_prefix .*|ligand_outfile_prefix                  resc|' \
+        dock.in > resc.in
+    cat >> resc.in <<'GB'
 gbsa_hawkins_score_primary             yes
 gbsa_hawkins_score_rec_filename        rec_d6.mol2
 gbsa_hawkins_score_solvent_dielectric  78.5
 gbsa_hawkins_use_salt_screen           no
 gbsa_hawkins_score_gb_offset           0.09
-gbsa_hawkins_score_cont_vdw_and_es     no
-gbsa_hawkins_score_grid_prefix         grid
+gbsa_hawkins_score_cont_vdw_and_es     yes
 gbsa_hawkins_score_vdw_att_exp         6
 gbsa_hawkins_score_vdw_rep_exp         12
+simplex_final_min                      no
 GB
-else
-    sed -i 's|@GBSA@|no|' dock.in
+    "$B/dock6" -i resc.in </dev/null >resc.log 2>&1
+    [ -s resc_scored.mol2 ] || { echo "$INST: GB/SA rescore produced nothing" >&2; exit 10; }
+    # dock6 writes rescored poses in INPUT order, so this re-rank is what
+    # makes top-1 mean "the pose GB/SA chose" rather than the grid arm's.
+    python3 "$Q/d6_rescore.py" resc_scored.mol2 out_scored.mol2 >/dev/null \
+        || { echo "$INST: GB/SA re-rank failed" >&2; exit 10; }
 fi
-sed -i "s|@CLUS@|$CLUSTER_RMSD|" dock.in
-"$B/dock6" -i dock.in </dev/null >dock.log 2>&1
-[ -s out_scored.mol2 ] || { echo "$INST: dock6 produced no poses" >&2; exit 9; }
 echo "$INST ok arm=$ARM spheres=$NSPH poses=$(grep -c '@<TRIPOS>MOLECULE' out_scored.mol2)"
 # The grids are large and reproducible from the inputs; keep the poses only.
 # KEEP_GRID=1 retains them so a parameter sweep can re-dock against the very
