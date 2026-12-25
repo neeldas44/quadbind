@@ -16,7 +16,10 @@ JCTC, *Structure*.
 G-quadruplexes are an established drug target, and essentially every reported
 quadruplex ligand has been posed, rationalised or designed with molecular
 docking. The programs doing that work were parameterised on protein–ligand
-complexes, and no systematic test of them on quadruplexes exists. We assembled
+complexes. The one systematic test of them on quadruplexes
+[Dickerhoff et al., *Int. J. Mol. Sci.* **2021**, 22, 10801] used eight
+complexes of a single quadruplex, concluded that accuracy is limited by
+scoring rather than sampling, and called for a larger set. We assembled
 **QuadBind**, a curated set of **206 quadruplex–ligand binding instances from
 123 PDB entries covering 77 distinct ligands**, prepared uniformly and
 re-docked with four programs under nine parameter settings: Glide SP and XP
@@ -27,8 +30,10 @@ All nine perform poorly. The best top-1 pose recovery is **20.8%** (Glide SP)
 and the best best-of-10 recovery **48.1%** (RxDock); on paired tests the top
 six settings are not separable at top-1. The informative result is the gap
 between the two metrics: **no setting ranks first more than 58% of the correct
-poses it generated, and the two best settings rank 47% and 32%.** The limiting
-step is the scoring function, not the conformational search. Consistent with
+poses it generated, and the two best settings rank 47% and 32%.** This
+**confirms and quantifies** the 2021 inference on a set 26 times larger, across
+123 quadruplexes rather than one and under a stricter cutoff, and supplies the
+statistical test the earlier counts could not support. Consistent with
 this, **71 of 206 complexes (34.5%) are not solved by any program even at
 best-of-10**, while the union of the four programs' top poses is correct for
 39.3% against 21.4% for the best single program — information that no
@@ -41,26 +46,100 @@ across identical re-runs, while Glide and RxDock are exactly reproducible.
 
 ## 1. Introduction
 
-*(To write. The argument, in order:)*
+G-quadruplexes are four-stranded nucleic acid structures formed by stacked
+guanine tetrads and stabilised by monovalent cations held in a central channel.
+They occur in telomeric repeats and in the promoters of oncogenes including
+*MYC*, *KIT* and *BCL2*, and the case for targeting them pharmacologically is
+now two decades old. Several hundred quadruplex-binding small molecules have
+been reported, and the structural basis for that binding is, in the great
+majority of cases, a docked model rather than an experimental structure: the
+Protein Data Bank holds on the order of a hundred quadruplex–ligand complexes
+against a ligand literature an order of magnitude larger.
 
-1. Quadruplexes as a target: prevalence, the ligand literature, the fact that
-   structure-based design is routine here.
-2. Docking programs are protein-trained. Nucleic acids differ in the ways that
-   matter to a scoring function: backbone charge density, a stacked aromatic
-   binding surface rather than an enclosed pocket, ordered monovalent cations
-   in the binding site, and ligands that are frequently cationic and planar.
-3. What has and has not been tested. Prior work is either single-target, or
-   uses affinity correlation rather than pose recovery, or does not re-prepare
-   the structures uniformly. State precisely what is missing: a pose-recovery
-   benchmark over the whole deposited set, with the preparation held constant.
-4. What this paper provides: the curated set, the nine-arm comparison, and
-   three results that are about the field rather than a league table.
+The docking programs that produce those models were built and calibrated for
+protein–ligand complexes, and a quadruplex differs from a protein pocket in
+precisely the ways a scoring function is sensitive to. The binding surface is
+an exposed, flat, highly polarisable stack of aromatic rings rather than an
+enclosed cavity, so shape complementarity contributes little and the dominant
+term is π-stacking, which empirical scoring functions represent crudely. The
+backbone carries a dense negative charge, and the ligands are frequently
+cationic, so the interaction is electrostatically dominated in a regime where
+desolvation is both large and poorly modelled. One or more ordered cations sit
+in the channel directly beneath the binding site, and whether a program treats
+them as part of the receptor, as ions to be placed, or not at all changes the
+electrostatics of the site materially. None of these is a defect peculiar to
+one program; they are a systematic mismatch between the training domain and the
+application domain.
 
-**Framing to keep:** the paper's value is not "program X wins". It is that the
-whole field's instrument is mis-calibrated in a specific, diagnosable way, and
-that there is now a defined hard set to work against.
+### What has already been established
 
----
+The question has been asked once, carefully. Dickerhoff, Warnecke, Wang, Deng
+and Yang [*Int. J. Mol. Sci.* **2021**, 22, 10801] performed what they describe
+as the first systematic evaluation of docking for quadruplex–ligand pose
+prediction, testing AutoDock Vina, DOCK 6, Glide and RxDock. Their conclusions
+were that top-1 accuracy is low, that DOCK 6 performed best, that the
+experimental pose is frequently present among the top five, and — the finding
+that matters most here — that *"the docking accuracy is limited by the scoring
+rather than the sampling of the search space"*. They recommended that docking
+to quadruplexes be performed with caution.
+
+That study rests on **eight complexes**: four ligands, each considered at the
+5′ and 3′ faces of a **single** quadruplex, the parallel *MYC* promoter
+structure MycG4. The authors were explicit about the constraint, writing that
+"the limited structural data of G4 DNA compared to protein or RNA structures
+did not allow for an exhaustive analysis", and that "an increase in NMR complex
+structures (a larger data set) could help the future docking and evaluation".
+
+The limitation is not a criticism of that work but a statement of what eight
+observations can carry. At n = 8 a single complex is 12.5 percentage points, so
+no two programs in that study can be separated from one another, and the
+central sampling-versus-scoring inference — drawn from the contrast between
+six or seven complexes sampled correctly and one to four ranked first — is an
+informal reading of counts rather than a measured effect. It is a well-posed
+hypothesis awaiting a test, and the authors said as much.
+
+### What this work adds
+
+**QuadBind** is that larger set and that test. We curate every quadruplex–ligand
+complex in the PDB that meets a stated inclusion rule, prepare all of them
+identically, and re-dock them under nine settings of four programs. Against the
+2021 study this is:
+
+| | Dickerhoff et al. 2021 | this work |
+|---|---|---|
+| binding instances | 8 | **206** |
+| distinct quadruplexes | 1 (MycG4) | **123 PDB entries** |
+| distinct ligands | 4 | **77** |
+| topologies | parallel only | parallel, hybrid and antiparallel all presentⁱ |
+| experimental method | NMR, first model | X-ray and NMR |
+| success cutoff | 2.5 Å | **2.0 Å** (stricter) |
+| statistical test | none | paired exact binomial |
+| replicate runs | triplicate (Vina only) | three passes, all stochastic arms |
+
+ⁱ By PDB entry title, at least 25 parallel, 15 hybrid and 2 antiparallel. The
+remaining 81 entries name no topology in their title and we did not annotate
+topology systematically, so we can report that all three classes are
+represented but not a per-topology success rate (see Limitations).
+
+Our purpose is not to overturn the 2021 conclusion. It is the opposite: we find
+that the central inference **holds**, and we report it as a confirmation. What
+a set of this size adds is that the claim can now be measured rather than
+inferred. We can state what fraction of the poses a program generates correctly
+it then ranks first — between 32% and 58%, depending on the program — rather
+than observing that the two counts differ. We can show the result survives on
+crystal structures, which the original set did not contain, and on a set that
+includes non-parallel topologies. And we can attach a p-value to each comparison between
+programs, which is what distinguishes "A scored higher than B" from "A is
+better than B".
+
+Three results follow that the earlier set could not have produced. The
+difficulty is concentrated in the complexes rather than the programs: a third
+of the benchmark is unsolved by every program tested. The programs disagree far
+more than their similar success rates suggest, leaving a large gap between the
+best single program and the union of all of them — which, we show, no simple
+consensus can close. And one widely used program family does not return the
+same answer twice on the same input, which bears directly on how the existing
+literature's single-run results should be read.
 
 ## 2. Methods
 
@@ -250,24 +329,126 @@ the earlier metal-bond rule (17:6, p = 0.035) and is not under the current one
 
 ## 4. Discussion
 
-*(To write. The claims to make, in order:)*
+### The 2021 conclusion was right, and it is now measured
 
-1. **The field is optimising the wrong component.** Quadruplex docking papers
-   report top-1 rates and tune search settings. The data say the search already
-   finds the answer about twice as often as the function ranks it. Scoring-
-   function work on nucleic-acid-specific terms — stacking, cation-mediated
-   contacts, backbone electrostatics — is where the available gain is.
-2. **Published single-run Vina results are weaker evidence than they appear.**
-   One complex in eleven does not survive a re-run.
-3. **Nucleic-acid mode does not do what its name suggests**, at least for
-   pose recovery on this target class.
-4. **The hard set is the contribution that outlives the comparison.** 71
-   complexes no current program solves, with their structural features
-   annotated.
-5. **What this does not show**: nothing about affinity ranking, virtual
-   screening enrichment, or any program released after the versions tested.
+The central result of this work is a confirmation. Dickerhoff et al. inferred
+from eight complexes that quadruplex docking is limited by scoring rather than
+sampling; on 206 instances, nine settings and four programs, it is. We think
+the confirmation is worth as much as a novel claim would have been, because the
+original inference was drawn from a contrast between two small counts and could
+not be distinguished from chance at that size, and because a conclusion that
+the field has been citing for five years ought at some point to be tested.
 
----
+What the larger set changes is that the claim becomes a number. "Limited by
+scoring" is now: *between 32% and 58% of the correct poses a program generates
+are then ranked first*. That figure is more useful than the direction of the
+effect, because it is a ceiling. Any rescoring method applied to existing poses
+is bounded above by the best-of-10 rate — 44.4% for Glide SP, 48.1% for RxDock
+— and cannot reach the top-1 rate of a hypothetical better search. It also
+says where the achievable gains are: roughly doubling top-1 accuracy requires
+no new sampling at all, only a function that correctly orders ten poses the
+program has already produced.
+
+This is consistent with the one mechanistic result in the 2021 study that we
+did not reproduce and could not: GB/SA rescoring raised DOCK 6's top-1 rate
+from 37.5% to 50% on their eight complexes. Physics-based rescoring acting on
+an unchanged pose set is exactly the intervention our analysis predicts should
+work, and their observation is the best existing evidence that it does. Testing
+it at this scale is the obvious next experiment and we have not run it.
+
+### Why the ranking is mostly not a ranking
+
+Nine settings produce nine numbers, and six of them cannot be told apart at
+top-1. This is worth stating plainly because the literature does not usually
+state it: papers report the program they used and its success rate, and a
+reader infers that the choice mattered. On this benchmark, for top-1 pose
+recovery, the choice among Glide SP, Glide SP+NA, Glide XP, Glide XP+NA, RxDock
+and Vinardo is not supported by the data. Two settings that *are* distinguishable
+are worth noting for opposite reasons: Glide XP is significantly **worse** than
+Glide SP on best-of-10 despite being the more expensive and nominally more
+accurate mode, and Glide's `NUCLEIC_ACID_MODE` — the only setting in the study
+designed for this target class — changes nothing at all.
+
+Our per-program figures are broadly consistent with the 2021 study where they
+overlap, within what eight complexes can resolve. Their Glide SP top-1 was
+12.5% against our 20.8%, their RxDock 25% against our 15.5%, their Vina 12.5%
+against our 11.5%; at n = 8, one complex is 12.5 points, so none of these
+differences is meaningful. We note that DOCK 6, the best performer in their
+study, is absent from ours, and we therefore cannot say whether the program
+that won the small comparison also wins the large one. That is a real gap, not
+a quibble, and we state it as a limitation rather than a direction for others.
+
+### The difficulty belongs to the complexes
+
+Seventy-one of 206 instances are solved by none of the four independent
+programs, even allowing ten poses. Whatever is wrong is not a property of any
+one program's search or function, since four independently developed searches
+and four independently calibrated functions all fail on the same third of the
+set. Dickerhoff et al. anticipated this when they observed that their scoring
+functions "were never trained against G4 DNA systems" and predicted that "the
+challenge could be greater with more complex non-parallel G4 structures".
+
+We would put the point more strongly: a benchmark whose hard cases are shared
+across programs is measuring the target class, and it is therefore reusable in
+a way a program comparison is not. The 71 are released as a defined hard set.
+Our clean-versus-flagged analysis gives a partial account of what makes them
+hard — metal-containing ligands, absent channel cations and ambiguous
+references cost Glide SP 29 percentage points — but it is an association
+measured on pre-specified flags, not a mechanism, and the decision to look
+along those flags was taken after the headline was known.
+
+### What the disagreement between programs means
+
+The four programs' top poses are collectively right about twice as often as the
+best one of them alone: 39.3% against 21.4%. Information that would nearly
+double accuracy is present and distributed across programs. We find no way to
+use it. A 3-of-4 majority performs at 7.5%, far worse than Glide SP by itself,
+because agreement between programs is not evidence of correctness here — they
+agree chiefly when they are all wrong, which is what one expects if they share
+a systematic bias inherited from a common training domain. The union figure is
+an oracle and we report it as such: it sizes the prize rather than claiming it.
+We think it is the strongest available argument that the limitation is in the
+scoring functions as a class rather than in any one of them, and the clearest
+target for a quadruplex-specific function or a learned pose selector.
+
+### What the reproducibility result means for the existing literature
+
+Glide and RxDock return bit-identical results on re-running. The Vina family
+does not: across three passes with a fixed seed on one core, 19 of 200
+instances gave an unstable answer and 57 rows differed on every pass.
+Aggregate rates move by at most one point, so published *rates* are safe, but a
+published *pose* for a single complex from a single Vina run is not a stable
+observation. A large part of the quadruplex docking literature consists of
+exactly that: one Vina run against one target, with the resulting pose
+interpreted structurally. Those interpretations should be read as one draw from
+a distribution. This is a methodological point rather than an accusation, and
+it has an easy remedy — report replicate runs, which costs almost nothing.
+
+### How this should change practice
+
+1. **Report best-of-N as well as top-1.** They measure different components and
+   the gap between them is the actionable quantity. A paper reporting only
+   top-1 cannot distinguish a search failure from a ranking failure.
+2. **Do not treat a top-1 pose as a structural result.** At 21% accuracy on the
+   best setting, the prior against any individual docked quadruplex pose being
+   correct is roughly four to one.
+3. **Re-run stochastic docking and report the spread.** One in eleven complexes
+   will not give the same answer twice.
+4. **Expect no benefit from nucleic-acid mode, and none from Glide XP over SP.**
+5. **Work on scoring.** The search is already finding the answer about twice as
+   often as the function recognises it.
+
+### What this work does not show
+
+Nothing here concerns affinity prediction or virtual screening enrichment; pose
+recovery and ranking a library are different tasks and a program may be good at
+one and poor at the other. Nothing here tests DOCK 6, machine-learned docking,
+or any program version released after those tested. The benchmark is
+self-docking — each ligand is docked back into its own cognate structure —
+which is the easier problem and an upper bound on cross-docking performance.
+And a correct RMSD is not a correct binding model: we did not test physical
+plausibility of the poses in the manner of PoseBusters, so a pose counted as
+recovered here may still be chemically unreasonable in ways RMSD does not see.
 
 ## 5. Limitations
 
@@ -287,10 +468,42 @@ Stated in full, and each is in the repository record:
 8. Twenty uncorrected pairwise comparisons.
 9. Pose recovery is not affinity. A program that places ligands well may still
    rank a library badly, and vice versa.
+10. **DOCK 6 is not tested.** It was the best performer in the only prior
+    systematic evaluation, and its GB/SA rescoring gave the highest top-1 rate
+    reported for any program on quadruplexes. Its absence here is the single
+    largest gap in the comparison.
+11. **Topology is not annotated.** PDB titles name a topology for only 42 of
+    the 123 entries, so although all three classes are represented we cannot
+    report success by topology — the breakdown the 2021 study specifically
+    predicted would matter.
+12. **Self-docking only.** Each ligand is docked into its own cognate
+    structure, which is the easier problem; cross-docking performance will be
+    lower.
+13. **No physical-validity filter.** Poses were not checked for internal
+    geometry, clashes or stereochemistry in the manner of PoseBusters, so a
+    pose counted as recovered on RMSD may be chemically unreasonable. Recent
+    protein–ligand benchmarking treats this as mandatory and our success rates
+    should be read as upper bounds for that reason.
 
 ---
 
-## 6. Data and code availability
+## 6. References
+
+*(Minimal; to be completed in the journal's style. Only works cited in the text
+so far are listed.)*
+
+1. Dickerhoff, J.; Warnecke, K. R.; Wang, K.; Deng, N.; Yang, D. Evaluating
+   Molecular Docking Software for Small Molecule Binding to G-Quadruplex DNA.
+   *Int. J. Mol. Sci.* **2021**, *22* (19), 10801. DOI: 10.3390/ijms221910801.
+   — The prior systematic evaluation; 8 complexes of MycG4; source of the
+   sampling-versus-scoring inference this work tests.
+
+*Still to cite, not yet collected:* the quadruplex biology and drug-target
+literature for §1; G4LDB for the scale of the ligand literature; the program
+papers for Glide, RxDock, AutoDock Vina and Vinardo; `obrms`/OpenBabel; and
+PoseBusters for the validity-filtering point in §5.
+
+## 7. Data and code availability
 
 The curated set, all preparation and docking drivers, the scored table, three
 independent Smina passes, the input hash manifest and the figure-verification
@@ -302,8 +515,15 @@ mismatch.
 
 ## Writing notes, not for the manuscript
 
-- Abstract is drafted; introduction and discussion are outlines, methods and
-  results are drafted from verified numbers.
+- Abstract, introduction, methods, results, discussion and limitations are all
+  drafted. Remaining prose work is the reference list and the biology framing
+  in the first two paragraphs of §1.
+- **The framing changed on 25 December.** The abstract originally claimed no
+  systematic test of quadruplex docking existed. One does: Dickerhoff et al.
+  2021, which reached our central conclusion on eight complexes and explicitly
+  called for a larger set. The paper now presents itself as the confirmation
+  and quantification of that result, which is what it is. Do not reintroduce a
+  novelty claim for the sampling-versus-scoring finding.
 - Figures not yet made. The three that matter: (1) top-1 vs best-of-10 per arm,
   as a slope chart, which is the scoring-vs-sampling result in one picture;
   (2) the solved-by-k histogram; (3) clean vs flagged per arm.

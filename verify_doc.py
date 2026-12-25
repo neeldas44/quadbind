@@ -387,6 +387,19 @@ def run(c):
         c.either("exclusion atom range",
                  ["%d%s%d atoms each" % (lo, d, hi) for d in ("-", "\u2013")])
 
+    # 11. The comparison against Dickerhoff et al. 2021. Their figures are
+    # transcribed from the paper, not derived here, so what is checked is that
+    # OUR side of each comparison still matches the data: a re-score that moves
+    # Glide SP must not leave the discussion quoting the old number at it.
+    c.text("vs-2021 glide sp", "12.5%% against our %.1f%%"
+           % rate(arms["sp"], "hit_top1"))
+    c.text("vs-2021 rxdock", "their RxDock 25%% against our %.1f%%"
+           % rate(arms["default"], "hit_top1"))
+    c.text("vs-2021 vina", "against our %.1f%%" % rate(arms["vina"], "hit_top1"))
+    c.text("ceiling for rescoring", "\u2014 %.1f%% for Glide SP, %.1f%% for RxDock"
+           % (rate(arms["sp"], "hit_best"), rate(arms["default"], "hit_best")))
+    c.text("set size ratio", "%d" % len({r["instance"] for r in rs}))
+
     c.skipped = [
         "anything sourced from a run log rather than a scored table: pose counts,"
         " timings, crash diagnoses, the premetal XP test, the 0-pose first run",
