@@ -9,16 +9,43 @@ memory.
 
 Append with `sh dock/mlog.sh "<what happened>"`.
 
+Audited 25 December against file timestamps, run logs and the git history.
+It had begun at 23 December 14:14, two thirds of the way through the project,
+and was missing the reference strip that moved RxDock's headline. Both are
+fixed below. The earlier phases are dated from artefact timestamps, which
+record when a file was last written rather than when the work began, so those
+times are a lower bound; the docking rows come from run logs and are exact.
+
+### Corpus and preparation
+
 | when | what | outcome |
 |---|---|---|
-| 23 Dec 14:14-14:40 | Glide grids built, all 210, one batch | inputs for every Glide arm since |
+| 17 Dec 02:04 | PDB triage, 320 candidate entries screened | `triage.tsv` |
+| 17 Dec 07:45 | ChEMBL affinities matched to the candidates | 78 matched, `affinity_match.tsv` |
+| 21 Dec 22:11-23:26 | triage checked by hand; citations, sources, ligand quality and pose tiers assembled | 320 checked, 126 citations, 53 sources |
+| 22 Dec 00:07 | paywalled set identified for manual download | `paywall_scan.txt` |
+| 22 Dec 22:00 | RxDock ionic-charge table patched (`rxdock_params.py`) | without it a -40 quadruplex is handed over at +4 |
+| 23 Dec 02:12-02:36 | **preparation**: receptors, ligands and references built | 126 of 126 receptors (3 failed), 210 of 210 ligands; 210 instances |
+| 23 Dec 02:54 | first Glide grid build | 201 of 210, outer boxes undersized |
+| 23 Dec 12:32 | ligands converted to V2000 for RxDock, which cannot read Schrodinger's V3000 | `prep/lig_v2000` |
+
+### Docking
+
+| when | what | outcome |
+|---|---|---|
+| 23 Dec 10:30-12:30 | first full pass (SP, Smina, RxDock) overnight | **RxDock produced 0 poses**; superseded |
+| 23 Dec 14:14-14:40 | Glide grids rebuilt, all 210, one batch | 210 of 210; inputs for every Glide arm since |
 | 23 Dec ~14:40-20:00 | first SP and XP pass, undersized outer boxes | superseded; kept in `diag/run1` |
 | 23 Dec 20:13 | metal re-dock after `metal_fix.py` | 13 instances recovered |
-| 24 Dec | last two metal charges settled (`7QVQ` I6K, `9B6Z` H9C), 5 files re-docked in all nine arms | 2 best-of-10 hits gained, 1 lost |
+| 23 Dec 20:39-21:34 | **nucleic-acid-mode arms added**, SP+NA and XP+NA built for the first time | sp_na 181, xp_na 187 |
+| 23 Dec 21:54 | free arms re-run after the metal repair | rxdock 210, smina 204, vinardo 204 |
+| 23 Dec 23:37-24 Dec 01:22 | **tight-box arms**, Smina and Vinardo re-run in Glide's own box | the box was not handicapping Smina; see BOX.md |
+| 24 Dec 13:51-14:02 | last two metal charges settled (`7QVQ` I6K, `9B6Z` H9C), 5 files re-docked in all nine arms | 2 best-of-10 hits gained, 1 lost |
 | 24 Dec 14:37:44-17:06:23 | **clean nine-arm pass**, all arms re-docked from current inputs | SP 181, SP+NA 181, XP 187, XP+NA 187, RxDock 210 of 210 |
 | 24 Dec 17:13-17:27 | `6LNZ` EL9 carbene repaired, re-docked in the four Glide arms under a hash guard | XP and XP+NA 187 to 188; EL9 was our error, not XP's |
 | 24 Dec 17:33-18:24 | Smina + Vinardo, loose box, replicate 1 | 204 each |
 | 24 Dec 19:10-20:07 | Smina + Vinardo, Glide's box, replicate 1 | 204 each |
+| 24 Dec 16:11 | **three invented `6XCL` V4A reference bonds stripped** (commit at 16:11, scored into the clean pass) | RxDock best-of-10 **46.6% to 48.1%** -- the whole of its rise -- and 4 new Glide `inf` rows. The largest single change to a headline figure in the project, and it was missing from this log until 25 December. |
 | 24 Dec 21:12 | clean pass scored | `inf` rows 29 to 11, best-of-10 hits 596 to 609 |
 | 24 Dec 21:26-22:22 | Smina replicate 2, loose box | 204 each |
 | 24 Dec 22:57-00:57 | Smina replicate 2, Glide's box | 204 each; killed mid-run at session end, resumed, resume verified complete |
@@ -40,6 +67,46 @@ Append with `sh dock/mlog.sh "<what happened>"`.
 | 25 Dec 07:30-07:31 | all-210 exclusion sensitivity re-measured on the clean pass, then restored | largest move 1.3 points (Glide XP+NA top-1); top-1 ranking unchanged |
 | 25 Dec 07:37 | QC2's two open checks closed: composition over all nine arms (1764 pairs, 0 mismatches); centroid bound re-run after fixing an arm-map bug that silently skipped RxDock and both tight arms (1718 of 1730 rows, 0 impossible) |  |
 | 25 Dec 11:01 | Smina quoting convention settled: replicate 1 plus the observed range, with the caveat that replicate 1 is never below the max of three; three scored passes versioned in replicates/ |  |
+| 25 Dec 11:18 | master log audited and backfilled to 17 December; the 6XCL V4A reference strip was missing entirely | that strip is the whole of RxDock's 46.6 to 48.1 rise; mlog.sh re-anchored on a marker after the new tables broke its old one |
+<!-- mlog: new rows are inserted immediately above this line -->
+
+## Where each thing is written up
+
+The log says when something happened; this says where to read why. Added
+25 December, because a log of runs on its own is not enough to write a paper
+from -- the methods and limitations sections are built out of the documents,
+not the timestamps.
+
+| the paper needs | read | holds |
+|---|---|---|
+| how the set was assembled | README.md | the triage of 320 candidates down to 210 instances, entry by entry |
+| what was done to the structures | PREPARATION.md | receptor, ligand and reference preparation, and what is *not* verified |
+| preparation parameters, verbatim | MAESTRO.md | every keyword given to PrepWizard, LigPrep, gridgen and Glide |
+| every number in the results | RESULTS.md | the headline, the flag split, the paired tests, reproducibility, how Smina is quoted |
+| the metal complexes | METALS.md | the perception fault, the repair, the V4A strip and what it cost |
+| whether the box was fair to Smina | BOX.md | the tight-box arms and why the loose box is Smina's best case |
+| what was checked, and what broke | QC.md, QC2.md | two QC passes, including the checks that found real bugs |
+| which pass a figure came from | this file | one row per run that produced or changed a result |
+| what the numbers were docked from | `inputs.sha256` | sha256 of all 2842 input files plus 4 program versions |
+| the scored tables themselves | `pose_rmsd.tsv`, `replicates/` | the canonical pass, and the three Smina passes behind every range |
+
+### Known limitations, for the limitations section
+
+Collected here so they are in one place when the paper is written. Each is
+stated in full in the document named.
+
+| limitation | where |
+|---|---|
+| `26JR`, `6PNK`, `7QVQ` fail `check_prep` for real atom loss | PREPARATION.md |
+| receptors are dry -- waters deleted before docking | PREPARATION.md |
+| 6 instances cannot be docked by AutoDock atom typing (no Sr, Ba, Tl) | MAESTRO.md |
+| 4 instances excluded for missing site atoms; sensitivity measured both ways | RESULTS.md |
+| 11 rows remain unscoreable (`inf`), all Glide, 2 entries | METALS.md, QC2.md |
+| 14 instances have no channel cation; kept and reported apart | RESULTS.md |
+| 2 covalent entries docked non-covalently | RESULTS.md |
+| Smina is not reproducible per instance; 19 of 204 instances unstable | RESULTS.md |
+| everything was run on one machine, one build of each program | RESULTS.md |
+| RxDock replicate comparison is on parsed fields, not raw bytes | RESULTS.md |
 
 ## What the passes are called on disk
 
