@@ -67,7 +67,12 @@ ARMS = [("glide", "sp", "glide/dock_sp/%s_lib.sdfgz"),
         #   ambcc -- AM1-BCC charges, the native scheme, 165 of 206 instances
         #   eem   -- EEM charges, which cover all 206 including every metal
         #   gbsa  -- EEM charges plus Hawkins GB/SA rescoring of the same poses
-        ("dock6", "d6_ambcc", "out/dock6_ambcc/%s/out_scored.mol2"),
+        # A second DOCK 6 charge model was planned, but there is none that
+        # works on these receptors. Measured on 2JT7 (25 December):
+        # eem converts the receptor and sums to exactly -20.000 for its 20
+        # phosphates; gasteiger and mmff94 each convert 0 molecules, because
+        # neither has a parameter for the channel K+; "ambcc" is not an
+        # OpenBabel model at all. EEM is therefore the only charge arm.
         ("dock6", "d6_eem", "out/dock6_eem/%s/out_scored.mol2"),
         ("dock6", "d6_gbsa", "out/dock6_gbsa/%s/out_scored.mol2")]
 
