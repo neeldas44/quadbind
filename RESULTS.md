@@ -241,24 +241,33 @@ each arm answered:
 
 | arm | all 210 | the 206 benchmark | moves |
 |---|---|---|---|
-| Glide SP | 20.4 / 44.8 | 20.8 / 44.4 | 0.4 / 0.4 |
-| Glide SP+NA | 19.9 / 43.6 | 20.2 / 43.3 | 0.3 / 0.3 |
-| Glide XP | 16.0 / 33.5 | 15.8 / 32.6 | 0.2 / 0.9 |
-| Glide XP+NA | 18.1 / 31.4 | 16.8 / 30.4 | **1.3** / 1.0 |
+| Glide SP | 20.4 / 44.8 | 20.8 / 44.4 | 0.3 / 0.4 |
+| Glide SP+NA | 19.9 / 43.6 | 20.2 / 43.3 | 0.3 / 0.4 |
+| Glide XP | 17.0 / 34.6 | 16.8 / 33.7 | 0.2 / 0.9 |
+| Glide XP+NA | 20.2 / 33.5 | 19.0 / 32.6 | **1.2** / 0.9 |
 | RxDock | 15.7 / 48.1 | 15.5 / 48.1 | 0.2 / 0.0 |
 | Vina | 11.8 / 29.4 | 11.5 / 29.5 | 0.3 / 0.1 |
 | Vina, tight | 9.3 / 27.9 | 9.0 / 27.5 | 0.3 / 0.4 |
-| Vinardo | 13.7 / 31.4 | 14.0 / 31.5 | 0.3 / 0.1 |
-| Vinardo, tight | 10.3 / 30.9 | 10.0 / 30.5 | 0.3 / 0.4 |
+| Vinardo | 13.7 / 31.9 | 14.0 / 32.0 | 0.3 / 0.1 |
+| Vinardo, tight | 10.3 / 31.4 | 10.0 / 31.0 | 0.3 / 0.4 |
 
 Two corrections to what this paragraph said before. RxDock's best-of-10 was
 quoted as 46.7 / 46.6; it is 48.1 in both columns, and the old figures came
 from the superseded pre-clean pass. And "no figure moves by more than 0.4
-points" is wrong: Glide XP+NA's top-1 moves 1.3 points, because four excluded
-instances out of 188 is enough to shift a rate that low. The defensible claim
-is narrower: **the top-1 ranking is identical in both columns, and in best-of-10
-the only exchange is Glide XP+NA with tight-box Vinardo, 0.1 point apart.** The
-four programs that matter to the headline do not move past each other. That is
+points" is wrong: Glide XP+NA's top-1 moves 1.2 points, because four excluded
+instances out of 188 is enough to shift a rate that low. (Both columns were
+re-scored again on 25 December under the new metal-bond rule, which is why
+these differ slightly from the figures first published that morning; the
+largest move went 1.3 to 1.2.) The defensible claim
+is narrower, and the new rule inverted which half of it holds: **the best-of-10
+ranking is now identical in both columns, and the only exchange is in top-1,
+where Glide SP+NA and XP+NA swap (19.9 against 20.2 over all 210, 20.2 against
+19.0 over the 206).** Before the rule change it was the other way round -- top-1
+identical and one exchange in best-of-10 -- which is worth saying plainly,
+because quoting the old sentence against the new table would have been exactly
+the kind of claim that survives a re-score by not being re-checked. The four
+programs that matter to the headline do not move past each other in either
+metric, in either column. That is
 still the point of deciding the rule before looking at the scores, but it is a
 claim about the ordering, not about every figure.
 
