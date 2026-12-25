@@ -1,7 +1,8 @@
 ## Headline
 
-Nine arms over a 206-instance benchmark, after the metal repair documented in
-METALS.md and the two QC passes in QC.md and QC2.md.
+Eleven arms over a 206-instance benchmark, after the metal repair documented in
+METALS.md, the two QC passes in QC.md and QC2.md, and the four DOCK 6 faults in
+"What the DOCK 6 arms cost to get right" below.
 
 | program | arm | n | top-1 /n | best-10 /n | top-1 /206 | best-10 /206 |
 |---|---|---:|---:|---:|---:|---:|
@@ -14,6 +15,8 @@ METALS.md and the two QC passes in QC.md and QC2.md.
 | Smina | Vinardo, Glide's box | 200 | 10.0%* | 31.0%* | 9.7% | 30.1% |
 | Smina | Vina | 200 | 11.5%* | 29.5%* | 11.2% | 28.6% |
 | Smina | Vina, Glide's box | 200 | 9.0% | 27.5%* | 8.7% | 26.7% |
+| DOCK 6 | grid score, EEM charges | 199 | 18.1% | 34.7% | 17.5% | 33.5% |
+| DOCK 6 | Hawkins GB/SA rescore | 196 | 16.8% | 34.2% | 16.0% | 32.5% |
 
 \* **Smina only: this figure moved between runs.** The Smina arms are quoted as
 replicate 1 of three passes; the ranges are in "How the Smina numbers are
@@ -209,6 +212,100 @@ charge on all 210. RxDock went from 0 to 210.
 **`obrms` pairs files by index**, so one reference against ten poses scored
 only the first. Every best-of-N figure above would otherwise have been the
 top-1 figure under another name.
+
+## What the DOCK 6 arms cost to get right, 26 December
+
+Two arms were added: DOCK 6.13.1 grid score with EEM charges, and a Hawkins
+GB/SA rescore of the grid arm's poses. Getting them to a state where their
+numbers mean anything took four separate fixes, every one of which had been
+producing confident wrong output rather than an error.
+
+| fault | effect before the fix | how it was found |
+|---|---|---|
+| `sphere_selector` reads sphere coordinates with `%s` | site silently corrupted wherever a coordinate needs all ten columns; `26JR` found 0 spheres, `26JT` docked against a wrong site | 10 receptors have a coordinate past 100 A; a regression over 40 instances changed exactly those two |
+| GB/SA input carried valueless keys dock6 had appended | the GB/SA arm produced **no pose at all**, on every instance, from the start | tried to validate the derived arm against the full arm and neither worked |
+| openbabel writes an unparameterised metal as `*` | 38 of 199 EEM rows and 35 of 196 GB/SA rows scored `inf` -- every metal instance, all of which the other nine arms scored normally | the inf count was DOCK-6-only, which no scoring difference should produce |
+| stale `M  ZBO` zero-order-bond records after stripping | 7 instances produced **no obrms output at all**, recorded as unscored; two were hits (0.35 A, 1.06 A) | they matched their reference in composition and bond count, so every atom-loss check passed them |
+| openbabel renames an unparameterised atom, losing the element | 6 nitrogens of 5LS8 docked as hydrogens; 7 instances scored `inf` even after the input was corrected | the name sequence of `prep/lig` against `lig_d6.mol2` differs on exactly those 7 |
+
+After all five, `inf` is **0 in all eleven arms**, and a row-by-row comparison
+confirms the scoring fixes moved **no arm but DOCK 6**: glide/sp 0 of 178,
+glide/sp_na 0 of 178, glide/xp 0 of 184, glide/xp_na 0 of 184, rxdock 0 of 206,
+and each of the four Smina arms 0 of 200. No previously recorded figure is
+affected.
+
+### What the arms show
+
+On the 164 instances every arm answers:
+
+| arm | top-1 | best-of-10 |
+|---|---:|---:|
+| RxDock default | 15.9% | **48.2%** |
+| Glide SP | **22.6%** | 45.7% |
+| Glide SP + NA | 22.0% | 44.5% |
+| Glide XP + NA | 20.7% | 34.8% |
+| Smina Vinardo | 15.9% | 34.8% |
+| DOCK 6 EEM | 17.7% | 34.1% |
+| DOCK 6 GB/SA | 16.5% | 34.1% |
+| Glide XP | 18.3% | 34.1% |
+| Smina Vinardo, Glide's box | 11.0% | 32.9% |
+| Smina Vina | 12.2% | 30.5% |
+| Smina Vina, Glide's box | 9.1% | 28.7% |
+
+DOCK 6 lands mid-table and is **not** the weakest arm: its top-1 beats both
+RxDock and Vinardo, and its best-of-10 beats all four Smina arms. Against the
+two leaders it is behind by a margin that survives a paired test -- RxDock
+39:16 discordant, p = 0.0027; Glide SP 37:18, p = 0.0145 -- but against Vinardo
+it is indistinguishable (20:21, p = 1.000).
+
+The GB/SA rescore does **not** help. It moves top-1 closer on 51 instances and
+further on 64, leaves the chosen pose unchanged on 81, and costs one hit
+overall (34 to 33 of 196). The mean change is +0.17 A, i.e. slightly worse, and
+the exact binomial on the 115 discordant instances gives p = 0.263: no
+detectable effect in either direction. This is worth stating plainly because
+Dickerhoff et al. report GB/SA improving their top-1, and it is a weaker
+intervention here -- a rescore of a fixed pose set, not a scoring function
+driving the search.
+
+### The invariant, and its four exceptions
+
+Because the GB/SA arm rescores the grid arm's poses, the two arms share a pose
+set and best-of-10 is identical between them by construction. Checked as an
+invariant: true on 195 of 199 instances. On four it is false, because dock6's
+GB/SA pass returns fewer poses than it was handed -- 5, 5, 6 and 8 of 10 --
+from an input verified byte-identical to the grid run's own output. On one,
+`5LS8_QHL_C102`, this moves best-of-10 from 14.46 A to 14.78 A. All four are
+flagged `GBSA_POSE_DROP` and kept in the set.
+
+### Sampling, not scoring, is where DOCK 6 loses
+
+The gap between mean top-1 and mean best-of-10 RMSD separates a program that
+cannot find the pose from one that finds it and ranks it badly:
+
+| arm | mean top-1 | mean best-of-10 | gap |
+|---|---:|---:|---:|
+| Glide XP + NA | 5.56 | 4.54 | 1.02 |
+| Glide XP | 5.71 | 4.45 | 1.26 |
+| Glide SP + NA | 5.56 | 3.35 | 2.21 |
+| Glide SP | 5.70 | 3.33 | 2.36 |
+| RxDock | 4.83 | 2.43 | 2.40 |
+| DOCK 6 EEM | 6.60 | 4.17 | 2.43 |
+| DOCK 6 GB/SA | 6.78 | 4.16 | 2.63 |
+| Smina Vinardo | 7.51 | 4.25 | 3.25 |
+| Smina Vina | 7.65 | 4.36 | 3.29 |
+
+DOCK 6's gap is ordinary; its problem is that both of its numbers are poor.
+RxDock reaches a mean best-of-10 of 2.43 A against DOCK 6's 4.17 A -- RxDock is
+simply generating better poses, and then ranking them about as badly as
+everyone else.
+
+### The consensus result stands and is the strongest finding
+
+Of the 164 instances all eleven arms attempt, **42 are solved by no arm at all**
+and 122 by at least one. The distribution of how many arms solve each instance
+is bimodal -- 42 at zero and 6 solved by all eleven -- which is the shape of a
+problem set containing a hard core rather than a set where programs disagree at
+random. Adding a fifth program and a solvation rescore did not shrink that core.
 
 ## What was excluded, and by what rule
 

@@ -167,7 +167,9 @@ def run(c):
              "default": "| RxDock | default |", "vinardo": "| Smina | Vinardo |",
              "vinardo_tight": "| Smina | Vinardo, Glide's box |",
              "vina": "| Smina | Vina |",
-             "vina_tight": "| Smina | Vina, Glide's box |"}
+             "vina_tight": "| Smina | Vina, Glide's box |",
+             "d6_eem": "| DOCK 6 | grid score, EEM charges |",
+             "d6_gbsa": "| DOCK 6 | Hawkins GB/SA rescore |"}
     for arm, prefix in NAMES.items():
         v = arms[arm]
         n = len(v)
