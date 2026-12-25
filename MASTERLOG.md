@@ -89,6 +89,7 @@ times are a lower bound; the docking rows come from run logs and are exact.
 | 26 Dec 03:44 | GB/SA arm was broken for every instance: dock6 appends prompted parameters back into dock.in with no value, and the rescore aborts on substr of an empty string | fixed by stripping valueless lines when building resc.in; defaults are unchanged so no score moves. Arm now returns 10 re-ranked poses |
 | 26 Dec 03:47 | validated d6_derive.sh against the full GB/SA arm on 2JT7_DMY_A7 | byte-identical out_scored.mol2, 2 s against 133 s; grid path confirmed untouched (still reads dock.in) |
 | 26 Dec 03:52 | derived the GB/SA arm for 183 of 187 finished grid runs | 4 failed with empty dock6 output and had left a byte-identical copy of the GRID poses where a GB/SA result belongs; d6_derive.sh now moves the grid poses aside first, removes its output dir on any failure, and refuses a result with no Hawkins_GBSA_Score |
+| 26 Dec 04:12 | narrowed the 4 empty GB/SA rescores: all 4 are metal complexes, and the 'Any' atom type is exactly the 40 metal-bearing instances, not an unrelated correlate as first recorded | 36 of the 40 rescore normally, so metal+Any is necessary but not sufficient; cause still not pinned |
 <!-- mlog: new rows are inserted immediately above this line -->
 
 ## Where each thing is written up
