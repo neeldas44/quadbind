@@ -578,6 +578,14 @@ input manifest verified before each pass. 816 pose files per pass, 2448 in all.
 | Vinardo, Glide box | 200 | 17 | 0.032 Å | 3.627 Å | 1 | 3 |
 | **total** | **800** | **73** | | | **2** | **7** |
 
+Re-derived on 25 December after the metal-bond rule changed and all three
+tables were re-scored. **Every figure in this table is unchanged**, down to the
+16.076 A. That is the expected answer and worth stating as a check rather than
+an assumption: the three passes share the same references, so a change applied
+identically to all three cannot alter the differences between them. It does
+move the absolute rates -- Vinardo's best-of-10 per pass is now 32.0 / 32.0 /
+31.5 rather than 31.5 / 31.5 / 31.0 -- but not the drift.
+
 The largest shifts are not threshold jitter. `5LS8_KSB_A101` top-1 reads
 17.561 Å in pass 1 and 2.109 Å in pass 2 under Vinardo, and 17.607 / 2.128 Å
 under Vina -- a complete failure and a near-hit, from nothing but a re-run.
@@ -630,9 +638,9 @@ Per-arm success, each of the three passes:
 | arm | top-1 | spread | best-of-10 | spread |
 |---|---|---:|---|---:|
 | Vina | 11.5 / 11.5 / 11.0 | 0.5 | 29.5 / 29.5 / 29.0 | 0.5 |
-| Vinardo | 14.0 / 14.0 / 14.0 | 0.0 | 31.5 / 31.5 / 31.0 | 0.5 |
+| Vinardo | 14.0 / 14.0 / 14.0 | 0.0 | 32.0 / 32.0 / 31.5 | 0.5 |
 | Vina, Glide box | 9.0 / 9.0 / 9.0 | 0.0 | 27.5 / 27.0 / 27.0 | 0.5 |
-| Vinardo, Glide box | 10.0 / 9.5 / 9.5 | 0.5 | 30.5 / 29.5 / 30.0 | 1.0 |
+| Vinardo, Glide box | 10.0 / 9.5 / 9.5 | 0.5 | 31.0 / 30.0 / 30.5 | 1.0 |
 
 So the two halves of this point in opposite directions, and both have to be
 said:
@@ -721,8 +729,8 @@ is one or two instances wide.
 |---|---|---|---|---|
 | Vina | 23, 23, 22 | 11.5% (11.0-11.5) | 59, 59, 58 | 29.5% (29.0-29.5) |
 | Vinardo | 28, 28, 28 | 14.0% | 64, 64, 63 | 32.0% (31.5-32.0) |
-| Vina, tight | 18, 18, 18 | 9.0% | 55, 55, 54 | 27.5% (27.0-27.5) |
-| Vinardo, tight | 20, 19, 19 | 10.0% (9.5-10.0) | 62, 62, 60 | 31.0% (30.0-31.0) |
+| Vina, tight | 18, 18, 18 | 9.0% | 55, 54, 54 | 27.5% (27.0-27.5) |
+| Vinardo, tight | 20, 19, 19 | 10.0% (9.5-10.0) | 62, 60, 61 | 31.0% (30.0-31.0) |
 
 **Why replicate 1 rather than the mean of three.** Not because it is the best
 run -- see the caveat below -- but because it is the only pass the rest of the
