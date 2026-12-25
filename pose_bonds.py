@@ -404,8 +404,13 @@ def _element_from_name(name):
     return None
 
 
+# The mol2 TYPES DOCK 6 writes for an atom it has no parameters for. For such
+# an atom openbabel's guess is worthless and the NAME is authoritative.
+UNPARAMETERISED = {"Any", "1", "Du"}
+
+
 def mol2_atom_names(path):
-    """[[name, ...], ...] -- one list per MOLECULE block, in file order."""
+    """[[(name, type), ...], ...] -- one list per MOLECULE block, in order."""
     mols, cur, inb = [], None, False
     with open(path) as fh:
         for line in fh:
@@ -420,8 +425,8 @@ def mol2_atom_names(path):
                 inb = False
             elif inb and cur is not None and s:
                 f = s.split()
-                if len(f) >= 2:
-                    cur.append(f[1])
+                if len(f) >= 6:
+                    cur.append((f[1], f[5]))
     if cur is not None:
         mols.append(cur)
     return mols
@@ -455,9 +460,18 @@ def fix_dummy_elements(sdf_path, mol2_path):
             if li >= len(lines):
                 break
             l = lines[li]
-            if len(l) >= 34 and l[31:34].strip() == "*":
-                el = _element_from_name(names[mi][k])
-                if el:
+            if len(l) < 34:
+                continue
+            nm, ty = names[mi][k]
+            # Patch when openbabel gave up ("*"), and ALSO whenever DOCK 6
+            # marked the atom unparameterised: there openbabel is guessing,
+            # and it guesses wrong. The six ruthenium-coordinating nitrogens
+            # of 5LS8 come out of mol2->SDF as hydrogens, not as "*", so the
+            # "*" test alone left all seven of those instances unscored even
+            # after their input was corrected.
+            if l[31:34].strip() == "*" or ty in UNPARAMETERISED:
+                el = _element_from_name(nm)
+                if el and el != l[31:34].strip():
                     lines[li] = l[:31] + "%-3s" % el + l[34:]
                     fixed += 1
         parts[mi] = "\n".join(lines)
@@ -484,7 +498,7 @@ def _selftest_dummy():
                  "      1 Ru1  0.0 0.0 0.0 Any  1 RES1 0.1\n"
                  "      2 N1   2.0 0.0 0.0 N.3  1 RES1 -0.1\n"
                  "@<TRIPOS>BOND\n     1    1    2 1\n")
-    assert mol2_atom_names(m2) == [["Ru1", "N1"]], mol2_atom_names(m2)
+    assert mol2_atom_names(m2) == [[("Ru1", "Any"), ("N1", "N.3")]], mol2_atom_names(m2)
     sd = os.path.join(d, "a.sdf")
     with open(sd, "w") as fh:
         fh.write("lig\n  x\n\n  2  1  0  0  0  0  0  0  0  0999 V2000\n"
@@ -503,6 +517,33 @@ def _selftest_dummy():
                  "M  END\n$$$$\n")
     assert fix_dummy_elements(sd2, m2) == 0
     assert "*" in open(sd2).read()
+    # openbabel guessing H for an atom DOCK 6 typed "1": the name wins
+    m3 = os.path.join(d, "c.mol2")
+    with open(m3, "w") as fh:
+        fh.write("@<TRIPOS>MOLECULE\nlig\n 2 1 0 0 0\n@<TRIPOS>ATOM\n"
+                 "      1 N40  0.0 0.0 0.0 1    1 RES1 0.1\n"
+                 "      2 C1   1.4 0.0 0.0 C.ar 1 RES1 -0.1\n"
+                 "@<TRIPOS>BOND\n     1    1    2 1\n")
+    sd3 = os.path.join(d, "c.sdf")
+    with open(sd3, "w") as fh:
+        fh.write("lig\n  x\n\n  2  1  0  0  0  0  0  0  0  0999 V2000\n"
+                 "    0.0000    0.0000    0.0000 H   0  0  0  0  0\n"
+                 "    1.4000    0.0000    0.0000 C   0  0  0  0  0\n"
+                 "  1  2  1  0\nM  END\n$$$$\n")
+    assert fix_dummy_elements(sd3, m3) == 1
+    assert " N " in open(sd3).read(), open(sd3).read()
+    # a properly typed atom is never touched, even if the name disagrees
+    m4 = os.path.join(d, "e.mol2")
+    with open(m4, "w") as fh:
+        fh.write("@<TRIPOS>MOLECULE\nlig\n 1 0 0 0 0\n@<TRIPOS>ATOM\n"
+                 "      1 N1   0.0 0.0 0.0 C.3  1 RES1 0.0\n@<TRIPOS>BOND\n")
+    sd4 = os.path.join(d, "e.sdf")
+    with open(sd4, "w") as fh:
+        fh.write("lig\n  x\n\n  1  0  0  0  0  0  0  0  0  0999 V2000\n"
+                 "    0.0000    0.0000    0.0000 C   0  0  0  0  0\n"
+                 "M  END\n$$$$\n")
+    assert fix_dummy_elements(sd4, m4) == 0
+    assert " C " in open(sd4).read()
     return True
 
 
