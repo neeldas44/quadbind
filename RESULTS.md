@@ -614,8 +614,8 @@ Classifying each of the 1730 rows across the three passes:
 | **three distinct values** | **57** |
 
 Fifty-seven rows gave a different answer every time, so for those there is no
-value to quote at all. They belong to **19 instances of the 204 Smina docks
-(9.3%), spread over 14 entries**, and 16 of the 19 are unstable in all four
+value to quote at all. They belong to **19 of the 200 Smina instances that
+were scored (9.5%), spread over 14 entries**, and 16 of the 19 are unstable in all four
 arms -- both scoring functions and both box definitions. The arm is not the
 variable; the instance is.
 
@@ -649,7 +649,7 @@ said:
   moves more than 1.0 percentage point, and most move 0.5 or less. The flips
   cancel: an instance that gains a hit in one pass is matched by one that loses
   it. A success rate quoted with a 1-point band is honest.
-- **Per instance it is not reproducible at all.** For 9.3% of instances the RMSD
+- **Per instance it is not reproducible at all.** For 9.5% of instances the RMSD
   is not a property of the method, and no single pose comparison from this
   benchmark should be cited as a fact about that complex without saying how
   many times it was run.
@@ -860,15 +860,18 @@ Split that way, the clean pass reads (best-of-10, replicate 1):
 | Glide XP | 37.2% (n=129) | 25.5% (n=55) | 33.7% |
 | RxDock | 49.0% (n=143) | **46.0%** (n=63) | 48.1% |
 | Vina | 28.4% (n=141) | 32.2% (n=59) | 29.5% |
-| Vinardo | 31.9% | 30.5% | 31.5% |
+| Vinardo | 31.9% | 32.2% | 32.0% |
 
 **Glide SP loses 29 points between the two subsets. RxDock loses three.** Vina
 is marginally *better* on the flagged set than off it.
 
 ### What this does to the main comparison
 
-The headline said Glide SP and RxDock were tied on best-of-10: 79:82 of 178
-discordant pairs, p=0.791. Paired on the two subsets separately:
+The headline said Glide SP and RxDock were tied on best-of-10: 79 hits to 82
+of 178 instances, 27:30 on the discordant pairs, p=0.791. (An earlier version
+of this sentence called 79:82 the discordant pairs. They are the hit counts;
+the discordant pairs are 27:30, as the table in "What the differences actually
+are" says.) Paired on the two subsets separately:
 
 | comparison | subset | metric | n | W:L | p |
 |---|---|---|---:|---|---:|

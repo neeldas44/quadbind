@@ -1,39 +1,359 @@
-"""Check every per-pass count printed in RESULTS.md against the tables.
+"""Re-derive every table figure in RESULTS.md from the data, and check it.
 
-Written because two of the eight triples in that table were typed from memory
-and were wrong -- 55,55,54 for a run that is 55,54,54. A figure in a document
-that nothing re-derives is a figure that drifts.
+Why this exists: RESULTS.md holds a few hundred numbers and, over three days,
+four of them drifted from the data they describe -- the exclusion sensitivity
+figures, the centroid count, and two per-pass count triples. Each was found by
+accident. A number no command re-derives is a number that drifts, and in a
+paper that is a retraction risk, so every figure in every table here is now
+re-derived from pose_rmsd.tsv, flags.tsv and replicates/ and compared with
+what the document says.
+
+    python3 verify_doc.py            check RESULTS.md against the data
+    python3 verify_doc.py --list     print what is checked, and what is not
+    python3 verify_doc.py --self-test
+
+Exits non-zero on any mismatch. What it CANNOT check is listed by --list and
+at the end of every run: prose figures, and anything whose source is a run log
+rather than a scored table. Those are named rather than left implicit.
 """
-import csv, re, io
+import csv, re, sys, collections
+from math import comb
+
+DOC = "RESULTS.md"
+TABLE = "pose_rmsd.tsv"
 PASSES = ["replicates/pose_rmsd.rep1.tsv", "replicates/pose_rmsd.rep2.tsv",
           "replicates/pose_rmsd.rep3.tsv"]
-ARMS = {"Vina": "vina", "Vinardo": "vinardo",
-        "Vina, tight": "vina_tight", "Vinardo, tight": "vinardo_tight"}
+ALL210 = "replicates/pose_rmsd.all210.tsv"
+BENCH = 206                      # instances in the benchmark after exclusions
 
-def counts(path, arm, col):
-    n = h = 0
-    for r in csv.DictReader(open(path, encoding="utf-8"), delimiter="\t"):
-        if r["arm"] == arm:
-            n += 1
-            h += r[col] == "1"
-    return h
+# The clean/flagged split uses six of the ten flags; see paired.py.
+SPLIT_FLAGS = {"METAL", "NO_CHANNEL_ION", "AMBIGUOUS_REF", "ASSEMBLY_NEEDED",
+               "MULTI_POSITION", "COVALENT"}
 
-doc = io.open("RESULTS.md", encoding="utf-8").read()
-bad = 0
-for label, arm in ARMS.items():
-    want_t1 = [counts(p, arm, "hit_top1") for p in PASSES]
-    want_bn = [counts(p, arm, "hit_best") for p in PASSES]
-    row = re.search(r"^\| %s \| ([\d, ]+) \|[^|]*\| ([\d, ]+) \|" % re.escape(label),
-                    doc, re.M)
-    if not row:
-        print("  %-16s row not found in RESULTS.md" % label); bad += 1; continue
-    got_t1 = [int(x) for x in row.group(1).split(",")]
-    got_bn = [int(x) for x in row.group(2).split(",")]
-    ok = got_t1 == want_t1 and got_bn == want_bn
-    print("  %-16s top-1 %s %s  best %s %s  %s"
-          % (label, got_t1, "" if got_t1 == want_t1 else "!= %s" % want_t1,
-             got_bn, "" if got_bn == want_bn else "!= %s" % want_bn,
-             "ok" if ok else "WRONG"))
-    bad += not ok
-print("%d row(s) wrong" % bad)
-raise SystemExit(1 if bad else 0)
+NUM = re.compile(r"-?\d+(?:\.\d+)?")
+
+
+def rows(path=TABLE):
+    return list(csv.DictReader(open(path, encoding="utf-8"), delimiter="\t"))
+
+
+def by_arm(rs):
+    d = collections.defaultdict(list)
+    for r in rs:
+        d[r["arm"]].append(r)
+    return d
+
+
+def rate(rs, col):
+    return 100.0 * sum(1 for r in rs if r[col] == "1") / len(rs)
+
+
+def binom(k, n):
+    if n == 0:
+        return 1.0
+    p = [comb(n, i) / 2.0 ** n for i in range(n + 1)]
+    return min(1.0, sum(x for x in p if x <= p[k] + 1e-12))
+
+
+def section(doc, heading):
+    """The text from one heading up to the next heading of the same depth.
+
+    Needed because the same row label appears in several tables -- "| Glide SP |"
+    is a row of the clean/flagged table and of the exclusion sensitivity table,
+    and they hold different numbers. Matching document-wide found both and
+    reported a collision instead of checking either.
+    """
+    i = doc.find(heading)
+    if i < 0:
+        return ""
+    depth = len(heading) - len(heading.lstrip("#"))
+    rest = doc[i + len(heading):]
+    nxt = re.search(r"^#{1," + str(depth) + r"} ", rest, re.M)
+    return rest[:nxt.start()] if nxt else rest
+
+
+def doc_row(doc, prefix):
+    """The one table row starting with this prefix, or None if not exactly one."""
+    hits = [l for l in doc.split("\n") if l.startswith(prefix)]
+    return hits[0] if len(hits) == 1 else None
+
+
+def nums(line):
+    """Every number in a table row, markup stripped."""
+    return [float(x) for x in NUM.findall(line.replace("**", "").replace("`", ""))]
+
+
+class Check:
+    def __init__(self):
+        self.bad, self.ok, self.skipped = [], 0, []
+
+    def row(self, what, prefix, expect, places=1, sect=None):
+        doc = section(self.doc, sect) if sect else self.doc
+        if sect and not doc:
+            self.bad.append(what + ": section not found: " + sect)
+            return
+        line = doc_row(doc, prefix)
+        if line is None:
+            self.bad.append("%s: no unique row starting %r" % (what, prefix))
+            return
+        got = nums(line)
+        exp = [round(v, places) for v in expect]
+        # The row may carry extra numbers (n, counts); require that the expected
+        # sequence appears in order somewhere in it.
+        gotr = [round(g, places) for g in got]
+        found = any(gotr[i:i + len(exp)] == exp
+                    for i in range(len(gotr) - len(exp) + 1))
+        if found:
+            self.ok += 1
+        else:
+            self.bad.append("%s: row says %s, data says %s\n    %s"
+                            % (what, gotr, exp, line.strip()))
+
+    def rates(self, what, prefix, expect, sect=None):
+        """Compare only the percentage cells of a row, in order."""
+        doc = section(self.doc, sect) if sect else self.doc
+        line = doc_row(doc, prefix)
+        if line is None:
+            self.bad.append(what + ": no unique row starting " + repr(prefix))
+            return
+        got = [float(x) for x in re.findall(r"(\d+(?:\.\d+)?)%", line)]
+        exp = [round(v, 1) for v in expect]
+        if [round(g, 1) for g in got] == exp:
+            self.ok += 1
+        else:
+            self.bad.append("%s: row rates %s, data %s\n    %s"
+                            % (what, got, exp, line.strip()))
+
+    def triples(self, what, prefix, expect, sect=None):
+        """Compare the comma-separated count groups of a row, in order."""
+        doc = section(self.doc, sect) if sect else self.doc
+        line = doc_row(doc, prefix)
+        if line is None:
+            self.bad.append(what + ": no unique row starting " + repr(prefix))
+            return
+        got = [[int(x) for x in g.split(",")]
+               for g in re.findall(r"\| ((?:\d+, )+\d+) \|", line)]
+        if got == [list(e) for e in expect]:
+            self.ok += 1
+        else:
+            self.bad.append("%s: row triples %s, data %s\n    %s"
+                            % (what, got, [list(e) for e in expect], line.strip()))
+
+    def text(self, what, needle):
+        if needle in self.doc:
+            self.ok += 1
+        else:
+            self.bad.append("%s: RESULTS.md does not contain %r" % (what, needle))
+
+
+def run(c):
+    c.doc = open(DOC, encoding="utf-8").read()
+    rs = rows()
+    arms = by_arm(rs)
+
+    # 1. Headline table: n, top-1/n, best/n, top-1/206, best/206.
+    NAMES = {"sp": "| Glide | SP |", "sp_na": "| Glide | SP + nucleic-acid mode |",
+             "xp": "| Glide | XP |", "xp_na": "| Glide | XP + nucleic-acid mode |",
+             "default": "| RxDock | default |", "vinardo": "| Smina | Vinardo |",
+             "vinardo_tight": "| Smina | Vinardo, Glide's box |",
+             "vina": "| Smina | Vina |",
+             "vina_tight": "| Smina | Vina, Glide's box |"}
+    for arm, prefix in NAMES.items():
+        v = arms[arm]
+        n = len(v)
+        t1 = sum(1 for r in v if r["hit_top1"] == "1")
+        bn = sum(1 for r in v if r["hit_best"] == "1")
+        c.row("headline %s" % arm, prefix,
+              [n, 100.0*t1/n, 100.0*bn/n, 100.0*t1/BENCH, 100.0*bn/BENCH])
+
+    # 2. No unscoreable rows remain.
+    inf = sum(1 for r in rs if r["best_rmsd"] == "inf" or r["top1_rmsd"] == "inf")
+    if inf:
+        c.bad.append("pose_rmsd.tsv still holds %d inf rows" % inf)
+    else:
+        c.ok += 1
+
+    # 3. Paired tests quoted in "What the differences actually are".
+    def paired(a, b, col, subset=None):
+        ia = {r["instance"] for r in arms[a]}
+        ib = {r["instance"] for r in arms[b]}
+        sh = sorted(ia & ib) if subset is None else sorted((ia & ib) & subset)
+        ma = {r["instance"]: r for r in arms[a]}
+        mb = {r["instance"]: r for r in arms[b]}
+        ao = bo = ah = bh = 0
+        for i in sh:
+            x, y = ma[i][col] == "1", mb[i][col] == "1"
+            ah += x; bh += y
+            ao += x and not y
+            bo += y and not x
+        return len(sh), ah, bh, ao, bo, binom(ao, ao + bo)
+
+    for a, b, prefix in (("sp", "default", "| **Glide SP vs RxDock** |"),
+                         ("sp", "vinardo", "| Glide SP vs Vinardo |"),
+                         ("sp", "vina", "| Glide SP vs Vina |"),
+                         ("sp", "xp", "| Glide SP vs Glide XP |")):
+        n, ah, bh, ao, bo, p = paired(a, b, "hit_best")
+        line = doc_row(c.doc, prefix)
+        if line is None:
+            c.bad.append("paired %s/%s: no unique row" % (a, b)); continue
+        got = nums(line)
+        if [ao, bo] == [int(got[-3]), int(got[-2])] and abs(p - got[-1]) < 0.0006:
+            c.ok += 1
+        else:
+            c.bad.append("paired %s vs %s: row says %s:%s p=%s, data says %d:%d p=%.3f"
+                         % (a, b, int(got[-3]), int(got[-2]), got[-1], ao, bo, p))
+
+    # 4. Clean/flagged per-arm best-of-10 table.
+    flg = set()
+    for r in csv.DictReader(open("flags.tsv", encoding="utf-8"), delimiter="\t"):
+        if r["flag"] in SPLIT_FLAGS:
+            flg.add(r["instance"])
+    SPLIT = {"sp": "| Glide SP |", "sp_na": "| Glide SP+NA |", "xp": "| Glide XP |",
+             "default": "| RxDock |", "vina": "| Vina |", "vinardo": "| Vinardo |"}
+    for arm, prefix in SPLIT.items():
+        v = arms[arm]
+        cl = [r for r in v if r["instance"] not in flg]
+        fl = [r for r in v if r["instance"] in flg]
+        # n appears on some rows of this table and not others, so compare the
+        # three rates only; the subset sizes are checked by paired.py.
+        c.rates("split %s" % arm, prefix,
+                [rate(cl, "hit_best"), rate(fl, "hit_best"), rate(v, "hit_best")],
+                sect="## The headline tie is two opposite results cancelling, 25 December")
+
+    # 5. Per-pass Smina counts.
+    for label, arm in (("Vina", "vina"), ("Vinardo", "vinardo"),
+                       ("Vina, tight", "vina_tight"),
+                       ("Vinardo, tight", "vinardo_tight")):
+        t1 = [sum(1 for r in by_arm(rows(p))[arm] if r["hit_top1"] == "1") for p in PASSES]
+        bn = [sum(1 for r in by_arm(rows(p))[arm] if r["hit_best"] == "1") for p in PASSES]
+        c.triples("per-pass " + label, "| " + label + " | ", [t1, bn],
+                  sect="### How the Smina numbers are quoted, decided 25 December")
+
+    # 6. Exclusion sensitivity: all 210 against the benchmark.
+    a210 = by_arm(rows(ALL210))
+    SENS = {"sp": "| Glide SP | ", "sp_na": "| Glide SP+NA | ", "xp": "| Glide XP | ",
+            "xp_na": "| Glide XP+NA | ", "default": "| RxDock | ",
+            "vina": "| Vina | ", "vina_tight": "| Vina, tight | ",
+            "vinardo": "| Vinardo | ", "vinardo_tight": "| Vinardo, tight | "}
+    for arm, prefix in SENS.items():
+        x, y = a210[arm], arms[arm]
+        c.row("sensitivity %s" % arm, prefix,
+              [rate(x, "hit_top1"), rate(x, "hit_best"),
+               rate(y, "hit_top1"), rate(y, "hit_best")], sect="## What was excluded, and by what rule")
+
+    # 7. Flag counts.
+    cnt = collections.Counter()
+    seen = set()
+    for r in csv.DictReader(open("flags.tsv", encoding="utf-8"), delimiter="\t"):
+        cnt[r["flag"]] += 1
+        if r["flag"] in SPLIT_FLAGS:
+            seen.add(r["instance"])
+    for flag in sorted(SPLIT_FLAGS):
+        c.row("flag " + flag, "| `" + flag + "` | ", [cnt[flag]], places=0,
+              sect="## The headline tie is two opposite results cancelling, 25 December")
+    c.text("flagged instance count", "**%d of 210 instances carry at least one flag.**" % len(seen))
+
+    # 8. Prose figures. These are the numbers written into sentences rather than
+    # tables, and they were the real remaining exposure: a table row at least
+    # looks like data, while "RxDock loses three" reads as settled prose and
+    # nothing re-derived it.
+    n, ah, bh, ao, bo, pp = paired("sp", "default", "hit_best")
+    c.text("headline tie, hit counts", "%d hits to %d\nof %d instances" % (ah, bh, n))
+    c.text("headline tie, discordant", "%d:%d on the discordant pairs, p=%.3f" % (ao, bo, pp))
+
+    clean = {r["instance"] for r in rs} - flg
+    spc = [r for r in arms["sp"] if r["instance"] not in flg]
+    spf = [r for r in arms["sp"] if r["instance"] in flg]
+    rxc = [r for r in arms["default"] if r["instance"] not in flg]
+    rxf = [r for r in arms["default"] if r["instance"] in flg]
+    gap_sp = rate(spc, "hit_best") - rate(spf, "hit_best")
+    gap_rx = rate(rxc, "hit_best") - rate(rxf, "hit_best")
+    c.text("SP clean/flagged gap", "loses %d points" % round(gap_sp))
+    WORD = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five"}
+    c.text("RxDock clean/flagged gap",
+           "RxDock loses %s" % WORD.get(round(gap_rx), str(round(gap_rx))))
+
+    _, _, _, aoc, boc, pc = paired("sp", "default", "hit_top1", clean)
+    # The document wraps this across a line, so match without the line break.
+    c.text("clean top-1 split", "(%d:%d,\np=%.3f)" % (aoc, boc, pc))
+    _, _, _, aof, bof, pf = paired("sp", "default", "hit_best", flg)
+    c.text("flagged best-10 split", "%d:%d, p=%.3f" % (aof, bof, pf))
+
+    # Highest top-1 rate in the study, quoted as "no arm exceeds ~22%".
+    top = max(rate(v, "hit_top1") for v in arms.values())
+    if top >= 22.0:
+        c.bad.append("an arm reaches %.1f%% top-1; the document claims none exceeds ~22%%" % top)
+    else:
+        c.ok += 1
+
+    # Smina drift: rows moved and the per-instance classification.
+    pr = [by_arm(rows(x)) for x in PASSES]
+    SM = ("vina", "vinardo", "vina_tight", "vinardo_tight")
+    # The classification in RESULTS.md covers all 1730 rows, not only Smina's
+    # 800: the Glide and RxDock rows are identical across the three tables
+    # because the same pose files were scored three times, and the document
+    # counts them. Count every arm, or this disagrees with the table by 930.
+    moved = ident = two = three = 0
+    unstable = set()
+    for arm in sorted(arms):
+        keys = {r["instance"] for r in pr[0][arm]}
+        maps = [{r["instance"]: r for r in t[arm]} for t in pr]
+        for i in sorted(keys):
+            vals = {(m[i]["top1_rmsd"], m[i]["best_rmsd"]) for m in maps if i in m}
+            if len(vals) == 1:
+                ident += 1
+            else:
+                moved += 1
+                if arm in SM:
+                    unstable.add(i)
+                two += len(vals) == 2
+                three += len(vals) == 3
+    c.text("rows moved over three passes", "**%d**" % moved)
+    c.text("rows identical in all three", "| identical in all three passes | %d |" % ident)
+    c.text("rows two distinct", "| two distinct values | %d |" % two)
+    c.text("rows three distinct", "| **three distinct values** | **%d** |" % three)
+    npass = len({r["instance"] for r in pr[0]["vina"]})   # 200 scored, not 204 docked
+    c.text("unstable instance share", "(%.1f%%)" % (100.0 * len(unstable) / npass))
+
+    c.skipped = [
+        "anything sourced from a run log rather than a scored table: pose counts,"
+        " timings, crash diagnoses, the premetal XP test, the 0-pose first run",
+        "MATRIX.txt separability claims -- `python3 qc_matrix.py` regenerates them",
+        "preparation-side figures: the three check_prep failures, atom counts,"
+        " the 126 receptors, grid build counts -- PREPARATION.md and its logs",
+        "Glide/RxDock byte identity -- `replicate_compare.py bytes` regenerates it",
+        "the per-instance RMSDs themselves; only hit counts and rates are checked",
+        "every narrative claim that is not a number",
+    ]
+
+
+def self_test():
+    assert abs(binom(27, 57) - 0.791) < 0.001
+    assert nums("| Glide | SP | 178 | **20.8%** | 44.4% |") == [178, 20.8, 44.4]
+    assert nums("| `METAL` | 43 | from the ligand |") == [43]
+    d = "x\n| A | 1 | 2 |\ny\n"
+    assert doc_row(d, "| A |") == "| A | 1 | 2 |"
+    assert doc_row(d, "| B |") is None
+    # section() must stop at the next heading of the same depth, not a deeper one.
+    sd = "## One\naaa\n### Deeper\nbbb\n## Two\nccc\n"
+    assert section(sd, "## One").strip() == "aaa\n### Deeper\nbbb", section(sd, "## One")
+    assert section(sd, "## Two").strip() == "ccc"
+    assert section(sd, "## Missing") == ""
+    print("self-test ok")
+
+
+if __name__ == "__main__":
+    if "--self-test" in sys.argv:
+        self_test(); raise SystemExit(0)
+    self_test()
+    c = Check()
+    run(c)
+    if "--list" in sys.argv:
+        print("checked: %d table figures" % c.ok)
+    print("%d figures re-derived and matched, %d mismatched" % (c.ok, len(c.bad)))
+    for b in c.bad:
+        print("  MISMATCH %s" % b)
+    print("\nnot checked by this tool, and therefore still to be trusted by hand:")
+    for s in c.skipped:
+        print("  - %s" % s)
+    raise SystemExit(1 if c.bad else 0)
