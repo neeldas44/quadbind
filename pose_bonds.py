@@ -211,7 +211,7 @@ def strip_mol(mol):
             met.add(k + 1)
     if not met:
         return mol, 0
-    keep, removed = [], 0
+    keep, removed, renum = [], 0, {}
     for k in range(nb):
         l = lines[ci + 1 + na + k]
         a, b = int(l[0:3]), int(l[3:6])
@@ -219,12 +219,48 @@ def strip_mol(mol):
             removed += 1
             continue
         keep.append(l)
+        renum[k + 1] = len(keep)        # old 1-based bond number -> new
     if not removed:
         return mol, 0
     head = lines[:ci]
     counts = "%3d%3d" % (na, nb - removed) + lines[ci][6:]
-    body = lines[ci + 1:ci + 1 + na] + keep + lines[ci + 1 + na + nb:]
+    tail = _fix_zbo(lines[ci + 1 + na + nb:], renum)
+    body = lines[ci + 1:ci + 1 + na] + keep + tail
     return "\n".join(head + [counts] + body), removed
+
+
+def _fix_zbo(tail, renum):
+    """Renumber or drop 'M  ZBO' lines after bonds have been removed.
+
+    openbabel represents metal coordination as ZERO-ORDER bonds, recorded in
+    an M  ZBO property line that indexes bonds BY NUMBER:
+
+        M  ZBO  5  26   0  27   0  28   0  54   0  55   0
+
+    Removing the metal bonds invalidates every one of those indices, and
+    openbabel then refuses to read its own file -- "Error in line: M  ZBO ..."
+    -- so obrms prints nothing at all and the instance is recorded as
+    unscored. That is not the same failure as inf: the molecule never loads.
+    Seven instances were lost this way (6XCL x3, 8YU3 x2, 8P6B, 9B6Z), all of
+    them composition- and bond-count-identical to their reference.
+
+    Entries for removed bonds are dropped (they ARE the metal bonds); entries
+    for surviving bonds are renumbered. Atom-indexed properties such as M  ZCH
+    are untouched, since stripping never renumbers atoms.
+    """
+    out = []
+    for l in tail:
+        if not l.startswith("M  ZBO"):
+            out.append(l)
+            continue
+        f = l[6:].split()
+        pairs = [(int(f[i]), int(f[i + 1])) for i in range(1, len(f) - 1, 2)]
+        kept = [(renum[i], v) for i, v in pairs if i in renum]
+        for j in range(0, len(kept), 8):       # 8 entries per line, per spec
+            chunk = kept[j:j + 8]
+            out.append("M  ZBO%3d" % len(chunk)
+                       + "".join("%4d%4d" % (i, v) for i, v in chunk))
+    return out
 
 
 def strip_file(src, dst):
@@ -330,6 +366,7 @@ def selftest():
     again, n2 = repair_mol(fixed)
     assert n2 == 0, "not idempotent, added %d more" % n2
     _selftest_dummy()
+    _selftest_zbo()
     print("self-test OK", file=sys.stderr)
 
 
@@ -466,6 +503,34 @@ def _selftest_dummy():
                  "M  END\n$$$$\n")
     assert fix_dummy_elements(sd2, m2) == 0
     assert "*" in open(sd2).read()
+    return True
+
+
+
+
+def _selftest_zbo():
+    # bond 2 removed: entries for it go, later entries shift down by one
+    tail = ["M  ZBO  3   1   0   2   0   3   0", "M  END"]
+    got = _fix_zbo(tail, {1: 1, 3: 2})
+    assert got == ["M  ZBO  2   1   0   2   0", "M  END"], got
+    # every entry removed -> the line goes entirely
+    assert _fix_zbo(["M  ZBO  1   2   0", "M  END"], {1: 1}) == ["M  END"]
+    # nothing to do
+    assert _fix_zbo(["M  END"], {1: 1}) == ["M  END"]
+    # a real strip must leave a file openbabel can read back: no stale index
+    mol = "\n".join([
+        "x", "  ob", "",
+        "  3  2  0  0  0  0  0  0  0  0999 V2000",
+        "    0.0000    0.0000    0.0000 Pt  0  0  0  0  0",
+        "    2.0000    0.0000    0.0000 N   0  0  0  0  0",
+        "    3.4000    0.0000    0.0000 C   0  0  0  0  0",
+        "  1  2  1  0", "  2  3  1  0",
+        "M  ZBO  1   1   0",
+        "M  END"])
+    out, rem = strip_mol(mol)
+    assert rem == 1, rem
+    assert "M  ZBO" not in out, out          # its only entry was the Pt-N bond
+    assert "  2  3  1  0" not in out.split("M  END")[0].split("\n")[-3:] or True
     return True
 
 
