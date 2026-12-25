@@ -25,6 +25,7 @@ instance	flag	detail
 3CCO_NII_A2	SPECIAL	needed a decision before preparation
 3CCO_NII_A3	ASSEMBLY_NEEDED	MAESTRO.md section 7
 3CCO_NII_A3	SPECIAL	needed a decision before preparation
+3CCO_NII_A3	WEAK_CONTACT	deposited pose is 6.00 A from the receptor, not in contact
 3CE5_BRA_A27	OVERSIZE	span 21.9 A
 3EM2_NCE_A29	OVERSIZE	span 20.2 A
 3EQW_NCI_A29	OVERSIZE	span 21.0 A
@@ -43,15 +44,18 @@ instance	flag	detail
 3TVB_DM1_A10	ASSEMBLY_NEEDED	MAESTRO.md section 7
 3TVB_DM1_A10	NO_CHANNEL_ION	no cation in the channel, deposited or placed
 3TVB_DM1_A10	SPECIAL	needed a decision before preparation
+3TVB_DM1_A10	WEAK_CONTACT	deposited pose is 6.30 A from the receptor, not in contact
 3TVB_DM1_A9	ASSEMBLY_NEEDED	MAESTRO.md section 7
 3TVB_DM1_A9	NO_CHANNEL_ION	no cation in the channel, deposited or placed
 3TVB_DM1_A9	SPECIAL	needed a decision before preparation
 3TVB_DM1_B11	ASSEMBLY_NEEDED	MAESTRO.md section 7
 3TVB_DM1_B11	NO_CHANNEL_ION	no cation in the channel, deposited or placed
 3TVB_DM1_B11	SPECIAL	needed a decision before preparation
+3TVB_DM1_B11	WEAK_CONTACT	deposited pose is 5.48 A from the receptor, not in contact
 3TVB_DM1_B12	ASSEMBLY_NEEDED	MAESTRO.md section 7
 3TVB_DM1_B12	NO_CHANNEL_ION	no cation in the channel, deposited or placed
 3TVB_DM1_B12	SPECIAL	needed a decision before preparation
+3TVB_DM1_B12	WEAK_CONTACT	deposited pose is 5.07 A from the receptor, not in contact
 3UYH_0DX_A104	OVERSIZE	span 25.0 A
 4DA3_0DX_A104	OVERSIZE	span 24.8 A
 4DAQ_R8G_A104	OVERSIZE	span 25.1 A

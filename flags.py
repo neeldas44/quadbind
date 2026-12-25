@@ -23,6 +23,8 @@ paper needs to rank them, add a column rather than reordering these.
 """
 import csv, os, sys
 
+import frame_audit
+
 INSTANCES, EXCLUDED, OUT = "dock/instances.tsv", "excluded.tsv", "flags.tsv"
 LIG = "prep/lig"
 
@@ -38,7 +40,19 @@ BY_HAND = {
 
 # What the documents say these should come to. A surprise here means the set
 # changed under us, which is exactly what this check exists to catch.
-EXPECT = {"NO_CHANNEL_ION": 14, "COVALENT": 2, "EXCLUDED": 4, "OVERSIZE": 21, "SPECIAL": 25}
+EXPECT = {"NO_CHANNEL_ION": 14, "COVALENT": 2, "EXCLUDED": 4, "OVERSIZE": 21,
+          "SPECIAL": 25, "WEAK_CONTACT": 4}
+
+# A deposited pose further than this from its receptor is not in contact with
+# it. Across the set the closest heavy-atom distance is 1.30-3.38 A for 206
+# instances and 5.07-6.30 A for four, with NOTHING in between, so the cut sits
+# in an empty 1.6 A gap and no instance is near it. The four are 3CCO_NII_A3
+# and 3TVB_DM1_A10/B11/B12 -- both entries already carry ASSEMBLY_NEEDED by
+# hand, so this derivation independently corroborates that judgement from the
+# coordinates. All nine scored arms miss all four: 0 hits in 36 rows, mean
+# best-of-10 7.62 A against 3.85 A for the rest. They are kept in the set and
+# reported apart (26 December).
+CONTACT_CUT_A = 5.0
 
 
 def elements(path):
@@ -58,6 +72,8 @@ def elements(path):
 
 
 def derive():
+    global CONTACTS
+    CONTACTS = frame_audit.contact_distances()
     rows = list(csv.DictReader(open(INSTANCES), delimiter="\t"))
     excluded = {r["instance"] for r in csv.DictReader(open(EXCLUDED), delimiter="\t")}
     byhand = {f: set(p) for f, (p, _) in BY_HAND.items()}
@@ -76,6 +92,10 @@ def derive():
             add((inst, "OVERSIZE", "span %s A" % r["lig_span_A"]))
         if r["batch"] == "4-special":
             add((inst, "SPECIAL", "needed a decision before preparation"))
+        d = CONTACTS.get(inst)
+        if d is not None and d > CONTACT_CUT_A:
+            add((inst, "WEAK_CONTACT",
+                 "deposited pose is %.2f A from the receptor, not in contact" % d))
         if r["rmsd_cut_A"] != "2.0":
             add((inst, "RAISED_CUT", "hit cut %s A, the reference's own spread" % r["rmsd_cut_A"]))
         if inst in excluded:
