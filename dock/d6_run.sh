@@ -1,0 +1,159 @@
+#!/bin/sh
+# Dock one instance with DOCK 6. Usage: d6_run.sh <instance> <charge-model> <outdir>
+#
+# Every stage runs in its own clean directory because sphgen leaves temp files
+# (temp1.ms, temp3.atc) that silently corrupt a subsequent run in the same
+# place -- that cost an hour of confusion, with sphgen reporting zero spheres
+# for parameters that had just worked.
+#
+# Site definition matches every other arm in this study: spheres are selected
+# within 10 A of the reference ligand, so the search volume is centred on the
+# same place Glide's grid and RxDock's cavity are.
+set -u
+INST="$1"; CHG="$2"; OUT="$3"
+PDB=$(echo "$INST" | cut -d_ -f1)
+Q=${QUADBIND:-/mnt/d/Kushi/quadbind}
+B=${DOCK6BIN:-/home/suhotra/dock6src/repo/bin}
+P=${DOCK6PARM:-/home/suhotra/dock6src/repo/parameters}
+
+rec="$Q/prep/rec/$PDB.pdb"
+lig="$Q/prep/lig/$INST.mol2"
+for f in "$rec" "$lig"; do
+    [ -f "$f" ] || { echo "$INST: missing $f" >&2; exit 2; }
+done
+
+rm -rf "$OUT"; mkdir -p "$OUT" || exit 2
+cd "$OUT" || exit 2
+
+# 1. surface and spheres
+python3 "$Q/mksurf.py" "$rec" rec.ms >/dev/null 2>&1 || { echo "$INST: surface failed" >&2; exit 3; }
+printf 'rec.ms\nR\nX\n0.0\n5.0\n1.4\nrec.sph\n' > INSPH
+"$B/sphgen" </dev/null >sphgen.log 2>&1
+[ -s rec.sph ] || { echo "$INST: sphgen produced no spheres" >&2; exit 4; }
+
+# 2. spheres near the reference ligand
+"$B/sphere_selector" rec.sph "$lig" 10.0 </dev/null >/dev/null 2>&1
+NSPH=$(grep -c '^ *[0-9]' selected_spheres.sph 2>/dev/null || echo 0)
+echo "$INST spheres=$NSPH" > site.txt
+# Anchor-and-grow has nothing to orient against below a handful of spheres.
+[ "$NSPH" -ge 5 ] || { echo "$INST: only $NSPH spheres within 10A" >&2; exit 5; }
+
+# 3. box
+printf 'Y\n8.0\nselected_spheres.sph\n1\nbox.pdb\n' > box.in
+"$B/showbox" < box.in >/dev/null 2>&1
+[ -s box.pdb ] || { echo "$INST: showbox failed" >&2; exit 6; }
+
+# 4. charges, then into DOCK's own mol2 dialect
+obabel "$rec" -O r0.mol2 --partialcharge "$CHG" --title rec >/dev/null 2>&1
+obabel "$lig" -O l0.mol2 --partialcharge "$CHG" --title lig >/dev/null 2>&1
+[ -s r0.mol2 ] || { echo "$INST: $CHG charges failed on receptor" >&2; exit 7; }
+[ -s l0.mol2 ] || { echo "$INST: $CHG charges failed on ligand" >&2; exit 7; }
+python3 "$Q/dock6_mol2.py" r0.mol2 rec_d6.mol2 rec >/dev/null || exit 7
+python3 "$Q/dock6_mol2.py" l0.mol2 lig_d6.mol2 lig >/dev/null || exit 7
+
+# 5. grids
+sed "s|@PARM@|$P|" > grid.in <<'GRID'
+compute_grids                  yes
+grid_spacing                   0.4
+output_molecule                no
+contact_score                  no
+energy_score                   yes
+energy_cutoff_distance         9999
+atom_model                     a
+attractive_exponent            6
+repulsive_exponent             12
+distance_dielectric            yes
+dielectric_factor              4
+allow_non_integral_charges     yes
+bump_filter                    yes
+bump_overlap                   0.75
+receptor_file                  rec_d6.mol2
+box_file                       box.pdb
+vdw_definition_file            @PARM@/vdw_AMBER_parm99.defn
+score_grid_prefix              grid
+GRID
+"$B/grid" -i grid.in </dev/null >grid.log 2>&1
+[ -s grid.nrg ] || { echo "$INST: grid failed" >&2; exit 8; }
+
+# 6. dock. Ten final poses, to match every other arm in the study.
+sed "s|@PARM@|$P|" > dock.in <<'DOCK'
+conformer_search_type                  flex
+write_fragment_libraries               no
+user_specified_anchor                  no
+limit_max_anchors                      no
+min_anchor_size                        5
+pruning_use_clustering                 yes
+pruning_max_orients                    1000
+pruning_clustering_cutoff              100
+pruning_conformer_score_cutoff         100.0
+pruning_conformer_score_scaling_factor 1.0
+use_clash_overlap                      no
+write_growth_tree                      no
+use_internal_energy                    yes
+internal_energy_rep_exp                12
+internal_energy_cutoff                 100.0
+ligand_atom_file                       lig_d6.mol2
+limit_max_ligands                      no
+skip_molecule                          no
+read_mol_solvation                     no
+calculate_rmsd                         no
+use_database_filter                    no
+orient_ligand                          yes
+automated_matching                     yes
+receptor_site_file                     selected_spheres.sph
+max_orientations                       1000
+critical_points                        no
+chemical_matching                      no
+use_ligand_spheres                     no
+bump_filter                            no
+score_molecules                        yes
+contact_score_primary                  no
+grid_score_primary                     yes
+grid_score_rep_rad_scale               1
+grid_score_vdw_scale                   1
+grid_score_es_scale                    1
+grid_score_grid_prefix                 grid
+multigrid_score_secondary              no
+dock3.5_score_secondary                no
+continuous_score_secondary             no
+footprint_similarity_score_secondary   no
+pharmacophore_score_secondary          no
+descriptor_score_secondary             no
+gbsa_zou_score_secondary               no
+gbsa_hawkins_score_secondary           no
+SASA_score_secondary                   no
+amber_score_secondary                  no
+minimize_ligand                        yes
+minimize_anchor                        yes
+minimize_flexible_growth               yes
+use_advanced_simplex_parameters        no
+simplex_max_cycles                     1
+simplex_score_converge                 0.1
+simplex_cycle_converge                 1.0
+simplex_trans_step                     1.0
+simplex_rot_step                       0.1
+simplex_tors_step                      10.0
+simplex_anchor_max_iterations          500
+simplex_grow_max_iterations            500
+simplex_grow_tors_premin_iterations    0
+simplex_random_seed                    0
+simplex_restraint_min                  no
+atom_model                             all
+vdw_defn_file                          @PARM@/vdw_AMBER_parm99.defn
+flex_defn_file                         @PARM@/flex.defn
+flex_drive_file                        @PARM@/flex_drive.tbl
+ligand_outfile_prefix                  out
+write_mol_solvation                    no
+write_orientations                     no
+num_final_scored_poses                 10
+write_conformations                    yes
+cluster_conformations                  yes
+num_preclustered_conformers            1000
+cluster_rmsd_threshold                 2.0
+rank_ligands                           no
+DOCK
+"$B/dock6" -i dock.in </dev/null >dock.log 2>&1
+[ -s out_scored.mol2 ] || { echo "$INST: dock6 produced no poses" >&2; exit 9; }
+echo "$INST ok spheres=$NSPH poses=$(grep -c '@<TRIPOS>MOLECULE' out_scored.mol2)"
+# The grids are large and reproducible from the inputs; keep the poses only.
+rm -f grid.nrg grid.bmp rec.ms
