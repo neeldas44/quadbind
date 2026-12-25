@@ -953,6 +953,88 @@ and 43 instances**. The difference is bookkeeping in the older figure, not loss
 `3-metal` batch (`2MCC`, `2MCO`, `7QVQ` x4 and `8IJC`), which is why the batch
 column cannot be used to count them.
 
+## The three results that are about the field, not the league table
+
+Added 25 December, from `analyse.py`. The per-arm tables say which program
+scored highest. These say what is actually wrong, and they are the results the
+paper should lead on.
+
+### Scoring is the bottleneck, not sampling
+
+Best-of-10 is what the search **found**. Top-1 is what the scoring function
+**ranked**. The gap between them is a pose the program already had in hand and
+then put second or worse.
+
+| arm | top-1 | best-of-10 | found but misranked | ranked first, of those found |
+|---|---:|---:|---:|---:|
+| Glide SP | 20.8% | 44.4% | 23.6% | **46.8%** |
+| Glide SP+NA | 20.2% | 43.3% | 23.0% | 46.8% |
+| Glide XP | 16.8% | 33.7% | 16.8% | 50.0% |
+| Glide XP+NA | 19.0% | 32.6% | 13.6% | 58.3% |
+| RxDock | 15.5% | 48.1% | **32.5%** | **32.3%** |
+| Vina | 11.5% | 29.5% | 18.0% | 39.0% |
+| Vinardo | 14.0% | 32.0% | 18.0% | 43.8% |
+| Vina, tight | 9.0% | 27.5% | 18.5% | 32.7% |
+| Vinardo, tight | 10.0% | 31.0% | 21.0% | 32.3% |
+
+**No program ranks first more than 58% of the poses it already generated, and
+the best overall performer ranks 46.8%.** RxDock is the extreme case: it
+generates a correct pose for nearly half the benchmark and ranks it first for
+one complex in six. On this evidence the limiting step for quadruplex docking
+is the scoring function, not the search, and a paper that reports only top-1
+rates cannot tell the two apart.
+
+This also reframes the SP-versus-RxDock tie. They are tied on best-of-10
+because both searches are comparably good; SP's top-1 advantage is its function
+ranking better, and RxDock's best-of-10 edge is its search finding more. Those
+are different claims about different components.
+
+### A third of the benchmark defeats every program
+
+Counting the four independent programs -- Glide SP, RxDock, Vina, Vinardo; the
++NA and tight arms are the same programs under a different setting and counting
+them would weight Glide and Smina twice over and call it agreement:
+
+| solved by, best-of-10 | instances | share |
+|---|---:|---:|
+| 4 of 4 | 20 | 9.7% |
+| 3 of 4 | 32 | 15.5% |
+| 2 of 4 | 42 | 20.4% |
+| 1 of 4 | 41 | 19.9% |
+| **none** | **71** | **34.5%** |
+
+**71 of 206 complexes are not solved by any of the four, even allowing
+best-of-10.** Only 20 are solved by all four. The difficulty is therefore a
+property of the complexes rather than of the software, which is the argument
+for a curated structural benchmark existing at all: these 71 are a defined,
+reusable hard set, and no amount of choosing between the current programs
+addresses them.
+
+### The programs disagree usefully, and nothing can exploit it
+
+On the 173 instances all four answered:
+
+| | top-1 | best-of-10 |
+|---|---:|---:|
+| Glide SP | 21.4% | 44.5% |
+| RxDock | 15.6% | 46.8% |
+| Vina | 11.6% | 28.9% |
+| Vinardo | 15.0% | 32.9% |
+| **any of the four** | **39.3%** | **66.5%** |
+
+The union is **17.9 points above the best single program at top-1** and 19.7
+above it at best-of-10. So the right answer is present in some program's top
+pose for two complexes in five, against one in five for the best single
+program, and the information is spread across programs rather than concentrated
+in the best one.
+
+**But nothing available can extract it.** A 3-of-4 majority at top-1 is correct
+for 13 of 173 instances, 7.5% -- far worse than Glide SP alone, because the
+programs agree mostly when they are all wrong. The union figure is an oracle:
+it requires knowing which program to believe for each complex, which is the
+problem itself. Reported here as the size of the prize and an explicit negative
+result on naive consensus, not as a method.
+
 ## What is not settled
 
 - 43 metal instances across 21 entries are in this run, of which **28 now pass

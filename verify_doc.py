@@ -20,6 +20,7 @@ import csv, re, sys, collections
 from math import comb
 
 DOC = "RESULTS.md"
+PAPER = "PAPER.md"
 TABLE = "pose_rmsd.tsv"
 PASSES = ["replicates/pose_rmsd.rep1.tsv", "replicates/pose_rmsd.rep2.tsv",
           "replicates/pose_rmsd.rep3.tsv"]
@@ -139,11 +140,13 @@ class Check:
             self.bad.append("%s: row triples %s, data %s\n    %s"
                             % (what, got, [list(e) for e in expect], line.strip()))
 
+    name = DOC            # which document self.doc currently holds, for messages
+
     def text(self, what, needle):
         if needle in self.doc:
             self.ok += 1
         else:
-            self.bad.append("%s: RESULTS.md does not contain %r" % (what, needle))
+            self.bad.append("%s: %s does not contain %r" % (what, self.name, needle))
 
 
 def run(c):
@@ -314,6 +317,48 @@ def run(c):
     c.text("rows three distinct", "| **three distinct values** | **%d** |" % three)
     npass = len({r["instance"] for r in pr[0]["vina"]})   # 200 scored, not 204 docked
     c.text("unstable instance share", "(%.1f%%)" % (100.0 * len(unstable) / npass))
+
+    # 9. PAPER.md. The manuscript is the deliverable, so its figures are checked
+    # against the same data as the document they came from. Only the numbers the
+    # paper actually prints are checked; its outlines are prose.
+    c.doc = open(PAPER, encoding="utf-8").read()
+    c.name = PAPER
+    PNAMES = {"sp": "| Glide | SP |", "sp_na": "| Glide | SP + nucleic-acid mode |",
+              "xp": "| Glide | XP |", "xp_na": "| Glide | XP + nucleic-acid mode |",
+              "default": "| RxDock | default |", "vinardo": "| smina | Vinardo |",
+              "vinardo_tight": "| smina | Vinardo, Glide's box |",
+              "vina": "| smina | Vina |",
+              "vina_tight": "| smina | Vina, Glide's box |"}
+    for arm, prefix in PNAMES.items():
+        v = arms[arm]
+        c.rates("paper headline " + arm, prefix,
+                [rate(v, "hit_top1"), rate(v, "hit_best")])
+    best_t1 = max((rate(v, "hit_top1"), a) for a, v in arms.items())
+    best_bn = max((rate(v, "hit_best"), a) for a, v in arms.items())
+    c.text("paper best top-1", "top-1 pose recovery is **%.1f%%**" % best_t1[0])
+    c.text("paper best best-10", "best-of-10 recovery **%.1f%%**" % best_bn[0])
+    ranked = max(100.0 * sum(1 for x in v.values() if False) for v in [{}]) if False else None
+    rank_share = {a: 100.0 * sum(1 for r in v if r["hit_top1"] == "1")
+                  / max(1, sum(1 for r in v if r["hit_best"] == "1"))
+                  for a, v in arms.items()}
+    c.text("paper ranking ceiling",
+           "more than %.0f%% of the correct" % max(rank_share.values()))
+    INDEP = ["sp", "default", "vina", "vinardo"]
+    ins = sorted(arms["default"], key=lambda r: r["instance"])
+    solved = {}
+    for r in ins:
+        i = r["instance"]
+        solved[i] = sum(1 for a in INDEP
+                        if any(x["instance"] == i and x["hit_best"] == "1"
+                               for x in arms[a]))
+    unsolved = sum(1 for v in solved.values() if v == 0)
+    allfour = sum(1 for v in solved.values() if v == len(INDEP))
+    c.text("paper unsolved share",
+           "**%d of %d instances (%.1f%%) are not" % (unsolved, len(solved),
+                                                      100.0*unsolved/len(solved)))
+    c.text("paper solved-by-all", "only %d (%.1f%%) by all four"
+           % (allfour, 100.0*allfour/len(solved)))
+    c.text("paper unstable share", "19 of 200\n  instances (9.5%)")
 
     c.skipped = [
         "anything sourced from a run log rather than a scored table: pose counts,"
