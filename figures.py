@@ -29,6 +29,24 @@ GREY = "#9aa0a6"
 FOUND = "#b8c4d9"   # best-of-10: what the search found
 RANKED = "#2b4a7d"  # top-1: what the function ranked first
 
+# Figures are laid out at their FINAL printed size, not at a comfortable screen
+# size, because what a journal reduces is the whole drawing: type included. A
+# font-size of f user units prints at f * (print width in pt) / (viewBox width)
+# pt, so only the ratio matters and scaling the finished SVG cannot rescue it.
+# At a 170 mm double column the canvas must be CANVAS units wide for the
+# smallest 9-unit label to reach MIN_PT. An earlier draft drew fig1 900 wide and
+# its labels would have printed at 4.8 pt.
+PRINT_MM = 170.0          # journal double-column width
+HEAD = 12                 # headers start at the canvas edge, not the plot's
+MIN_PT = 7.5              # smallest label, at that width
+MIN_UNITS = 9             # the smallest font-size used below
+CANVAS = int(MIN_UNITS * (PRINT_MM / 25.4 * 72) / MIN_PT)   # 578
+
+
+def printed_pt(units, canvas=None):
+    """What a font-size of `units` prints at, at PRINT_MM wide."""
+    return units * (PRINT_MM / 25.4 * 72) / (canvas or CANVAS)
+
 
 def esc(t):
     return (str(t).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
@@ -39,6 +57,7 @@ class Svg(object):
 
     def __init__(self, w, h):
         self.w, self.h, self.p = w, h, []
+        self.over = []          # text estimated to fall outside the canvas
 
     def rect(self, x, y, w, h, fill, title=None):
         # A zero-or-negative width rect is dropped: SVG renders it as nothing
@@ -54,12 +73,27 @@ class Svg(object):
         self.p.append('<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="%s" stroke-width="%.2f"%s/>'
                       % (x1, y1, x2, y2, stroke, width, d))
 
+    # Helvetica averages about this fraction of the em across mixed-case text;
+    # bold is wider. Only an estimate, so the guard is a safety margin, not a
+    # layout engine -- it exists to catch a title running off the page.
+    EM = {"normal": 0.52, "bold": 0.57}
+
     def text(self, x, y, s, size=11, anchor="start", fill=INK, weight="normal"):
+        run = len(s) * size * self.EM[weight]
+        left = x if anchor == "start" else (x - run if anchor == "end" else x - run / 2.0)
+        if left < -1 or left + run > self.w + 1:
+            self.over.append((s[:40], round(left), round(left + run), self.w))
         self.p.append('<text x="%.2f" y="%.2f" font-family="Helvetica,Arial,sans-serif" '
                       'font-size="%d" text-anchor="%s" fill="%s" font-weight="%s">%s</text>'
                       % (x, y, size, anchor, fill, weight, esc(s)))
 
     def save(self, path):
+        if self.over:
+            raise SystemExit(
+                "%s: %d text run(s) fall outside the %d-unit canvas:\n  %s"
+                % (path, len(self.over), self.w,
+                   "\n  ".join("%r spans %d..%d" % (t, a, b)
+                                for t, a, b, _ in self.over)))
         body = "\n".join(self.p)
         doc = ('<?xml version="1.0" encoding="UTF-8"?>\n'
                '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" '
@@ -94,16 +128,16 @@ def fig1(by, path="fig1.svg"):
     """Top-1 against best-of-10, one row per arm. The gap IS the lead result."""
     arms = sorted(by, key=lambda k: -rate(by[k], "hit_best"))
     L, R, T = 150, 210, 74   # R holds the fixed right-hand column, so it is wide
-    rowh, gap = 30, 10
+    rowh, gap = 24, 8
     h = T + len(arms) * (rowh + gap) + 64
-    w = 900
+    w = CANVAS
     s = Svg(w, h)
     plotw = w - L - R
-    s.text(L, 26, "Figure 1. What the search finds, and what the function ranks first",
+    s.text(HEAD, 26, "Figure 1. What the search finds, and what the function ranks first",
            size=13, weight="bold")
-    s.text(L, 46, "Pale bar: a correct pose among the ten generated. Dark bar: that pose ranked first.",
+    s.text(HEAD, 46, "Pale bar: a correct pose among the ten generated. Dark bar: that pose ranked first.",
            size=10, fill="#555")
-    s.text(L, 60, "The unfilled remainder of each bar is accuracy lost at the ranking step alone.",
+    s.text(HEAD, 60, "The unfilled remainder of each bar is accuracy lost at the ranking step alone.",
            size=10, fill="#555")
     for pct in range(0, 51, 10):
         x = L + plotw * pct / 50.0
@@ -124,7 +158,7 @@ def fig1(by, path="fig1.svg"):
                "ranks %.0f%% of what it finds" % (100.0 * t / b if b else 0),
                size=9, fill="#555")
         y += rowh + gap
-    s.text(L, h - 14, "n = 178 to 206 per arm; each arm scored only on the instances it answered.",
+    s.text(HEAD, h - 14, "n = 178 to 206 per arm; each arm scored only on the instances it answered.",
            size=9, fill="#777")
     return s.save(path)
 
@@ -134,7 +168,7 @@ def fig2(by, path="fig2.svg"):
     common = set.intersection(*[{r["instance"] for r in by[k]} for k in INDEP])
     hit = {k: {r["instance"] for r in by[k] if r["hit_best"] == "1"} for k in INDEP}
     dist = collections.Counter(sum(1 for k in INDEP if i in hit[k]) for i in common)
-    w, h = 760, 410
+    w, h = CANVAS, 410
     L, B, T = 70, 300, 80
     s = Svg(w, h)
     s.text(L - 10, 26, "Figure 2. Agreement on the hard cases, five independent programs",
@@ -171,16 +205,16 @@ def fig3(by, flagged, path="fig3.svg"):
     """Clean against flagged, best-of-10. Glide SP is the outlier."""
     arms = sorted(by, key=lambda k: -rate([r for r in by[k]
                                            if r["instance"] not in flagged], "hit_best"))
-    w = 760
-    L, T, rowh, gap = 150, 78, 24, 14
+    w = CANVAS
+    L, T, rowh, gap = 150, 78, 22, 12
     h = T + len(arms) * (rowh + gap) + 60
     s = Svg(w, h)
     plotw = w - L - 70
-    s.text(L, 26, "Figure 3. Flagged complexes cost Glide SP 29 points and cost most arms nothing",
+    s.text(HEAD, 26, "Figure 3. Flagged complexes cost Glide SP 29 points, most arms nothing",
            size=13, weight="bold")
-    s.text(L, 46, "Best-of-10 recovery on clean complexes (upper) against flagged ones (lower).",
+    s.text(HEAD, 46, "Best-of-10 recovery on clean complexes (upper) against flagged ones (lower).",
            size=10, fill="#555")
-    s.text(L, 60, "Flags are metal, no channel cation, ambiguous reference, assembly, multi-position, covalent.",
+    s.text(HEAD, 60, "Flags are metal, no channel cation, ambiguous reference, assembly, multi-position, covalent.",
            size=10, fill="#555")
     y = T
     for k in arms:
@@ -193,7 +227,7 @@ def fig3(by, flagged, path="fig3.svg"):
         s.text(L + max(plotw * rc / 60.0, plotw * rf / 60.0) + 6, y + 16,
                "%.0f / %.0f" % (rc, rf), size=9, fill="#555")
         y += rowh + gap
-    s.text(L, h - 14, "Left number clean, right flagged. A negative drop means the arm did better on flagged complexes.",
+    s.text(HEAD, h - 14, "Left number clean, right flagged. A negative drop means the arm did better on flagged complexes.",
            size=9, fill="#777")
     return s.save(path)
 
@@ -212,6 +246,11 @@ def _selftest():
     t = Svg(10, 10)
     t.rect(0, 0, 1, 1, "#000", "a <b> & c")
     assert "<title>a &lt;b&gt; &amp; c</title>" in t.p[0], t.p[0]
+    # The whole point of CANVAS: the smallest label must survive the reduction
+    # to a journal column. Guard the arithmetic, not just the drawing.
+    assert abs(printed_pt(MIN_UNITS) - MIN_PT) < 0.1, printed_pt(MIN_UNITS)
+    assert printed_pt(MIN_UNITS, 900) < 5.0, "the old 900-wide canvas was illegible"
+    assert CANVAS == 578, CANVAS
     print("self-test ok")
 
 

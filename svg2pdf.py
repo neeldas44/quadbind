@@ -20,6 +20,11 @@ import tempfile
 
 FIGS = ["fig1", "fig2", "fig3"]
 PX_TO_PT = 0.75
+# Emit at the width the figures were laid out for (figures.CANVAS), so the
+# journal places them 1:1 and nothing reduces the type below MIN_PT. Printing
+# at the SVG's nominal px size instead would hand over a 153 mm figure that
+# then gets scaled, which is exactly the trap this pipeline exists to avoid.
+PRINT_MM = 170.0
 
 CHROMES = [
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
@@ -45,16 +50,23 @@ def size_of(svg):
     return out[0], out[1]
 
 
-def wrap(svg):
-    """An HTML page whose printed page IS the artwork."""
+def page_pt(svg):
+    """Page size in points: PRINT_MM wide, the artwork's own aspect ratio."""
     w, h = size_of(svg)
+    wpt = PRINT_MM / 25.4 * 72
+    return wpt, wpt * h / w
+
+
+def wrap(svg):
+    """An HTML page whose printed page IS the artwork, at PRINT_MM wide."""
+    wpt, hpt = page_pt(svg)
     # Chrome rounds the page box down, which clips the last device pixel of a
     # full-bleed drawing; the 1pt pad is cheaper than a clipped axis rule.
     return ("<!DOCTYPE html><meta charset=utf-8><style>"
             "@page{size:%.2fpt %.2fpt;margin:0}"
             "html,body{margin:0;padding:0}"
-            "svg{display:block}"
-            "</style>%s" % (w * PX_TO_PT + 1, h * PX_TO_PT + 1, svg))
+            "svg{display:block;width:100%%;height:auto}"
+            "</style>%s" % (wpt + 1, hpt + 1, svg))
 
 
 def convert(stem):
@@ -75,17 +87,21 @@ def convert(stem):
     blob = open(out, "rb").read()
     if not blob.startswith(b"%PDF"):
         raise SystemExit("%s: output is not a PDF" % stem)
-    w, h = size_of(svg)
-    return out, len(blob), b"/Font" in blob, w * PX_TO_PT, h * PX_TO_PT
+    wpt, hpt = page_pt(svg)
+    return out, len(blob), b"/Font" in blob, wpt, hpt
 
 
 def _selftest():
     s = '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="578" viewBox="0 0 900 578">x</svg>'
     assert size_of(s) == (900.0, 578.0), size_of(s)
     page = wrap(s)
-    # 900 px is 675 pt; the pad keeps a full-bleed edge from being clipped.
-    assert "size:676.00pt 434.50pt" in page, page[:200]
+    wpt, hpt = page_pt(s)
+    # 170 mm is 481.9 pt, whatever the SVG's nominal px size says.
+    assert abs(wpt - 481.89) < 0.1, wpt
+    assert abs(hpt - 481.89 * 578 / 900.0) < 0.1, hpt
+    assert "size:482.89pt" in page, page[:200]
     assert "margin:0" in page
+    assert "width:100%" in page, "the artwork must fill the page, not sit at nominal size"
     # the artwork must survive into the page verbatim
     assert s in page
     print("svg2pdf self-test ok")
