@@ -1,6 +1,6 @@
 # QuadBind: a curated structural benchmark shows that quadruplex docking loses more accuracy to scoring than to any choice of program
 
-**Draft 1, 25 December 2026.** Numbers in this draft are generated from
+**Draft 2, 26 December 2026.** Numbers in this draft are generated from
 `pose_rmsd.tsv` and checked by `python3 verify_doc.py`; none is typed by hand.
 Author list, affiliations and acknowledgements are deliberately left blank.
 
@@ -39,8 +39,9 @@ and the best best-of-10 recovery **48.1%** (RxDock); at top-1, **eight of the
 eleven cannot be separated from the leader**. The gap between the two is the result:
 **no setting ranks first more than 58.3% of the correct poses it generated, and
 the two best rank 46.8% and 32.3%.** This confirms and quantifies the 2021
-inference on a set 26 times larger, across 123 quadruplexes rather than one. **64 of 206 complexes (31.1%) are solved by no program even at
-best-of-10**, while the union of the five programs' top poses is correct for
+inference on a set 26 times larger, across 62 distinct quadruplex sequences
+in 123 PDB entries rather than a single quadruplex. **64 of 206 instances
+(31.1%) are solved by no program even at best-of-10**, while the union of the five programs' top poses is correct for
 44.3% against 22.2% for the best single program — information that no majority
 vote recovers (13.2%).
 
@@ -115,7 +116,7 @@ identically, and re-dock them under eleven settings of five programs. Against th
 | | Dickerhoff et al. 2021 | this work |
 |---|---|---|
 | binding instances | 8 | **206** |
-| distinct quadruplexes | 1 (MycG4) | **123 PDB entries** |
+| distinct quadruplexes | 1 (MycG4) | **62** (in 123 PDB entries) |
 | distinct ligands | 4 | **77** |
 | topologies | parallel only | parallel, hybrid and antiparallel all presentⁱ |
 | experimental method | NMR, first model | X-ray and NMR |
@@ -123,10 +124,10 @@ identically, and re-dock them under eleven settings of five programs. Against th
 | statistical test | none | paired exact binomial |
 | replicate runs | triplicate (Vina only) | three passes, all stochastic arms |
 
-ⁱ By PDB entry title, at least 25 parallel, 15 hybrid and 2 antiparallel. The
-remaining 81 entries name no topology in their title and we did not annotate
-topology systematically, so we can report that all three classes are
-represented but not a per-topology success rate (see Limitations).
+ⁱ By PDB entry title, 43 of the 123 entries name a topology — all three
+classes among them — and the remaining 80 name none; the counting rule is in
+Limitations. We did not annotate topology systematically, so we can report
+that all three classes are represented but not a per-topology success rate.
 
 Our purpose is not to overturn the 2021 conclusion. It is the opposite: we find
 that the central inference **holds**, and we report it as a confirmation. What
@@ -282,10 +283,13 @@ attempted and abandoned: it ran 8208 s and produced no pose, failing with
 
 Pose recovery is symmetry-corrected heavy-atom RMSD to the deposited ligand,
 computed in place — no superposition — with OpenBabel `obrms` [13]. A pose counts
-as recovered below 2.0 Å. That threshold is a convention, not a measurement:
-it is the one the prior quadruplex evaluation used, and we keep it for
-comparability while reporting the full RMSD distribution so a reader applying
-a different cut can recompute every rate. For 11 instances whose ligand has a symmetry axis
+as recovered below 2.0 Å. That threshold is a convention, not a measurement.
+It is the general docking convention, and it is **stricter than the 2.5 Å the
+prior quadruplex evaluation used**, so our rates are not directly comparable
+with theirs and are conservative against them. We keep the stricter value
+rather than theirs because 2.0 Å is what the wider pose-prediction literature
+reports, and we give the full RMSD distribution so a reader applying either cut
+can recompute every rate. For 11 instances whose ligand has a symmetry axis
 that makes 2.0 Å unreasonably strict the cutoff is raised, by a rule fixed in
 advance of scoring.
 
@@ -422,7 +426,8 @@ one such verdict is explicitly withdrawn in §3.5.
 | smina | Vina, Glide's box | 200 | 9.0% | 27.5% |
 
 **At top-1 the table is barely a ranking at all.** Eight of the eleven settings —
-Glide SP itself and seven others — cannot be told apart at top-1: SP+NA (13:12, p = 1.000), XP (19:12,
+Glide SP itself and seven others — cannot be told apart at top-1:
+SP+NA (13:12, p = 1.000), XP (19:12,
 p = 0.281), XP+NA (20:17, p = 0.743), RxDock (27:17, p = 0.174), both DOCK 6
 arms (19:14, p = 0.487; 24:15, p = 0.200) and Vinardo (26:15, p = 0.117). Only
 the three weakest Smina arms are separable. A reader choosing a program for
@@ -620,7 +625,8 @@ from the leader at top-1. This is worth stating plainly because the literature d
 state it: papers report the program they used and its success rate, and a
 reader infers that the choice mattered. On this benchmark, for top-1 pose
 recovery, the choice among Glide SP, Glide SP+NA, Glide XP, Glide XP+NA, RxDock,
-Vinardo and either DOCK 6 arm is not supported by the data. Two settings that *are* distinguishable
+Vinardo and either DOCK 6 arm is not supported by the data. Two settings that
+*are* distinguishable
 are worth noting for opposite reasons: Glide XP is significantly **worse** than
 Glide SP on best-of-10 despite being the more expensive and nominally more
 accurate mode, and Glide's `NUCLEIC_ACID_MODE` — the only setting in the study
@@ -629,8 +635,10 @@ designed for this target class — changes nothing at all.
 Our per-program figures are broadly consistent with the 2021 study where they
 overlap, within what eight complexes can resolve. Their Glide SP top-1 was
 12.5% against our 20.8%, their RxDock 25% against our 15.5%, their Vina 12.5%
-against our 11.5%; at n = 8, one complex is 12.5 points, so none of these
-differences is meaningful. DOCK 6, the best performer in their study, does not win the large one. Their
+against our 11.5%. Their figures are at 2.5 Å and ours at 2.0 Å, so ours are
+the stricter measurement; and at n = 8 one complex is 12.5 points, so none of
+these differences is meaningful either way. DOCK 6, the best performer in
+their study, does not win the large one. Their
 DOCK 6 top-1 was 37.5% against our 18.1% — again two complexes at their size,
 and not resolvable — but the *ranking* claim does not survive the larger set:
 here DOCK 6 lands mid-table, and at best-of-10 it is separable from both

@@ -404,6 +404,29 @@ def run(c):
         tot = sorted(int(a) + int(b) for a, b in pairs)
         c.text("paper discordant range",
                "the discordant counts being %d\u2013%d" % (tot[0], tot[-1]))
+    # Two descriptors of the SET, each stated in two places (abstract and the
+    # comparison table; the topology footnote and limitation 11), so each can
+    # drift in one place only -- which is how "twenty" and "42" survived. Both
+    # are derived from triage.tsv against the scored entries.
+    import csv as _csv
+    _scored = {r["instance"].split("_")[0] for r in rs}
+    _tri = list(_csv.DictReader(open("triage.tsv", encoding="utf-8"), delimiter="\t"))
+    _seqs, _topo = set(), 0
+    for _r in _tri:
+        _pid = (_r.get("pdb_id") or "").upper()
+        if _pid not in _scored:
+            continue
+        _s = (_r.get("sequences") or "").strip().upper()
+        if _s:
+            _seqs.add(tuple(sorted({x.strip() for x in _s.replace(";", ",").split(",")
+                                    if x.strip()})))
+        # the rule limitation 11 states: a named class, or 2MB3's (3+1) notation
+        if re.search(r"parallel|hybrid|\(3\+1\)", _r.get("title") or "", re.I):
+            _topo += 1
+    c.text("paper distinct sequences", "**%d** (in %d PDB entries)" % (len(_seqs), len(_scored)))
+    c.text("paper topology named", "a topology for only %d of" % _topo)
+    c.text("paper topology unnamed", "the remaining %d name none" % (len(_scored) - _topo))
+
     c.text("paper comparison count",
            "%s\np-values are reported without multiplicity correction"
            % NUMWORD.get(len(re.findall(r"p = [0-9.]+", paper)),
