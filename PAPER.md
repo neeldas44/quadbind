@@ -7,45 +7,49 @@ Author list, affiliations and acknowledgements are deliberately left blank.
 Target: *Briefings in Bioinformatics*; alternatives JCIM, *Biophysical Journal*,
 JCTC, *Structure*.
 
+**Title still to settle.** "Limited by scoring, not sampling" is the 2021
+framing and the ceiling result in §3.2 supports the first half: no setting
+converts more than 58.3% of its own successful sampling into a first-ranked
+pose, and RxDock alone discards more accuracy that way (32.5 points) than the
+whole spread between the best and worst search in the study (20.6 points). The
+second half is harder to defend. Thirty-one per cent of the set is never found
+by any program even at best-of-10, which is a sampling failure by definition,
+and DOCK 6 is sampling-limited outright — it ranks better than Glide SP and
+still lands mid-table because it finds less. A reviewer will raise this. The
+safer wording keeps the comparative claim and drops the absolute one, e.g.
+"...shows that quadruplex docking loses more accuracy to scoring than to any
+choice of program", which is exactly what the 32.5-against-20.6 comparison
+licenses.
+
 ---
 
 ## Abstract
 
-*(~260 words; written last, revised first.)*
-
-G-quadruplexes are an established drug target, and essentially every reported
-quadruplex ligand has been posed, rationalised or designed with molecular
-docking. The programs doing that work were parameterised on protein–ligand
-complexes. The one systematic test of them on quadruplexes
-[Dickerhoff et al., *Int. J. Mol. Sci.* **2021**, 22, 10801] used eight
-complexes of a single quadruplex, concluded that accuracy is limited by
-scoring rather than sampling, and called for a larger set. We assembled
-**QuadBind**, a curated set of **206 quadruplex–ligand binding instances from
-123 PDB entries covering 77 distinct ligands**, prepared uniformly and
-re-docked with five programs under eleven parameter settings: Glide SP and XP
-with and without nucleic-acid mode, RxDock, AutoDock Vina and Vinardo in two
-search volumes, and DOCK 6 under its grid score and a Hawkins GB/SA rescore.
+Most reported G-quadruplex ligands have been posed or designed by molecular
+docking, using programs parameterised on protein–ligand complexes. The one
+systematic test of those programs on quadruplexes [Dickerhoff et al., *Int. J.
+Mol. Sci.* **2021**, 22, 10801] used eight complexes of a single quadruplex,
+concluded that accuracy is limited by scoring rather than sampling, and called
+for a larger set. We assembled **QuadBind**: **206 quadruplex–ligand binding
+instances from 123 PDB entries covering 77 distinct ligands**, prepared
+uniformly and re-docked under eleven settings of five programs (Glide SP and XP
+± nucleic-acid mode, RxDock, Vina and Vinardo in two search volumes, DOCK 6
+grid score and a Hawkins GB/SA rescore).
 
 All eleven perform poorly. The best top-1 pose recovery is **20.8%** (Glide SP)
 and the best best-of-10 recovery **48.1%** (RxDock); at top-1, **eight of the
-eleven settings cannot be separated from the leader** on paired tests. The
-informative result is the gap between the two metrics: **no setting ranks first
-more than 58.3% of the correct poses it generated, and the two best settings
-rank 46.8% and 32.3%.** RxDock alone discards 32.5 points of benchmark accuracy
-by mis-ranking poses it had already found — more than the entire 20.6-point
-spread between the best and worst search in the study. This **confirms and
-quantifies** the 2021 inference on a set 26 times larger, across 123
-quadruplexes rather than one, and supplies the statistical test the earlier
-counts could not support. Consistent with this, **64 of 206 complexes (31.1%)
-are not solved by any program even at best-of-10**, while the union of the five
-programs' top poses is correct for 44.3% against 22.2% for the best single
-program — information that no majority vote recovers (13.2%).
+eleven cannot be separated from the leader**. The gap between the two is the result:
+**no setting ranks first more than 58.3% of the correct poses it generated, and
+the two best rank 46.8% and 32.3%.** This confirms and quantifies the 2021
+inference on a set 26 times larger, across 123 quadruplexes rather than one. **64 of 206 complexes (31.1%) are solved by no program even at
+best-of-10**, while the union of the five programs' top poses is correct for
+44.3% against 22.2% for the best single program — information that no majority
+vote recovers (13.2%).
 
-Two further results. DOCK 6, the best performer in the 2021 study, places
-**mid-table** here; its GB/SA rescoring shows no detectable effect (p = 0.263),
-and we distinguish that from the GB/SA-driven *search* the earlier work used.
-And Vina-family results are **not reproducible per complex** across identical
-re-runs, while Glide and RxDock are exactly reproducible.
+DOCK 6, the best performer in 2021, places **mid-table** here, and GB/SA
+rescoring of its poses — the remedy this analysis points to — shows **no
+detectable effect** (p = 0.263). Vina-family results are **not reproducible per
+complex** across identical re-runs; Glide and RxDock are.
 
 ---
 
@@ -839,17 +843,22 @@ mismatch.
 
 ## Writing notes, not for the manuscript
 
-- Abstract, introduction, methods, results, discussion and limitations are all
-  drafted. Remaining prose work is the reference list and the biology framing
-  in the first two paragraphs of §1.
+- All sections are drafted, the reference list is complete and cited from the
+  text, and the three figures exist. The abstract is 275 words; check it against each
+  target journal's limit before submitting.
 - **The framing changed on 25 December.** The abstract originally claimed no
   systematic test of quadruplex docking existed. One does: Dickerhoff et al.
   2021, which reached our central conclusion on eight complexes and explicitly
   called for a larger set. The paper now presents itself as the confirmation
   and quantification of that result, which is what it is. Do not reintroduce a
   novelty claim for the sampling-versus-scoring finding.
-- Figures not yet made. The three that matter: (1) top-1 vs best-of-10 per arm,
-  as a slope chart, which is the scoring-vs-sampling result in one picture;
-  (2) the solved-by-k histogram; (3) clean vs flagged per arm.
+- Figures are made, by `figures.py`, from the scored tables. Do not edit an
+  SVG by hand; change the script and re-run. A fourth figure worth considering
+  if a reviewer asks: per-instance RMSD for the 64-instance hard set.
+- **Open question for the authors, not resolved here:** the title says "limited
+  by scoring, not sampling". The ceiling result supports the first half, but
+  31% of the set is never found by any program at best-of-10, which is a
+  sampling failure, and DOCK 6 is sampling-limited outright. See the note below
+  the title.
 - Every number here is reproduced by `verify_doc.py`. Do not hand-edit a figure
   in this file; change the data or the script and re-run.
