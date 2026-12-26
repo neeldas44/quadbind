@@ -55,11 +55,11 @@ G-quadruplexes are four-stranded nucleic acid structures formed by stacked
 guanine tetrads and stabilised by monovalent cations held in a central channel.
 They occur in telomeric repeats and in the promoters of oncogenes including
 *MYC*, *KIT* and *BCL2*, and the case for targeting them pharmacologically is
-now two decades old. Several hundred quadruplex-binding small molecules have
+now two decades old [1]. Several hundred quadruplex-binding small molecules have
 been reported, and the structural basis for that binding is, in the great
 majority of cases, a docked model rather than an experimental structure: the
 Protein Data Bank holds on the order of a hundred quadruplex–ligand complexes
-against a ligand literature an order of magnitude larger.
+against a ligand literature an order of magnitude larger [2].
 
 The docking programs that produce those models were built and calibrated for
 protein–ligand complexes, and a quadruplex differs from a protein pocket in
@@ -79,7 +79,7 @@ application domain.
 ### What has already been established
 
 The question has been asked once, carefully. Dickerhoff, Warnecke, Wang, Deng
-and Yang [*Int. J. Mol. Sci.* **2021**, 22, 10801] performed what they describe
+and Yang [3] performed what they describe
 as the first systematic evaluation of docking for quadruplex–ligand pose
 prediction, testing AutoDock Vina, DOCK 6, Glide and RxDock. Their conclusions
 were that top-1 accuracy is low, that DOCK 6 performed best, that the
@@ -209,10 +209,10 @@ Eleven arms, five programs:
 
 | program | arms |
 |---|---|
-| Glide (2025-3) | SP, SP + `NUCLEIC_ACID_MODE`, XP, XP + `NUCLEIC_ACID_MODE` |
-| RxDock (2013.1.1) | default |
-| smina / AutoDock Vina 1.1.2 lineage | Vina and Vinardo scoring, in two search volumes |
-| DOCK 6 (6.13.1) | grid score; Hawkins GB/SA rescore of those poses |
+| Glide (2025-3) [4,5] | SP, SP + `NUCLEIC_ACID_MODE`, XP, XP + `NUCLEIC_ACID_MODE` |
+| RxDock (2013.1.1) [6] | default |
+| smina / AutoDock Vina 1.1.2 lineage [7–9] | Vina and Vinardo scoring, in two search volumes |
+| DOCK 6 (6.13.1) [10] | grid score; Hawkins GB/SA rescore of those poses |
 
 Ten poses per ligand in every arm, so top-1 and best-of-10 are comparable
 across programs. Grid and cavity definitions are centred on the reference
@@ -236,7 +236,7 @@ margin, `grid` at 0.3 Å spacing with a distance-dependent dielectric
 An instance is attempted only if `sphere_selector` returns at least five
 spheres.
 
-*Charges.* Partial charges are EEM, assigned by OpenBabel. This is not a
+*Charges.* Partial charges are EEM [11], assigned by OpenBabel [13]. This is not a
 preference: of the models available, Gasteiger and MMFF94 each convert **zero**
 molecules for these receptors, and `ambcc` is not an OpenBabel model at all.
 EEM is the only one that works on the full set, and it is checked rather than
@@ -251,7 +251,7 @@ here.
 
 *The GB/SA arm is a rescore, not a search.* It re-ranks the grid arm's ten
 poses rigidly — `conformer_search_type rigid`, `orient_ligand no`,
-`minimize_ligand no` — under the Hawkins GB/SA score (solvent dielectric 78.5,
+`minimize_ligand no` — under the Hawkins GB/SA score [12] (solvent dielectric 78.5,
 GB offset 0.09, no salt screen). It therefore shares a pose set with the grid
 arm, and **best-of-10 is identical between the two arms by construction**, so
 only top-1 carries information. That identity was checked as an invariant and
@@ -271,7 +271,7 @@ attempted and abandoned: it ran 8208 s and produced no pose, failing with
 ### 2.4 Scoring
 
 Pose recovery is symmetry-corrected heavy-atom RMSD to the deposited ligand,
-computed in place — no superposition — with OpenBabel `obrms`. A pose counts
+computed in place — no superposition — with OpenBabel `obrms` [13]. A pose counts
 as recovered below 2.0 Å. That threshold is a convention, not a measurement:
 it is the one the prior quadruplex evaluation used, and we keep it for
 comparability while reporting the full RMSD distribution so a reader applying
@@ -425,6 +425,8 @@ one setting in the study designed for this target class, changes nothing
 expensive and nominally more accurate mode, is **significantly worse** than SP
 on best-of-10 (31:12, p = 0.005).
 
+**Figure 1** shows both metrics for all eleven arms, ordered by best-of-10.
+
 ### 3.2 The limiting step is scoring, not sampling
 
 *(Lead result. Table from `analyse.py`; see RESULTS.md §"Scoring is the
@@ -454,11 +456,18 @@ the 2021 inference holds.
 ### 3.3 Just under a third of the benchmark defeats every program
 
 Over the five independent programs, **64 of 206 instances (31.1%) are not
-solved by any, even at best-of-10**, and only 14 (6.8%) by all five. Adding
+solved by any, even at best-of-10**, and only 14 (6.8%) by all five. That
+denominator counts an instance as unsolved when a program did not answer it as
+well as when it answered and missed; restricted to the 167 instances all five
+programs answered, the figure is 49 (29.3%). We quote both because they differ
+and the choice is not obvious: the first is the share of the benchmark a user
+gets no correct pose for, the second the share on which five programs were
+genuinely compared. Figure 2 shows the second. Adding
 DOCK 6 to the four-program comparison rescued 7 of the 71 previously
 unsolved — a measurable contribution, and a small one against the size of the
 residue. The difficulty is a property of the complexes, not the software.
-These 64 are a defined, reusable hard set.
+These 64 are a defined, reusable hard set. **Figure 2** gives the full
+distribution.
 
 ### 3.4 The programs disagree usefully, and consensus cannot exploit it
 
@@ -485,7 +494,8 @@ benchmark. Best-of-10 on the two subsets:
 | DOCK 6 grid | 34.5% (n=142) | 35.1% (n=57) | **−0.6** |
 | smina Vinardo | 31.9% (n=141) | 32.2% (n=59) | −0.3 |
 
-**Glide SP is the outlier, not the rule.** It loses 29 points between the
+**Figure 3** plots both subsets for every arm. **Glide SP is the outlier, not
+the rule.** It loses 29 points between the
 subsets; RxDock loses three, and DOCK 6, Vinardo and Vina lose nothing at all —
 DOCK 6 and Vina are marginally *better* on the flagged subset. The headline tie
 is therefore two opposite effects cancelling: SP beats RxDock on clean
@@ -540,12 +550,37 @@ says where the achievable gains are: roughly doubling top-1 accuracy requires
 no new sampling at all, only a function that correctly orders ten poses the
 program has already produced.
 
-This is consistent with the one mechanistic result in the 2021 study that we
-did not reproduce and could not: GB/SA rescoring raised DOCK 6's top-1 rate
-from 37.5% to 50% on their eight complexes. Physics-based rescoring acting on
-an unchanged pose set is exactly the intervention our analysis predicts should
-work, and their observation is the best existing evidence that it does. Testing
-it at this scale is the obvious next experiment and we have not run it.
+### The obvious remedy was tested, and it did not work
+
+If the binding step is ranking rather than search, then rescoring an unchanged
+pose set with better physics is the intervention the analysis points to, and
+the 2021 study supplied the best existing evidence that it works: GB/SA
+rescoring raised DOCK 6's top-1 rate from 37.5% to 50% on their eight
+complexes. We tested that intervention at this scale, and it produced nothing.
+
+Rescoring DOCK 6's grid poses under the Hawkins GB/SA model moved top-1 hits
+from 34 to 33 of 196. Fifty-one poses moved closer to the reference, 64 moved
+further, 81 did not change rank at all; the mean change in top-1 RMSD was
++0.170 Å, in the wrong direction. On the 115 discordant pairs an exact binomial
+test gives p = 0.263. On this set, at this size, GB/SA rescoring has no
+detectable effect on pose recovery.
+
+Two things keep this from being a flat contradiction of the earlier result, and
+both are worth stating rather than resolving. First, 37.5% to 50% on eight
+complexes is a change of one complex, which no test can separate from chance;
+there may never have been an effect to reproduce. Second, and more substantive,
+their GB/SA *drove the search*, while ours rescores a pose set the grid score
+produced. These are not the same experiment. We attempted the search version
+and it is not practical here: a single instance ran for 8208 s and terminated
+without producing a pose. So the honest statement is narrower than "GB/SA does
+not help" — it is that **GB/SA applied as a rescore, which is the cheap and
+widely available form of the intervention, does not help**, and that the
+expensive form could not be run on a set this size.
+
+We think the negative result is the more useful contribution, because the
+rescore is what a reader would actually do. It also sharpens §3.2's ceiling: the
+ranking deficit is real and large, but it is not closed by the first physics
+one reaches for.
 
 ### Why the ranking is mostly not a ranking
 
@@ -564,24 +599,32 @@ Our per-program figures are broadly consistent with the 2021 study where they
 overlap, within what eight complexes can resolve. Their Glide SP top-1 was
 12.5% against our 20.8%, their RxDock 25% against our 15.5%, their Vina 12.5%
 against our 11.5%; at n = 8, one complex is 12.5 points, so none of these
-differences is meaningful. We note that DOCK 6, the best performer in their
-study, is absent from ours, and we therefore cannot say whether the program
-that won the small comparison also wins the large one. That is a real gap, not
-a quibble, and we state it as a limitation rather than a direction for others.
+differences is meaningful. DOCK 6, the best performer in their study, does not win the large one. Their
+DOCK 6 top-1 was 37.5% against our 18.1% — again two complexes at their size,
+and not resolvable — but the *ranking* claim does not survive the larger set:
+here DOCK 6 lands mid-table, and at best-of-10 it is separable from both
+leaders (Glide SP 38:20, p = 0.025; RxDock 51:21, p = 0.0005). The reversal is
+not mysterious. DOCK 6 is among the better rankers in this study, converting
+52.2% of the correct poses it finds into a first-ranked pose, above Glide SP;
+what it does less well is find them. A set of eight complexes of one quadruplex
+cannot distinguish a program that ranks well from one that searches well,
+because at that size almost everything found is also ranked.
 
 ### The difficulty belongs to the complexes
 
-Seventy-one of 206 instances are solved by none of the four independent
+Sixty-four of 206 instances are solved by none of the five independent
 programs, even allowing ten poses. Whatever is wrong is not a property of any
-one program's search or function, since four independently developed searches
-and four independently calibrated functions all fail on the same third of the
-set. Dickerhoff et al. anticipated this when they observed that their scoring
+one program's search or function, since five independently developed searches
+and five independently calibrated functions all fail on the same near-third of
+the set. Adding DOCK 6 to the four-program comparison rescued 7 of the 71 that
+had defeated all four — a real contribution, and a small one against what is
+left. Dickerhoff et al. anticipated this when they observed that their scoring
 functions "were never trained against G4 DNA systems" and predicted that "the
 challenge could be greater with more complex non-parallel G4 structures".
 
 We would put the point more strongly: a benchmark whose hard cases are shared
 across programs is measuring the target class, and it is therefore reusable in
-a way a program comparison is not. The 71 are released as a defined hard set.
+a way a program comparison is not. The 64 are released as a defined hard set.
 Our clean-versus-flagged analysis gives a partial account of what makes them
 hard — metal-containing ligands, absent channel cations and ambiguous
 references cost Glide SP 29 percentage points — but it is an association
@@ -633,12 +676,13 @@ it has an easy remedy — report replicate runs, which costs almost nothing.
 
 Nothing here concerns affinity prediction or virtual screening enrichment; pose
 recovery and ranking a library are different tasks and a program may be good at
-one and poor at the other. Nothing here tests DOCK 6, machine-learned docking,
-or any program version released after those tested. The benchmark is
+one and poor at the other. Nothing here tests machine-learned docking or any
+program version released after those tested, and the DOCK 6 GB/SA arm tests
+rescoring, not the GB/SA-driven search the 2021 study used. The benchmark is
 self-docking — each ligand is docked back into its own cognate structure —
 which is the easier problem and an upper bound on cross-docking performance.
 And a correct RMSD is not a correct binding model: we did not test physical
-plausibility of the poses in the manner of PoseBusters, so a pose counted as
+plausibility of the poses in the manner of PoseBusters [14], so a pose counted as
 recovered here may still be chemically unreasonable in ways RMSD does not see.
 
 ## 5. Limitations
@@ -672,7 +716,7 @@ Stated in full, and each is in the repository record:
     structure, which is the easier problem; cross-docking performance will be
     lower.
 13. **No physical-validity filter.** Poses were not checked for internal
-    geometry, clashes or stereochemistry in the manner of PoseBusters, so a
+    geometry, clashes or stereochemistry in the manner of PoseBusters [14], so a
     pose counted as recovered on RMSD may be chemically unreasonable. Recent
     protein–ligand benchmarking treats this as mandatory and our success rates
     should be read as upper bounds for that reason.
@@ -681,25 +725,113 @@ Stated in full, and each is in the repository record:
 
 ## 6. References
 
-*(Minimal; to be completed in the journal's style. Only works cited in the text
-so far are listed.)*
+*(Numbered by first appearance; to be converted to the journal's style. Every
+DOI below was checked against the publisher or an indexing record rather than
+written from memory.)*
 
-1. Dickerhoff, J.; Warnecke, K. R.; Wang, K.; Deng, N.; Yang, D. Evaluating
+1. Varshney, D.; Spiegel, J.; Zyner, K.; Tannahill, D.; Balasubramanian, S.
+   The Regulation and Functions of DNA and RNA G-Quadruplexes. *Nat. Rev. Mol.
+   Cell Biol.* **2020**, *21* (8), 459–474. DOI: 10.1038/s41580-020-0236-x.
+
+2. Wang, Y.-H.; Yang, Q.-F.; Lin, X.; Chen, D.; Wang, Z.-Y.; Chen, B.; Han,
+   H.-Y.; Chen, H.-D.; Cai, K.-C.; Li, Q.; Yang, S.; Tang, Y.-L.; Li, F. G4LDB
+   2.2: A Database for Discovering and Studying G-Quadruplex and i-Motif
+   Ligands. *Nucleic Acids Res.* **2022**, *50* (D1), D150–D160. DOI:
+   10.1093/nar/gkab952. — The release whose 79 PDB-derived docking models this
+   work's 206 binding instances should be read against. Superseded by G4LDB
+   3.0, *Nucleic Acids Res.* **2024**, DOI: 10.1093/nar/gkae835.
+
+3. Dickerhoff, J.; Warnecke, K. R.; Wang, K.; Deng, N.; Yang, D. Evaluating
    Molecular Docking Software for Small Molecule Binding to G-Quadruplex DNA.
    *Int. J. Mol. Sci.* **2021**, *22* (19), 10801. DOI: 10.3390/ijms221910801.
    — The prior systematic evaluation; 8 complexes of MycG4; source of the
    sampling-versus-scoring inference this work tests.
 
-*Still to cite, not yet collected:* the quadruplex biology and drug-target
-literature for §1; G4LDB for the scale of the ligand literature; the program
-papers for Glide, RxDock, AutoDock Vina and Vinardo; `obrms`/OpenBabel; and
-PoseBusters for the validity-filtering point in §5.
+4. Friesner, R. A.; Banks, J. L.; Murphy, R. B.; Halgren, T. A.; Klicic, J. J.;
+   Mainz, D. T.; Repasky, M. P.; Knoll, E. H.; Shelley, M.; Perry, J. K.;
+   Shaw, D. E.; Francis, P.; Shenkin, P. S. Glide: A New Approach for Rapid,
+   Accurate Docking and Scoring. 1. Method and Assessment of Docking Accuracy.
+   *J. Med. Chem.* **2004**, *47* (7), 1739–1749. DOI: 10.1021/jm0306430.
+
+5. Friesner, R. A.; Murphy, R. B.; Repasky, M. P.; Frye, L. L.; Greenwood,
+   J. R.; Halgren, T. A.; Sanschagrin, P. C.; Mainz, D. T. Extra Precision
+   Glide: Docking and Scoring Incorporating a Model of Hydrophobic Enclosure
+   for Protein−Ligand Complexes. *J. Med. Chem.* **2006**, *49* (21),
+   6177–6196. DOI: 10.1021/jm051256o.
+
+6. Ruiz-Carmona, S.; Alvarez-Garcia, D.; Foloppe, N.; Garmendia-Doval, A. B.;
+   Juhos, S.; Schmidtke, P.; Barril, X.; Hubbard, R. E.; Morley, S. D. rDock:
+   A Fast, Versatile and Open Source Program for Docking Ligands to Proteins
+   and Nucleic Acids. *PLoS Comput. Biol.* **2014**, *10* (4), e1003571. DOI:
+   10.1371/journal.pcbi.1003571. — The only program in this study whose
+   original paper reports nucleic-acid docking as an intended use.
+
+7. Trott, O.; Olson, A. J. AutoDock Vina: Improving the Speed and Accuracy of
+   Docking with a New Scoring Function, Efficient Optimization, and
+   Multithreading. *J. Comput. Chem.* **2010**, *31* (2), 455–461. DOI:
+   10.1002/jcc.21334.
+
+8. Koes, D. R.; Baumgartner, M. P.; Camacho, C. J. Lessons Learned in Empirical
+   Scoring with smina from the CSAR 2011 Benchmarking Exercise. *J. Chem. Inf.
+   Model.* **2013**, *53* (8), 1893–1904. DOI: 10.1021/ci300604z. — The fork
+   of Vina 1.1.2 actually used here.
+
+9. Quiroga, R.; Villarreal, M. A. Vinardo: A Scoring Function Based on AutoDock
+   Vina Improves Scoring, Docking, and Virtual Screening. *PLoS ONE* **2016**,
+   *11* (5), e0155183. DOI: 10.1371/journal.pone.0155183.
+
+10. Allen, W. J.; Balius, T. E.; Mukherjee, S.; Brozell, S. R.; Moustakas,
+    D. T.; Lang, P. T.; Case, D. A.; Kuntz, I. D.; Rizzo, R. C. DOCK 6: Impact
+    of New Features and Current Docking Performance. *J. Comput. Chem.*
+    **2015**, *36* (15), 1132–1156. DOI: 10.1002/jcc.23905. — Describes 6.7;
+    this work used 6.13.1. Its own assessment already names systems containing
+    metal ions as a remaining area for improvement, which §2.5 and §3.5 bear on
+    directly.
+
+11. Mortier, W. J.; Ghosh, S. K.; Shankar, S. Electronegativity-Equalization
+    Method for the Calculation of Atomic Charges in Molecules. *J. Am. Chem.
+    Soc.* **1986**, *108* (15), 4315–4320. DOI: 10.1021/ja00275a013. — The
+    charge model behind OpenBabel's `--partialcharge eem`, the only one of the
+    three tried that assigned charges to every structure in this set.
+
+12. Hawkins, G. D.; Cramer, C. J.; Truhlar, D. G. Parametrized Models of
+    Aqueous Free Energies of Solvation Based on Pairwise Descreening of Solute
+    Atomic Charges from a Dielectric Medium. *J. Phys. Chem.* **1996**, *100*
+    (51), 19824–19839. — The generalized-Born model DOCK 6 implements as its
+    Hawkins GB/SA score.
+
+13. O'Boyle, N. M.; Banck, M.; James, C. A.; Morley, C.; Vandermeersch, T.;
+    Hutchison, G. R. Open Babel: An Open Chemical Toolbox. *J. Cheminform.*
+    **2011**, *3*, 33. DOI: 10.1186/1758-2946-3-33. — Supplies both `obrms`,
+    the symmetry-corrected RMSD used throughout, and the format conversion that
+    §2.5 identifies as this study's largest single source of error.
+
+14. Buttenschoen, M.; Morris, G. M.; Deane, C. M. PoseBusters: AI-Based Docking
+    Methods Fail to Generate Physically Valid Poses or Generalise to Novel
+    Sequences. *Chem. Sci.* **2024**, *15* (9), 3130–3139. DOI:
+    10.1039/D3SC04185A. — The argument that RMSD alone is an insufficient
+    criterion, which §5 concedes and does not address.
+
+## Figures
+
+| | |
+|---|---|
+| **Figure 1** | Best-of-10 against top-1 for all eleven arms, with the share of found poses each arm ranks first. `fig1.svg` |
+| **Figure 2** | Instances by how many of the five independent programs recover a correct pose. `fig2.svg` |
+| **Figure 3** | Best-of-10 on clean against flagged complexes, all eleven arms. `fig3.svg` |
+
+All three are written by `figures.py` directly from `pose_rmsd.tsv` and
+`flags.tsv`, the same tables `verify_doc.py` checks, so a figure cannot drift
+from the text. They are SVG; conversion to EPS or PDF at submission is one
+command.
+
+---
 
 ## 7. Data and code availability
 
 The curated set, all preparation and docking drivers, the scored table, three
-independent Smina passes, the input hash manifest and the figure-verification
-script are in the project repository. `python3 verify_doc.py` re-derives every
+independent Smina passes, the input hash manifest, `figures.py` and the
+figure-verification script are in the project repository. `python3 verify_doc.py` re-derives every
 numeric claim in the results from the scored tables and exits non-zero on any
 mismatch.
 

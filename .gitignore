@@ -35,3 +35,7 @@ replicates/*
 !replicates/*.tsv
 !replicates/*.py
 !.gitattributes
+
+# Manuscript figures. Vector text, regenerable with figures.py, but they are
+# part of the paper and small, so they are tracked like the scored tables.
+!*.svg
