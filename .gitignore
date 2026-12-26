@@ -39,3 +39,9 @@ replicates/*
 # Manuscript figures. Vector text, regenerable with figures.py, but they are
 # part of the paper and small, so they are tracked like the scored tables.
 !*.svg
+
+# Verbatim text extracted from 27 paywalled publisher PDFs (running heads,
+# figure and table captions, partial sentences, reference entries). Working
+# scratch only: every measurement it was used to find is in the curated tables.
+# Kept out of version control as a COPYRIGHT decision, like paywall/ and si/.
+paywall_scan.txt
