@@ -853,9 +853,16 @@ from the scored tables and exits non-zero on any mismatch; `python3 flags.py
 --check` does the same for the 147 structural flags, and `python3 figures.py`
 regenerates the figures from those same tables.
 
-Code is MIT licensed, the curated set and derived tables CC BY 4.0. An archived
-release carrying a DOI is deposited at Zenodo; cite that DOI for the exact
-state of the data used here. *(Zenodo DOI to be inserted on release.)*
+Code is MIT licensed, the curated set and derived tables CC BY 4.0. The release
+used for this manuscript is archived at Zenodo:
+
+> Das, S. *QuadBind: a curated structural benchmark of G-quadruplex–ligand
+> complexes*, v1.0.0. Zenodo, 2026. DOI: **10.5281/zenodo.25662846**
+
+That is the version DOI and resolves to the exact state of the data behind
+every number reported here. The concept DOI **10.5281/zenodo.25662845** always
+resolves to the most recent version and is the one to cite for the benchmark in
+general.
 
 Publisher PDFs, their supplementary files and text extracted from them are
 deliberately absent from the repository and were never committed to it. The

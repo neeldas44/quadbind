@@ -80,5 +80,14 @@ measurements were read from. Those are cited by DOI and are not redistributed.
 
 ## Citing
 
-Manuscript in preparation; this section will carry the reference and the
-Zenodo DOI on release.
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25662845.svg)](https://doi.org/10.5281/zenodo.25662845)
+
+> Das, S. *QuadBind: a curated structural benchmark of G-quadruplex–ligand
+> complexes*, v1.0.0. Zenodo, 2026. DOI: 10.5281/zenodo.25662846
+
+- **10.5281/zenodo.25662845** — concept DOI, always the latest version. Cite
+  this for the benchmark in general.
+- **10.5281/zenodo.25662846** — version DOI for v1.0.0, the exact state behind
+  the numbers in `PAPER.md`. Cite this to reproduce them.
+
+Manuscript in preparation; its reference will be added here on publication.
