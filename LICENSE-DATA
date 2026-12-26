@@ -1,0 +1,27 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 Suhotra Das
+
+This licence covers the DATA in this repository: the curated benchmark set and
+every table derived from it, including pose_rmsd.tsv, flags.tsv,
+excluded.tsv, citations.tsv, scaffolds.tsv, paywall_map.tsv, inputs.sha256,
+everything under replicates/, and the figures fig1.svg, fig2.svg and fig3.svg.
+The software is licensed separately under the MIT License. See LICENSE.
+
+You are free to share and adapt this material for any purpose, including
+commercially, provided you give appropriate credit, link to the licence, and
+indicate if changes were made.
+
+Full licence text: https://creativecommons.org/licenses/by/4.0/legalcode
+Summary: https://creativecommons.org/licenses/by/4.0/
+
+ATTRIBUTION
+  Please cite the manuscript (in preparation) and the Zenodo DOI for the
+  release you used. Until the manuscript appears, cite:
+    Das, S. QuadBind: a curated structural benchmark of G-quadruplex-ligand
+    complexes. https://github.com/neeldas44/quadbind
+
+WHAT THIS LICENCE DOES NOT COVER
+  The underlying PDB entries, which carry their own terms, and the published
+  papers from which binding measurements were read. Those papers are cited by
+  DOI; neither they nor any text extracted from them is redistributed here.

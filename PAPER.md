@@ -518,7 +518,7 @@ the earlier metal-bond rule (17:6, p = 0.035) and is not under the current one
   than 1.2 points and the best-of-10 ordering is identical.
 - **Reproducibility.** Glide, RxDock and DOCK 6 are exactly reproducible: 738
   Glide pose files byte-identical across two independent runs, RxDock identical
-  in all coordinates and score fields, and DOCK 6 byte-identical on 23 of 23
+  in all coordinates and score fields, and DOCK 6 byte-identical on 24 of 24
   instances re-docked from the same inputs with the same binary. That last test
   is deliberately not the 40-instance comparison reported in §2.5: that one ran
   the pre-patch binary against the patched one and is a regression test of the

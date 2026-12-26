@@ -67,6 +67,17 @@ in this repository and never were. They are other people's copyright. The
 measurements taken from them are in the curated tables; the sources are cited
 by DOI in `PAPER.md` and listed in `paywall_map.tsv`.
 
+## Licence
+
+Two licences, because this is code and data together.
+
+- **Code** — the Python scripts and the drivers under `dock/` — MIT. See `LICENSE`.
+- **Data** — the curated set and every table derived from it, and the figures —
+  CC BY 4.0. See `LICENSE-DATA`. Reuse it freely; cite it.
+
+Neither covers the underlying PDB entries or the published papers the binding
+measurements were read from. Those are cited by DOI and are not redistributed.
+
 ## Citing
 
 Manuscript in preparation; this section will carry the reference and the

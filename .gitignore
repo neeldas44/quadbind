@@ -45,3 +45,7 @@ replicates/*
 # scratch only: every measurement it was used to find is in the curated tables.
 # Kept out of version control as a COPYRIGHT decision, like paywall/ and si/.
 paywall_scan.txt
+
+# The two licence files have no extension, so the whitelist above misses them.
+!LICENSE
+!LICENSE-DATA
