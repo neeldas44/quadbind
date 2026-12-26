@@ -1,4 +1,4 @@
-# QuadBind: a curated structural benchmark shows that quadruplex docking is limited by scoring, not sampling
+# QuadBind: a curated structural benchmark shows that quadruplex docking loses more accuracy to scoring than to any choice of program
 
 **Draft 1, 25 December 2026.** Numbers in this draft are generated from
 `pose_rmsd.tsv` and checked by `python3 verify_doc.py`; none is typed by hand.
@@ -7,19 +7,17 @@ Author list, affiliations and acknowledgements are deliberately left blank.
 Target: *Briefings in Bioinformatics*; alternatives JCIM, *Biophysical Journal*,
 JCTC, *Structure*.
 
-**Title still to settle.** "Limited by scoring, not sampling" is the 2021
-framing and the ceiling result in §3.2 supports the first half: no setting
-converts more than 58.3% of its own successful sampling into a first-ranked
-pose, and RxDock alone discards more accuracy that way (32.5 points) than the
-whole spread between the best and worst search in the study (20.6 points). The
-second half is harder to defend. Thirty-one per cent of the set is never found
-by any program even at best-of-10, which is a sampling failure by definition,
-and DOCK 6 is sampling-limited outright — it ranks better than Glide SP and
-still lands mid-table because it finds less. A reviewer will raise this. The
-safer wording keeps the comparative claim and drops the absolute one, e.g.
-"...shows that quadruplex docking loses more accuracy to scoring than to any
-choice of program", which is exactly what the 32.5-against-20.6 comparison
-licenses.
+**On the title.** An earlier draft used the 2021 framing, "limited by scoring,
+not sampling". The absolute was dropped deliberately and should not be put
+back. The ceiling result supports the comparative claim exactly: RxDock alone
+discards 32.5 points of accuracy by mis-ranking poses it had already found,
+more than the 20.6-point spread between the best and worst search in the whole
+study. It does not support the absolute one. Thirty-one per cent of the set is
+never found by any program even at best-of-10, which is a sampling failure by
+definition, and DOCK 6 is sampling-limited outright — it ranks a larger share
+of its own correct poses first than Glide SP does, and still lands mid-table
+because it finds fewer. The present title claims only what the
+32.5-against-20.6 comparison licenses.
 
 ---
 
@@ -431,9 +429,9 @@ on best-of-10 (31:12, p = 0.005).
 
 **Figure 1** shows both metrics for all eleven arms, ordered by best-of-10.
 
-### 3.2 The limiting step is scoring, not sampling
+### 3.2 More accuracy is lost at the scoring step than to any choice of program
 
-*(Lead result. Table from `analyse.py`; see RESULTS.md §"Scoring is the
+*(Lead result. Table from `analyse.py`; see RESULTS.md §"Scoring is the larger
 bottleneck".)* Best-of-10 is what the search found; top-1 is what the function
 ranked. **No setting ranks first more than 58.3% of the correct poses it
 already generated.** Glide SP ranks 46.8%, RxDock 32.3%.
@@ -532,13 +530,20 @@ the earlier metal-bond rule (17:6, p = 0.035) and is not under the current one
 
 ## 4. Discussion
 
-### The 2021 conclusion was right, and it is now measured
+### The 2021 conclusion is confirmed in its stronger half
 
-The central result of this work is a confirmation. Dickerhoff et al. inferred
-from eight complexes that quadruplex docking is limited by scoring rather than
-sampling; on 206 instances, eleven settings and five programs, it is — in the
-precise sense set out in §3.2, that no setting converts more than 58.3% of its
-own successful sampling into a first-ranked pose. We think
+The central result of this work is a confirmation, and a bounded one.
+Dickerhoff et al. inferred from eight complexes that quadruplex docking is
+limited by scoring rather than sampling. On 206 instances, eleven settings and
+five programs, the scoring half holds in the precise sense set out in §3.2: no
+setting converts more than 58.3% of its own successful sampling into a
+first-ranked pose, and the loss that causes is larger than any available change
+of program. The sampling half does not hold, and we do not claim it. Thirty-one
+per cent of the benchmark is never found by any program even at best-of-10,
+which is a failure of search rather than of ranking, and DOCK 6 is
+sampling-limited outright. The defensible statement — and the one in our title
+— is comparative: more accuracy is lost at the scoring step than to any choice
+of program among those tested. We think
 the confirmation is worth as much as a novel claim would have been, because the
 original inference was drawn from a contrast between two small counts and could
 not be distinguished from chance at that size, and because a conclusion that
@@ -855,10 +860,10 @@ mismatch.
 - Figures are made, by `figures.py`, from the scored tables. Do not edit an
   SVG by hand; change the script and re-run. A fourth figure worth considering
   if a reviewer asks: per-instance RMSD for the 64-instance hard set.
-- **Open question for the authors, not resolved here:** the title says "limited
-  by scoring, not sampling". The ceiling result supports the first half, but
-  31% of the set is never found by any program at best-of-10, which is a
-  sampling failure, and DOCK 6 is sampling-limited outright. See the note below
-  the title.
+- **The title question is settled:** the absolute "not sampling" was dropped on
+  26 December in favour of the comparative claim, because 31% of the set is
+  never found by any program at best-of-10 and DOCK 6 is sampling-limited
+  outright. Do not reintroduce the absolute. See the note below the title and
+  §4.1.
 - Every number here is reproduced by `verify_doc.py`. Do not hand-edit a figure
   in this file; change the data or the script and re-run.

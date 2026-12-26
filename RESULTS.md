@@ -1056,7 +1056,7 @@ Added 25 December, from `analyse.py`. The per-arm tables say which program
 scored highest. These say what is actually wrong, and they are the results the
 paper should lead on.
 
-### Scoring is the bottleneck, not sampling
+### Scoring is the larger bottleneck
 
 Best-of-10 is what the search **found**. Top-1 is what the scoring function
 **ranked**. The gap between them is a pose the program already had in hand and
