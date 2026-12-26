@@ -47,7 +47,7 @@ vote recovers (13.2%).
 DOCK 6, the best performer in 2021, places **mid-table** here, and GB/SA
 rescoring of its poses — the remedy this analysis points to — shows **no
 detectable effect** (p = 0.263). Vina-family results are **not reproducible per
-complex** across identical re-runs; Glide and RxDock are.
+complex** across identical re-runs; Glide, RxDock and DOCK 6 are.
 
 ---
 
@@ -516,9 +516,16 @@ the earlier metal-bond rule (17:6, p = 0.035) and is not under the current one
 
 - **Exclusions.** Over all 210 against the 206 benchmark, no figure moves more
   than 1.2 points and the best-of-10 ordering is identical.
-- **Reproducibility.** Glide and RxDock are exactly reproducible: 738 Glide
-  pose files byte-identical across two independent runs, RxDock identical in
-  all coordinates and score fields. **Vina-family results are not**: over three
+- **Reproducibility.** Glide, RxDock and DOCK 6 are exactly reproducible: 738
+  Glide pose files byte-identical across two independent runs, RxDock identical
+  in all coordinates and score fields, and DOCK 6 byte-identical on 23 of 23
+  instances re-docked from the same inputs with the same binary. That last test
+  is deliberately not the 40-instance comparison reported in §2.5: that one ran
+  the pre-patch binary against the patched one and is a regression test of the
+  `sphere_selector` fix, which says nothing about whether a re-run reproduces.
+  The DOCK 6 GB/SA arm additionally reproduces its full-pipeline equivalent
+  byte-for-byte, which is how the rescore was validated before being derived
+  rather than re-docked. **Vina-family results are not**: over three
   passes with a fixed seed and one CPU, 73 of 800 rows moved and 19 of 200
   instances (9.5%) gave an unstable answer, 57 rows giving a different value
   every pass. Aggregate rates move by at most 1.0 point, so published rates are
@@ -656,8 +663,8 @@ target for a quadruplex-specific function or a learned pose selector.
 
 ### What the reproducibility result means for the existing literature
 
-Glide and RxDock return bit-identical results on re-running. The Vina family
-does not: across three passes with a fixed seed on one core, 19 of 200
+Glide, RxDock and DOCK 6 return bit-identical results on re-running. The Vina
+family does not: across three passes with a fixed seed on one core, 19 of 200
 instances gave an unstable answer and 57 rows differed on every pass.
 Aggregate rates move by at most one point, so published *rates* are safe, but a
 published *pose* for a single complex from a single Vina run is not a stable
