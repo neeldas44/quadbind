@@ -93,6 +93,7 @@ times are a lower bound; the docking rows come from run logs and are exact.
 | 26 Dec 04:25 | verified the two scoring fixes touch DOCK 6 only | re-scored all eleven arms and compared row by row: glide sp/sp_na/xp/xp_na, rxdock and all four smina arms each had 0 of their rows change; only dock6 moved (eem 14, gbsa 11). No previously recorded number is affected |
 | 26 Dec 04:42 | both DOCK 6 arms complete and scored; inf is 0 in all eleven arms | eem 199 rows top-1 18.1% best-of-10 34.7%; gbsa 196 rows 16.8%/34.2%. GB/SA rescoring has no detectable effect (p=0.263). 42 of 164 instances solved by no arm |
 | 26 Dec 04:44 | overnight run complete: eleven arms scored, inf 0, all gates green | 7 self-tests pass, 17 shell scripts parse, verify_doc 80 figures 0 mismatched, flags 147 rows, working tree clean |
+| 26 Dec 10:04 | SUPERSEDES the 25 Dec clustering-sweep entry's DOCK 6 rate (top-1 2/36, 5.6%, mean 9.72 A) | that figure came from the pipeline before the five faults in PAPER.md 2.5 were fixed; it is not a DOCK 6 result and must not be cited. The clustering conclusion from that sweep (threshold does not matter) still stands. Correct rates: top-1 18.1%, best-of-10 34.7% |
 <!-- mlog: new rows are inserted immediately above this line -->
 
 ## Where each thing is written up

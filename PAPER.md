@@ -165,6 +165,20 @@ required (`26JR`). The scored benchmark is therefore **206 instances / 123
 entries / 77 distinct ligands**. Sensitivity to this exclusion is reported in
 §3.6.
 
+Four further instances are flagged but **kept**: their deposited pose does not
+contact its own receptor. Measured as the closest heavy-atom distance from the
+reference pose to the prepared receptor, the set is sharply bimodal — 206
+instances lie between 1.30 and 3.38 Å (median 3.03), nothing at all falls
+between 3.4 and 5.0 Å, and four sit at 5.07–6.30 Å. The gap, not the 5.0 Å
+line drawn through it, is what identifies them. All four (`3CCO_NII_A3`,
+`3TVB_DM1_A10`, `3TVB_DM1_B11`, `3TVB_DM1_B12`) are entries whose true binding
+partner is a symmetry mate that the deposited asymmetric unit does not
+contain, so no program can succeed on them: they take 0 hits in the 36 rows
+that scored them, against a mean best-of-10 of 7.62 Å versus 3.91 Å for the
+rest. They are kept because removing them would be removing instances for
+failing, and because it changes nothing — excluding all four moves no arm by
+more than 1.0 point and alters no ranking.
+
 ### 2.2 Preparation
 
 All receptors and ligands were prepared once, identically, and every arm docks
@@ -186,13 +200,14 @@ genuine atom loss and are reported as a limitation rather than repaired.
 
 ### 2.3 Docking
 
-Nine arms, four programs:
+Eleven arms, five programs:
 
 | program | arms |
 |---|---|
 | Glide (2025-3) | SP, SP + `NUCLEIC_ACID_MODE`, XP, XP + `NUCLEIC_ACID_MODE` |
 | RxDock (2013.1.1) | default |
 | smina / AutoDock Vina 1.1.2 lineage | Vina and Vinardo scoring, in two search volumes |
+| DOCK 6 (6.13.1) | grid score; Hawkins GB/SA rescore of those poses |
 
 Ten poses per ligand in every arm, so top-1 and best-of-10 are comparable
 across programs. Grid and cavity definitions are centred on the reference
@@ -200,11 +215,62 @@ ligand. The two Smina volumes test whether a larger search box advantages the
 Vina family: the "tight" arms use Glide's box verbatim. All runs are
 single-threaded with a fixed seed where the program accepts one.
 
+**DOCK 6** was built from source at commit `c690a48` of
+`github.com/docking-org/dock6`, BSD-3-Clause; the README names the release
+6.13.1 and the binary's own banner reports v6.13, released July 2025. **The
+`sphere_selector` binary is patched**, for a parsing fault that silently
+corrupted the binding site; the fault, the fix and its regression test are in
+§2.5, and the patch is in the repository (`dock/sphere_selector_fix.patch.txt`).
+No other program was modified.
+
+The pipeline is the documented one: molecular surface, `sphgen`,
+`sphere_selector` at 10 Å about the deposited ligand, `showbox` with an 8 Å
+margin, `grid` at 0.3 Å spacing with a distance-dependent dielectric
+(factor 4, 6–12 van der Waals exponents), then `dock6` anchor-and-grow
+(`conformer_search_type flex`, 1000 orientations, `simplex_random_seed 0`).
+An instance is attempted only if `sphere_selector` returns at least five
+spheres.
+
+*Charges.* Partial charges are EEM, assigned by OpenBabel. This is not a
+preference: of the models available, Gasteiger and MMFF94 each convert **zero**
+molecules for these receptors, and `ambcc` is not an OpenBabel model at all.
+EEM is the only one that works on the full set, and it is checked rather than
+assumed — on the 2JT7 receptor it sums to exactly −20.000 over 20 phosphates.
+A second charge arm was planned and abandoned for this reason.
+
+*Clustering.* `cluster_rmsd_threshold` is left at its default of 1.0 Å. This
+was tested rather than accepted: re-running 40 instances at 1.0 and 2.0 Å
+changed no top-1 pose at all (tied on 36 of 36 scored, p = 1.000), and moved
+best-of-10 on 16 with no consistent direction. The parameter does not matter
+here.
+
+*The GB/SA arm is a rescore, not a search.* It re-ranks the grid arm's ten
+poses rigidly — `conformer_search_type rigid`, `orient_ligand no`,
+`minimize_ligand no` — under the Hawkins GB/SA score (solvent dielectric 78.5,
+GB offset 0.09, no salt screen). It therefore shares a pose set with the grid
+arm, and **best-of-10 is identical between the two arms by construction**, so
+only top-1 carries information. That identity was checked as an invariant and
+holds on 195 of 199 instances; on four, DOCK 6's GB/SA pass returns fewer
+poses than it was handed (5, 5, 6 and 8 of 10) from a byte-identical input,
+and on one of those, `5LS8_QHL_C102`, best-of-10 moves from 14.46 to 14.78 Å.
+The four are flagged `GBSA_POSE_DROP` and kept.
+
+This matters for comparison with the prior literature. The only previous
+systematic evaluation reports GB/SA improving top-1 substantially, but there
+the solvation model drives the search; here it re-ranks a fixed pose set, which
+is the weaker intervention. The two numbers are not directly comparable, and we
+do not treat our result as contradicting theirs. A primary GB/SA search was
+attempted and abandoned: it ran 8208 s and produced no pose, failing with
+"Could not complete growth".
+
 ### 2.4 Scoring
 
 Pose recovery is symmetry-corrected heavy-atom RMSD to the deposited ligand,
 computed in place — no superposition — with OpenBabel `obrms`. A pose counts
-as recovered below 2.0 Å. For 11 instances whose ligand has a symmetry axis
+as recovered below 2.0 Å. That threshold is a convention, not a measurement:
+it is the one the prior quadruplex evaluation used, and we keep it for
+comparability while reporting the full RMSD distribution so a reader applying
+a different cut can recompute every rate. For 11 instances whose ligand has a symmetry axis
 that makes 2.0 Å unreasonably strict the cutoff is raised, by a rule fixed in
 advance of scoring.
 
@@ -223,7 +289,88 @@ improved. Instances with no metal are bit-identical under the two rules
 (0 of 143 moved). The previous rule remains available
 (`METAL_RULE=repair`) and reproduces the earlier table exactly.
 
-### 2.5 Statistics
+DOCK 6 writes poses as mol2 and is the only program here that does, so its
+poses are converted to SDF before comparison. That conversion proved to be the
+single largest source of error in this work — it lost the metal element and
+left bond records pointing at bonds that no longer existed, between them
+making 62 of the 395 DOCK 6 rows unscoreable. Both are corrected and both are
+documented in §2.5, with the evidence that the correction touched no other
+arm.
+
+### 2.5 Software faults found and corrected
+
+Adding DOCK 6 required five corrections. They are reported in full, with the
+evidence that bounds each one, because **not one of them produced an error
+message** — every one returned plausible output in the expected place, and each
+was found only by one quantity contradicting another.
+
+1. **`sphere_selector` misreads sphere coordinates.** Its reader uses
+   whitespace-delimited `%s` conversions on a fixed-column format
+   (`src/accessories/sphere_selector.cpp`). A coordinate needing all ten
+   columns — any value at or past 100 Å carrying a sign — merges with its
+   neighbour, so *y* keeps only part of its value, *z* takes the radius and the
+   radius takes the cluster index. The sibling readers in `grid/io_sph.c` and
+   `dock/sphere.cpp` read by column and by `%f` respectively and are unaffected.
+   Ten of the 126 receptors have such a coordinate. The binding site was
+   silently wrong for those: `26JR` found 0 spheres where a correct parse finds
+   397 within 10 Å (nearest 0.40 Å), and `26JT` cleared the five-sphere
+   threshold and docked against a corrupted site. Fixed by reading the fields
+   at the widths the writer emits. Regression over 40 instances: 38 outputs
+   byte-identical, and the only two that changed are the two predicted
+   (`26JR` 0→47 spheres, `26JT` 20→48). The affected run was discarded.
+
+2. **DOCK 6 appends valueless parameters to its own input file.** A completed
+   `dock.in` carries five keys with no value, which DOCK 6 itself added after
+   prompting for them. The grid run tolerates this — it prompts, reads EOF and
+   takes the documented default — but the GB/SA path aborts on an empty value
+   (`std::out_of_range` from `substr`). **The GB/SA arm had therefore never
+   produced a single pose, on any instance.** Valueless lines are now stripped
+   when the rescore input is built; DOCK 6 prompts again and takes the same
+   defaults, so no score changes.
+
+3. **The metal element is lost converting mol2 to SDF.** DOCK 6 types an atom
+   it has no parameters for as `Any`, which includes every metal here, and
+   OpenBabel's type table then writes the element as `*`. The metal is
+   consequently invisible when metal bonds are stripped (§2.4): 0 bonds removed
+   from the pose against 12 from the reference, two different molecular graphs,
+   and `obrms` returns `inf`. This cost 38 of 199 rows in the grid arm and 35
+   of 196 in the GB/SA arm — **every metal instance**, and precisely the
+   instances the other nine arms scored without difficulty. The element
+   survives in the atom name, which DOCK 6 does not alter, and is recovered
+   from there.
+
+4. **Stale zero-order-bond records.** OpenBabel represents metal coordination
+   as zero-order bonds in an `M  ZBO` property line that indexes bonds by
+   number. Removing the metal bonds invalidates every index, and OpenBabel then
+   refuses to read the file it wrote, so `obrms` produced **no output at all** —
+   not `inf`, no molecule. Seven instances were lost this way, all of them
+   identical to their reference in composition *and* in bond count before and
+   after stripping, which is why checks aimed at atom loss passed them. Two
+   were hits (0.35 and 1.06 Å). Surviving entries are now renumbered and
+   entries for removed bonds dropped.
+
+5. **OpenBabel renames unparameterised atoms, destroying the element.** Six
+   ruthenium-coordinating nitrogens of `5LS8` carry the mol2 type `1`, so their
+   element lives only in the atom name; the round-trip that assigns charges
+   returns them as `H1`–`H6`. DOCK 6 docked six nitrogens as hydrogens.
+   Comparing the atom-name sequence of the prepared ligand against DOCK 6's
+   input across all instances identifies exactly seven affected
+   (`5LS8` ×6, `5MVB_AUZ_A103`); all seven were re-docked.
+
+After all five, no row in any arm is unscoreable (`inf` is 0 in all eleven
+arms, 2125 rows). A row-by-row comparison confirms the scoring-side fixes moved
+**no arm but DOCK 6** — Glide SP 0 of 178, SP+NA 0 of 178, XP 0 of 184, XP+NA
+0 of 184, RxDock 0 of 206, and each of the four Smina arms 0 of 200 — so no
+figure obtained before DOCK 6 was added is affected by any of this.
+
+We report these in the manuscript rather than only in a repository because
+three of the five would have produced a publishable-looking number. Faults 3
+and 4 would have depressed DOCK 6's rates by discarding its metal complexes;
+fault 2 would have reported a GB/SA arm that had never run. The general point
+is in §4: a docking comparison is only as sound as its weakest file-format
+conversion, and none of these announced itself.
+
+### 2.6 Statistics
 
 Arms are compared pairwise on the instances both answered, with an exact
 two-sided binomial test on the discordant pairs (McNemar's test without the
@@ -468,10 +615,11 @@ Stated in full, and each is in the repository record:
 8. Twenty uncorrected pairwise comparisons.
 9. Pose recovery is not affinity. A program that places ligands well may still
    rank a library badly, and vice versa.
-10. **DOCK 6 is not tested.** It was the best performer in the only prior
-    systematic evaluation, and its GB/SA rescoring gave the highest top-1 rate
-    reported for any program on quadruplexes. Its absence here is the single
-    largest gap in the comparison.
+10. **The DOCK 6 GB/SA arm rescores; it does not search.** The prior
+    systematic evaluation drove its search with the solvation model, which is
+    the stronger intervention, so our null result for GB/SA (§2.3) does not
+    contradict their positive one and should not be read as doing so. A
+    primary GB/SA search was attempted here and produced no pose.
 11. **Topology is not annotated.** PDB titles name a topology for only 42 of
     the 123 entries, so although all three classes are represented we cannot
     report success by topology — the breakdown the 2021 study specifically
