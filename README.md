@@ -33,6 +33,8 @@ Dickerhoff et al. (*Int. J. Mol. Sci.* **2021**, 22, 10801).
 | `dock/` | every preparation and docking driver, one per program |
 | `figures.py` | writes the three figures from the scored tables |
 | `svg2pdf.py` | converts those figures to vector PDF for submission |
+| `md2docx.py` | writes QuadBind.docx from PAPER.md, stdlib only |
+| `docx_qc.py` | checks that .docx against PAPER.md word for word |
 | `verify_doc.py` | re-derives every number in the documents and fails on any mismatch |
 | `MASTERLOG.md` | dated record of the docking and scoring phase |
 | `ASSEMBLY.md` | dated record of how the set was assembled, decision by decision |
@@ -44,6 +46,8 @@ python3 verify_doc.py     # re-derives 84 figures from the scored tables
 python3 flags.py --check  # re-derives all 147 flag rows
 python3 figures.py        # regenerates fig1-3 from the same tables
 python3 svg2pdf.py        # fig1-3.pdf, vector, for submission
+python3 md2docx.py        # QuadBind.docx
+python3 docx_qc.py        # verifies it against PAPER.md
 ```
 
 `verify_doc.py` exits non-zero on any mismatch between a document and the

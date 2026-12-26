@@ -1,0 +1,166 @@
+"""Check QuadBind.docx against PAPER.md. Standard library only.
+
+lxml is not installed, so the skill's XSD validator cannot run here. This does
+what can be done without it, and the third check is the one that matters: it
+proves no text was lost or mangled in conversion, which a schema check would
+not have told us anyway.
+
+  1. package    every part a .docx must have, and every XML part well-formed
+  2. order      the child order the schema fixes for pPr, rPr, tblPr, tcPr
+  3. round-trip every word of the manuscript survives into the document
+  4. counts     headings, tables and rows match the markdown
+
+shortcut: order-checking covers the elements md2docx emits, not all of
+WordprocessingML. Run the skill's validate.py if lxml is ever installed.
+"""
+import io
+import re
+import sys
+import zipfile
+import xml.etree.ElementTree as ET
+
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+DOCX, SRC = "QuadBind.docx", "PAPER.md"
+
+REQUIRED = ["[Content_Types].xml", "_rels/.rels",
+            "word/document.xml", "word/styles.xml", "word/_rels/document.xml.rels"]
+
+# The schema sequences, in order, for the elements this document uses.
+ORDER = {
+    "pPr": ["pStyle", "keepNext", "keepLines", "pageBreakBefore", "framePr",
+            "widowControl", "numPr", "suppressLineNumbers", "pBdr", "shd", "tabs",
+            "suppressAutoHyphens", "kinsoku", "wordWrap", "overflowPunct",
+            "topLinePunct", "autoSpaceDE", "autoSpaceDN", "bidi", "adjustRightInd",
+            "snapToGrid", "spacing", "ind", "contextualSpacing", "mirrorIndents",
+            "suppressOverlap", "jc", "textDirection", "textAlignment",
+            "textboxTightWrap", "outlineLvl", "divId", "cnfStyle", "rPr", "sectPr"],
+    "rPr": ["rStyle", "rFonts", "b", "bCs", "i", "iCs", "caps", "smallCaps",
+            "strike", "dstrike", "outline", "shadow", "emboss", "imprint",
+            "noProof", "snapToGrid", "vanish", "webHidden", "color", "spacing",
+            "w", "kern", "position", "sz", "szCs", "highlight", "u"],
+    "tblPr": ["tblStyle", "tblpPr", "tblOverlap", "bidiVisual", "tblStyleRowBandSize",
+              "tblStyleColBandSize", "tblW", "jc", "tblCellSpacing", "tblInd",
+              "tblBorders", "shd", "tblLayout", "tblCellMar", "tblLook"],
+    "tcPr": ["cnfStyle", "tcW", "gridSpan", "hMerge", "vMerge", "tcBorders", "shd",
+             "noWrap", "tcMar", "textDirection", "tcFitText", "vAlign", "hideMark"],
+}
+
+WORD = re.compile(r"[0-9A-Za-z\u00c0-\u024f%.]+")
+
+
+def words(t):
+    return WORD.findall(t.lower())
+
+
+def visible(md):
+    """The markdown's text with its syntax removed, as a word list."""
+    import md2docx
+    body, _ = md2docx.strip_editorial(md)
+    out = []
+    for ln in body.split("\n"):
+        if ln.strip() == "---":
+            continue
+        ln = re.sub(r"^#{1,3} +", "", ln)
+        ln = re.sub(r"^\s*([-*]|\d+\.) +", lambda m: m.group(1) + " ", ln)
+        ln = ln.lstrip("> ")
+        if ln.startswith("|"):
+            cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+            if all(re.fullmatch(r":?-{2,}:?", c or "-") for c in cells):
+                continue
+            ln = " ".join(cells)
+        ln = re.sub(r"\*\*|\*|`", "", ln)
+        out += words(ln)
+    return out
+
+
+def main():
+    bad = []
+    z = zipfile.ZipFile(DOCX)
+    names = z.namelist()
+
+    for r in REQUIRED:
+        if r not in names:
+            bad.append("missing part %s" % r)
+    if [n for n in names if n.endswith("/")]:
+        bad.append("ZIP holds folder entries; Word has refused files with them")
+    print("  1. package   : %d parts, %s"
+          % (len(names), "all required present" if not bad else "PROBLEM"))
+
+    roots = {}
+    for n in names:
+        try:
+            roots[n] = ET.fromstring(z.read(n))
+        except ET.ParseError as e:
+            bad.append("%s is not well-formed: %s" % (n, e))
+    print("     every XML part parses: %s" % ("yes" if len(roots) == len(names) else "NO"))
+
+    off = 0
+    for n, root in roots.items():
+        for el in root.iter():
+            tag = el.tag.replace(W, "")
+            if tag not in ORDER:
+                continue
+            seq = ORDER[tag]
+            pos = [seq.index(c.tag.replace(W, "")) for c in el
+                   if c.tag.replace(W, "") in seq]
+            if pos != sorted(pos):
+                off += 1
+                bad.append("%s: <w:%s> children out of schema order: %s"
+                           % (n, tag, [c.tag.replace(W, "") for c in el]))
+    print("  2. order     : %s" % ("every pPr/rPr/tblPr/tcPr in schema order"
+                                   if not off else "%d OUT OF ORDER" % off))
+
+    doc = roots["word/document.xml"]
+    got = []
+    for blk in doc.iter():
+        if blk.tag not in (W + "p",):
+            continue
+        got += words("".join(t.text or "" for t in blk.iter(W + "t")))
+    want = visible(io.open(SRC, encoding="utf-8").read())
+    # the converter inserts a bullet glyph and a tab, which carry no words
+    missing = [w for w in want if w not in set(got)]
+    print("  3. round-trip: %d words in the markdown, %d in the document"
+          % (len(want), len(got)))
+    if want != got:
+        # locate the first divergence rather than just saying they differ
+        for i, (a, b) in enumerate(zip(want, got)):
+            if a != b:
+                bad.append("text diverges at word %d: markdown %r vs docx %r\n"
+                           "       markdown: ...%s...\n       docx    : ...%s..."
+                           % (i, a, b, " ".join(want[max(0, i - 6):i + 6]),
+                              " ".join(got[max(0, i - 6):i + 6])))
+                break
+        else:
+            bad.append("one is a prefix of the other: %d vs %d words"
+                       % (len(want), len(got)))
+    else:
+        print("     identical word-for-word")
+
+    nh = sum(1 for p in doc.iter(W + "p")
+             for s in p.iter(W + "pStyle")
+             if s.get(W + "val", "").startswith("Heading"))
+    nt = len(list(doc.iter(W + "tbl")))
+    nr = len(list(doc.iter(W + "tr")))
+    src = io.open(SRC, encoding="utf-8").read()
+    import md2docx
+    body, _ = md2docx.strip_editorial(src)
+    mh = len(re.findall(r"(?m)^#{2,3} ", body))
+    print("  4. counts    : %d headings (markdown h2+h3: %d), %d tables, %d rows"
+          % (nh, nt, nr, mh) if False else
+          "  4. counts    : %d headings in docx, %d h2/h3 in markdown; %d tables, %d rows"
+          % (nh, mh, nt, nr))
+    if nh != mh + 1:      # +1 for the h1 title
+        bad.append("heading count %d does not match markdown %d (+1 title)" % (nh, mh))
+
+    print()
+    if bad:
+        print("FAILED (%d):" % len(bad))
+        for b in bad:
+            print("  - %s" % b)
+        return 1
+    print("all four checks pass")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

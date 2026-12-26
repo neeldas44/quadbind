@@ -1,0 +1,276 @@
+"""PAPER.md -> a submission .docx, with the standard library only.
+
+Neither pandoc nor LibreOffice is installed here, and a .docx is just a ZIP of
+XML, so this writes the XML. It covers exactly the markdown PAPER.md uses --
+h1-h3, paragraphs, tables, bullets, numbered items with indented
+continuations, block quotes, rules, and inline bold/italic/code -- and nothing
+else; anything unrecognised is emitted as plain text rather than silently
+dropped.
+
+Two deliberate choices:
+
+  * List numbers are written literally, not with Word's auto-numbering. The
+    manuscript refers to its own items by number ("limitation 11", "section 5
+    item 8"), and auto-numbering would renumber them if an item were ever
+    inserted. Literal numbers cannot drift away from the cross-references.
+  * The editorial matter is dropped: the draft header, the note on the title,
+    and the section headed "Writing notes, not for the manuscript". They are
+    notes to the author, and this file is the one that gets submitted.
+
+Run:  python3 md2docx.py            -> QuadBind.docx
+      python3 md2docx.py --self-test
+
+shortcut: no images -- the figures are supplied as separate PDFs, which is
+what journals ask for. Add an ImageRun path if a merged file is ever needed.
+"""
+import io
+import re
+import sys
+import zipfile
+
+SRC, OUT = "PAPER.md", "QuadBind.docx"
+NS = ('xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"')
+
+
+def esc(t):
+    return (t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+
+
+# ---------------------------------------------------------------- markdown --
+
+def strip_editorial(md):
+    """Drop the author's notes; return (body, what_was_dropped)."""
+    dropped = []
+    i = md.index("\n## Abstract")
+    head, body = md[:i], md[i:]
+    title = head.split("\n", 1)[0]
+    if len(head.split("\n", 1)) > 1 and head.split("\n", 1)[1].strip():
+        dropped.append("front matter before the Abstract (draft header, note on the title)")
+    m = re.search(r"\n## Writing notes[^\n]*\n", body)
+    if m:
+        dropped.append("the section 'Writing notes, not for the manuscript'")
+        body = body[:m.start()]
+    return title + "\n" + body, dropped
+
+
+def inline(t):
+    """**bold**, *italic*, `code` -> runs. Order matters: bold before italic."""
+    out, i = [], 0
+    pat = re.compile(r"\*\*(.+?)\*\*|(?<!\*)\*([^*\n]+?)\*(?!\*)|`([^`\n]+?)`", re.S)
+    for m in pat.finditer(t):
+        if m.start() > i:
+            out.append((t[i:m.start()], ""))
+        if m.group(1) is not None:
+            out.append((m.group(1), "b"))
+        elif m.group(2) is not None:
+            out.append((m.group(2), "i"))
+        else:
+            out.append((m.group(3), "c"))
+        i = m.end()
+    if i < len(t):
+        out.append((t[i:], ""))
+    return [(s, k) for s, k in out if s]
+
+
+def runs_xml(t):
+    out = []
+    for s, kind in inline(t):
+        rpr = {"b": "<w:b/>", "i": "<w:i/>",
+               "c": '<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/>'}.get(kind, "")
+        out.append('<w:r><w:rPr>%s</w:rPr><w:t xml:space="preserve">%s</w:t></w:r>'
+                   % (rpr, esc(s)))
+    return "".join(out) or '<w:r><w:t/></w:r>'
+
+
+def para(t, style=None, ind=None):
+    pr = "<w:pPr>"
+    if style:
+        pr += '<w:pStyle w:val="%s"/>' % style
+    if ind:
+        pr += '<w:ind w:left="%d" w:hanging="%d"/>' % ind
+    pr += "</w:pPr>"
+    return "<w:p>" + pr + runs_xml(t) + "</w:p>"
+
+
+def table(rows):
+    """rows[0] is the header. Fixed grid: Word needs widths on both levels."""
+    ncol = max(len(r) for r in rows)
+    total = 9360                      # 6.5in of a Letter page, in DXA
+    cw = total // ncol
+    grid = "".join('<w:gridCol w:w="%d"/>' % cw for _ in range(ncol))
+    body = ""
+    for n, row in enumerate(rows):
+        cells = ""
+        for j in range(ncol):
+            txt = row[j] if j < len(row) else ""
+            shade = ('<w:shd w:val="clear" w:color="auto" w:fill="EEEEEE"/>'
+                     if n == 0 else "")
+            cells += ('<w:tc><w:tcPr><w:tcW w:w="%d" w:type="dxa"/>%s</w:tcPr>%s</w:tc>'
+                      % (cw, shade, para(("**%s**" % txt) if n == 0 and txt else txt)))
+        body += "<w:tr>%s</w:tr>" % cells
+    return ('<w:tbl><w:tblPr><w:tblStyle w:val="Grid"/>'
+            '<w:tblW w:w="%d" w:type="dxa"/>'
+            '<w:tblBorders>%s</w:tblBorders></w:tblPr>'
+            '<w:tblGrid>%s</w:tblGrid>%s</w:tbl>'
+            % (total,
+               "".join('<w:%s w:val="single" w:sz="4" w:color="999999"/>' % e
+                       for e in ("top", "left", "bottom", "right", "insideH", "insideV")),
+               grid, body))
+
+
+def convert(md):
+    """markdown -> a list of block XML strings."""
+    lines = md.split("\n")
+    out, i = [], 0
+    while i < len(lines):
+        ln = lines[i]
+        if not ln.strip():
+            i += 1
+            continue
+        m = re.match(r"^(#{1,3}) +(.*)$", ln)
+        if m:
+            out.append(para(m.group(2), "Heading%d" % len(m.group(1))))
+            i += 1
+            continue
+        if ln.strip() == "---":
+            i += 1                       # a rule between sections: not printed
+            continue
+        if ln.startswith("|"):
+            rows = []
+            while i < len(lines) and lines[i].startswith("|"):
+                cells = [c.strip() for c in lines[i].strip().strip("|").split("|")]
+                if not all(re.fullmatch(r":?-{2,}:?", c or "-") for c in cells):
+                    rows.append(cells)
+                i += 1
+            out.append(table(rows))
+            continue
+        m = re.match(r"^(\s*)([-*]|\d+\.) +(.*)$", ln)
+        if m:
+            marker = m.group(2)
+            text = m.group(3)
+            i += 1
+            # indented continuation lines belong to this item
+            while i < len(lines) and lines[i].startswith("   ") and lines[i].strip():
+                text += " " + lines[i].strip()
+                i += 1
+            bullet = "\u2022" if marker in "-*" else marker
+            out.append(para(bullet + "\t" + text, "ListPara", ind=(360, 360)))
+            continue
+        if ln.startswith(">"):
+            block = []
+            while i < len(lines) and lines[i].startswith(">"):
+                block.append(lines[i].lstrip("> ").rstrip())
+                i += 1
+            out.append(para(" ".join(x for x in block if x), "Quote", ind=(720, 0)))
+            continue
+        block = []
+        while i < len(lines) and lines[i].strip() and not re.match(
+                r"^(#{1,3} |\||\s*([-*]|\d+\.) |>)", lines[i]) and lines[i].strip() != "---":
+            block.append(lines[i].strip())
+            i += 1
+        out.append(para(" ".join(block)))
+    return out
+
+
+# -------------------------------------------------------------------- docx --
+
+STYLES = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles %s><w:docDefaults><w:rPrDefault><w:rPr>
+<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="22"/>
+</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr>
+<w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault>
+</w:docDefaults>
+%s
+<w:style w:type="paragraph" w:styleId="ListPara"><w:name w:val="List Paragraph"/>
+<w:pPr><w:spacing w:after="80"/></w:pPr></w:style>
+<w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/>
+<w:pPr><w:spacing w:after="120"/></w:pPr><w:rPr><w:i/></w:rPr></w:style>
+<w:style w:type="table" w:styleId="Grid"><w:name w:val="Table Grid"/></w:style>
+</w:styles>""" % (NS, "".join(
+    '<w:style w:type="paragraph" w:styleId="Heading%d"><w:name w:val="heading %d"/>'
+    # CT_PPrBase fixes the child order: keepNext, then spacing, then
+    # outlineLvl. Emitting outlineLvl early is the kind of thing Word
+    # silently ignores or rejects the file over.
+    '<w:pPr><w:keepNext/>'
+    '<w:spacing w:before="%d" w:after="%d"/>'
+    '<w:outlineLvl w:val="%d"/></w:pPr>'
+    '<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:b/><w:sz w:val="%d"/></w:rPr>'
+    '</w:style>' % (n, n, b, a, n - 1, s)
+    for n, b, a, s in ((1, 0, 240, 32), (2, 280, 140, 26), (3, 240, 120, 23))))
+
+CONTENT_TYPES = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+</Types>"""
+
+RELS = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>"""
+
+DOC_RELS = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>"""
+
+
+def document(blocks):
+    # US Letter, 1in margins. docx defaults to A4, which a US journal will not want.
+    sect = ('<w:sectPr><w:pgSz w:w="12240" w:h="15840"/>'
+            '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/>'
+            '</w:sectPr>')
+    return ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+            '<w:document %s><w:body>%s%s</w:body></w:document>'
+            % (NS, "".join(blocks), sect))
+
+
+def build(src=SRC, out=OUT):
+    md = io.open(src, encoding="utf-8").read()
+    body, dropped = strip_editorial(md)
+    blocks = convert(body)
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml", CONTENT_TYPES)
+        z.writestr("_rels/.rels", RELS)
+        z.writestr("word/_rels/document.xml.rels", DOC_RELS)
+        z.writestr("word/styles.xml", STYLES)
+        z.writestr("word/document.xml", document(blocks))
+    return out, len(blocks), dropped
+
+
+def _selftest():
+    assert inline("a **b** c") == [("a ", ""), ("b", "b"), (" c", "")]
+    assert inline("*it* and `co`") == [("it", "i"), (" and ", ""), ("co", "c")]
+    # ** must win over *, or bold text comes out as two italics round an empty run
+    assert inline("**x**") == [("x", "b")]
+    assert esc("a & b <c>") == "a &amp; b &lt;c&gt;"
+    # a table's alignment row is a separator, never a data row
+    t = convert("| a | b |\n|---|---:|\n| 1 | 2 |")
+    assert len(t) == 1 and t[0].startswith("<w:tbl")
+    assert t[0].count("<w:tr>") == 2, "alignment row must be dropped"
+    # a numbered item keeps its literal number, so cross-references hold
+    p = convert("8. Uncorrected comparisons.")
+    assert ">8.<" in p[0] or "8." in p[0]
+    # continuation lines join their item rather than becoming a stray paragraph
+    j = convert("1. first line\n   second line")
+    assert len(j) == 1 and "second line" in j[0]
+    # headings
+    assert 'w:val="Heading2"' in convert("## X")[0]
+    # editorial matter really is removed
+    b, d = strip_editorial("# T\n\nnote\n\n## Abstract\n\nreal\n\n## Writing notes, x\n\nz\n")
+    assert "note" not in b and "z" not in b and "real" in b and "# T" in b, b
+    assert len(d) == 2, d
+    print("md2docx self-test ok")
+
+
+if __name__ == "__main__":
+    if "--self-test" in sys.argv:
+        _selftest()
+        raise SystemExit
+    _selftest()
+    out, n, dropped = build()
+    print("  wrote %s: %d blocks" % (out, n))
+    for d in dropped:
+        print("  dropped: %s" % d)
