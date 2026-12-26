@@ -11,7 +11,7 @@ JCTC, *Structure*.
 
 ## Abstract
 
-*(~230 words; written last, revised first.)*
+*(~260 words; written last, revised first.)*
 
 G-quadruplexes are an established drug target, and essentially every reported
 quadruplex ligand has been posed, rationalised or designed with molecular
@@ -22,25 +22,30 @@ complexes of a single quadruplex, concluded that accuracy is limited by
 scoring rather than sampling, and called for a larger set. We assembled
 **QuadBind**, a curated set of **206 quadruplex–ligand binding instances from
 123 PDB entries covering 77 distinct ligands**, prepared uniformly and
-re-docked with four programs under nine parameter settings: Glide SP and XP
-with and without nucleic-acid mode, RxDock, and AutoDock Vina and Vinardo in
-two search volumes.
+re-docked with five programs under eleven parameter settings: Glide SP and XP
+with and without nucleic-acid mode, RxDock, AutoDock Vina and Vinardo in two
+search volumes, and DOCK 6 under its grid score and a Hawkins GB/SA rescore.
 
-All nine perform poorly. The best top-1 pose recovery is **20.8%** (Glide SP)
-and the best best-of-10 recovery **48.1%** (RxDock); on paired tests the top
-six settings are not separable at top-1. The informative result is the gap
-between the two metrics: **no setting ranks first more than 58% of the correct
-poses it generated, and the two best settings rank 47% and 32%.** This
-**confirms and quantifies** the 2021 inference on a set 26 times larger, across
-123 quadruplexes rather than one and under a stricter cutoff, and supplies the
-statistical test the earlier counts could not support. Consistent with
-this, **71 of 206 complexes (34.5%) are not solved by any program even at
-best-of-10**, while the union of the four programs' top poses is correct for
-39.3% against 21.4% for the best single program — information that no
-majority-vote consensus can recover (7.5%).
+All eleven perform poorly. The best top-1 pose recovery is **20.8%** (Glide SP)
+and the best best-of-10 recovery **48.1%** (RxDock); at top-1, **eight of the
+eleven settings cannot be separated from the leader** on paired tests. The
+informative result is the gap between the two metrics: **no setting ranks first
+more than 58.3% of the correct poses it generated, and the two best settings
+rank 46.8% and 32.3%.** RxDock alone discards 32.5 points of benchmark accuracy
+by mis-ranking poses it had already found — more than the entire 20.6-point
+spread between the best and worst search in the study. This **confirms and
+quantifies** the 2021 inference on a set 26 times larger, across 123
+quadruplexes rather than one, and supplies the statistical test the earlier
+counts could not support. Consistent with this, **64 of 206 complexes (31.1%)
+are not solved by any program even at best-of-10**, while the union of the five
+programs' top poses is correct for 44.3% against 22.2% for the best single
+program — information that no majority vote recovers (13.2%).
 
-We also report that Vina-family results are **not reproducible per complex**
-across identical re-runs, while Glide and RxDock are exactly reproducible.
+Two further results. DOCK 6, the best performer in the 2021 study, places
+**mid-table** here; its GB/SA rescoring shows no detectable effect (p = 0.263),
+and we distinguish that from the GB/SA-driven *search* the earlier work used.
+And Vina-family results are **not reproducible per complex** across identical
+re-runs, while Glide and RxDock are exactly reproducible.
 
 ---
 
@@ -102,7 +107,7 @@ hypothesis awaiting a test, and the authors said as much.
 
 **QuadBind** is that larger set and that test. We curate every quadruplex–ligand
 complex in the PDB that meets a stated inclusion rule, prepare all of them
-identically, and re-dock them under nine settings of four programs. Against the
+identically, and re-dock them under eleven settings of five programs. Against the
 2021 study this is:
 
 | | Dickerhoff et al. 2021 | this work |
@@ -383,7 +388,7 @@ one such verdict is explicitly withdrawn in §3.5.
 
 ## 3. Results
 
-### 3.1 All nine settings perform poorly, and most are not separable
+### 3.1 All eleven settings perform poorly, and most are not separable
 
 | program | setting | n | top-1 | best-of-10 |
 |---|---|---:|---:|---:|
@@ -392,15 +397,27 @@ one such verdict is explicitly withdrawn in §3.5.
 | Glide | XP | 184 | 16.8% | 33.7% |
 | Glide | XP + nucleic-acid mode | 184 | 19.0% | 32.6% |
 | RxDock | default | 206 | 15.5% | **48.1%** |
+| DOCK 6 | grid score, EEM charges | 199 | 18.1% | 34.7% |
+| DOCK 6 | Hawkins GB/SA rescore | 196 | 16.8% | 34.2% |
 | smina | Vinardo | 200 | 14.0% | 32.0% |
 | smina | Vinardo, Glide's box | 200 | 10.0% | 31.0% |
 | smina | Vina | 200 | 11.5% | 29.5% |
 | smina | Vina, Glide's box | 200 | 9.0% | 27.5% |
 
-Paired, nothing in the study is significantly better than Glide SP or RxDock on
-best-of-10, and the two are not separable from each other (27:30 discordant,
-p = 0.791). On top-1 the top six settings are mutually inseparable. **The
-apparent ranking is, for most of the table, not a ranking.**
+**At top-1 the table is barely a ranking at all.** Eight of the eleven settings
+cannot be separated from Glide SP: SP+NA (13:12, p = 1.000), XP (19:12,
+p = 0.281), XP+NA (20:17, p = 0.743), RxDock (27:17, p = 0.174), both DOCK 6
+arms (19:14, p = 0.487; 24:15, p = 0.200) and Vinardo (26:15, p = 0.117). Only
+the three weakest Smina arms are separable. A reader choosing a program for
+top-1 pose recovery on this evidence has, for most of the table, no basis for
+the choice.
+
+**At best-of-10 the picture is sharper**, and sharper than we could report
+before DOCK 6 was added. Glide SP and RxDock are tied with each other (27:30,
+p = 0.791) and **each is separable from all nine remaining settings**,
+DOCK 6 included (SP vs DOCK 6 38:20, p = 0.025; RxDock vs DOCK 6 51:21,
+p = 0.0005). So the search step does distinguish programs even though the
+ranking step does not.
 
 Two negative results worth stating plainly. Glide's `NUCLEIC_ACID_MODE`, the
 one setting in the study designed for this target class, changes nothing
@@ -413,27 +430,45 @@ on best-of-10 (31:12, p = 0.005).
 *(Lead result. Table from `analyse.py`; see RESULTS.md §"Scoring is the
 bottleneck".)* Best-of-10 is what the search found; top-1 is what the function
 ranked. **No setting ranks first more than 58.3% of the correct poses it
-already generated.** Glide SP ranks 46.8%, RxDock 32.3%. RxDock finds a correct
-pose for nearly half the benchmark and puts it first for one complex in six.
+already generated.** Glide SP ranks 46.8%, RxDock 32.3%.
 
-This also decomposes the SP/RxDock tie into two different claims: they are tied
-on best-of-10 because the searches are comparable; SP's top-1 advantage is its
-function ranking better, RxDock's best-of-10 edge is its search finding more.
+The size of that loss is the point. RxDock finds a correct pose for 99 of 206
+instances and puts it first for 32: it **discards 32.5 points of benchmark
+accuracy on poses it had already generated**, which is more than the entire
+20.6-point spread between the best and worst search in the study. Glide SP
+discards 23.6 points the same way. No change of program recovers as much as a
+better ranking of what one program already finds.
 
-### 3.3 A third of the benchmark defeats every program
+**Where DOCK 6 qualifies this.** Adding a fifth program makes the claim more
+precise rather than weaker. DOCK 6 is among the *better* rankers here — it puts
+52.2% of its correct poses first, above Glide SP's 46.8% and far above RxDock's
+32.3% — and it still lands mid-table, because its search finds less
+(best-of-10 34.7% against RxDock's 48.1%). So the two steps fail
+independently, and a program can be sampling-limited: DOCK 6 is. The claim this
+work supports is therefore not that sampling is adequate everywhere, but that
+**no setting tested converts more than 58.3% of its own successful sampling
+into a first-ranked pose**, and that for the strongest arms this ceiling costs
+more accuracy than any available change of program. That is the sense in which
+the 2021 inference holds.
 
-Over the four independent programs, **71 of 206 instances (34.5%) are not
-solved by any, even at best-of-10**, and only 20 (9.7%) by all four. The
-difficulty is a property of the complexes, not the software. These 71 are a
-defined, reusable hard set.
+### 3.3 Just under a third of the benchmark defeats every program
+
+Over the five independent programs, **64 of 206 instances (31.1%) are not
+solved by any, even at best-of-10**, and only 14 (6.8%) by all five. Adding
+DOCK 6 to the four-program comparison rescued 7 of the 71 previously
+unsolved — a measurable contribution, and a small one against the size of the
+residue. The difficulty is a property of the complexes, not the software.
+These 64 are a defined, reusable hard set.
 
 ### 3.4 The programs disagree usefully, and consensus cannot exploit it
 
-On the 173 instances all four answered, the union of their top poses is correct
-for **39.3%** against **21.4%** for the best single program. A 3-of-4 majority
-is correct for **7.5%** — far worse than Glide SP alone, because the programs
-agree mainly when they are all wrong. The union is an oracle, reported as the
-size of the prize and as an explicit negative result on naive consensus.
+On the 167 instances all five answered, the union of their top poses is correct
+for **44.3%** against **22.2%** for the best single program. A 3-of-5 majority
+is correct for **13.2%** — far worse than Glide SP alone, because the programs
+agree mainly when they are all wrong. Adding a fifth program widened the prize
+(39.3% to 44.3%) without making it any easier to claim. The union is an oracle,
+reported as the size of the prize and as an explicit negative result on naive
+consensus.
 
 ### 3.5 Difficulty tracks identifiable structural features
 
@@ -442,17 +477,24 @@ channel cation, ambiguous reference, assembly required, ligand modelled in more
 than one position, covalent); 63 of these survive into the 206-instance scored
 benchmark. Best-of-10 on the two subsets:
 
-| arm | clean | flagged |
-|---|---:|---:|
-| Glide SP | 53.2% (n=124) | 24.1% (n=54) |
-| RxDock | 49.0% (n=143) | 46.0% (n=63) |
+| arm | clean | flagged | drop |
+|---|---:|---:|---:|
+| Glide SP | 53.2% (n=124) | 24.1% (n=54) | **29.2** |
+| Glide XP | 37.2% (n=129) | 25.5% (n=55) | 11.8 |
+| RxDock | 49.0% (n=143) | 46.0% (n=63) | 2.9 |
+| DOCK 6 grid | 34.5% (n=142) | 35.1% (n=57) | **−0.6** |
+| smina Vinardo | 31.9% (n=141) | 32.2% (n=59) | −0.3 |
 
-**Glide SP loses 29 points between the subsets; RxDock loses three.** The
-headline tie is therefore two opposite effects cancelling: SP beats RxDock on
-clean complexes at top-1 (25:8, p = 0.005), RxDock beats SP on flagged ones at
-best-of-10 (4:13, p = 0.049). *Caveat to keep in the text:* the flags were
-defined before docking, but the decision to analyse along them was taken after
-the headline was seen.
+**Glide SP is the outlier, not the rule.** It loses 29 points between the
+subsets; RxDock loses three, and DOCK 6, Vinardo and Vina lose nothing at all —
+DOCK 6 and Vina are marginally *better* on the flagged subset. The headline tie
+is therefore two opposite effects cancelling: SP beats RxDock on clean
+complexes at top-1 (25:8, p = 0.005), RxDock beats SP on flagged ones at
+best-of-10 (4:13, p = 0.049). Since 43 of the 63 flagged instances are metal complexes,
+the reading is that Glide's treatment of coordination chemistry, not the
+difficulty of the complexes as such, drives the effect. *Caveat to keep in the
+text:* the flags were defined before docking, but the decision to analyse along
+them was taken after the headline was seen.
 
 *(Withdrawn:* RxDock over Vinardo on flagged complexes was significant under
 the earlier metal-bond rule (17:6, p = 0.035) and is not under the current one
@@ -480,7 +522,9 @@ the earlier metal-bond rule (17:6, p = 0.035) and is not under the current one
 
 The central result of this work is a confirmation. Dickerhoff et al. inferred
 from eight complexes that quadruplex docking is limited by scoring rather than
-sampling; on 206 instances, nine settings and four programs, it is. We think
+sampling; on 206 instances, eleven settings and five programs, it is — in the
+precise sense set out in §3.2, that no setting converts more than 58.3% of its
+own successful sampling into a first-ranked pose. We think
 the confirmation is worth as much as a novel claim would have been, because the
 original inference was drawn from a contrast between two small counts and could
 not be distinguished from chance at that size, and because a conclusion that
@@ -505,8 +549,8 @@ it at this scale is the obvious next experiment and we have not run it.
 
 ### Why the ranking is mostly not a ranking
 
-Nine settings produce nine numbers, and six of them cannot be told apart at
-top-1. This is worth stating plainly because the literature does not usually
+Eleven settings produce eleven numbers, and eight of them cannot be told apart
+from the leader at top-1. This is worth stating plainly because the literature does not usually
 state it: papers report the program they used and its success rate, and a
 reader infers that the choice mattered. On this benchmark, for top-1 pose
 recovery, the choice among Glide SP, Glide SP+NA, Glide XP, Glide XP+NA, RxDock
@@ -546,10 +590,10 @@ along those flags was taken after the headline was known.
 
 ### What the disagreement between programs means
 
-The four programs' top poses are collectively right about twice as often as the
-best one of them alone: 39.3% against 21.4%. Information that would nearly
+The five programs' top poses are collectively right about twice as often as the
+best one of them alone: 44.3% against 22.2%. Information that would nearly
 double accuracy is present and distributed across programs. We find no way to
-use it. A 3-of-4 majority performs at 7.5%, far worse than Glide SP by itself,
+use it. A 3-of-5 majority performs at 13.2%, far worse than Glide SP by itself,
 because agreement between programs is not evidence of correctness here — they
 agree chiefly when they are all wrong, which is what one expects if they share
 a systematic bias inherited from a common training domain. The union figure is

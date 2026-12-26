@@ -351,8 +351,11 @@ def run(c):
                   / max(1, sum(1 for r in v if r["hit_best"] == "1"))
                   for a, v in arms.items()}
     c.text("paper ranking ceiling",
-           "more than %.0f%% of the correct" % max(rank_share.values()))
-    INDEP = ["sp", "default", "vina", "vinardo"]
+           "more than %.1f%% of the correct" % max(rank_share.values()))
+    # One arm per independent scoring function. d6_eem, not d6_gbsa: the GB/SA
+    # arm rescores the same pose set, so counting both would count DOCK 6's
+    # search twice.
+    INDEP = ["sp", "default", "vina", "vinardo", "d6_eem"]
     ins = sorted(arms["default"], key=lambda r: r["instance"])
     solved = {}
     for r in ins:
@@ -361,12 +364,29 @@ def run(c):
                         if any(x["instance"] == i and x["hit_best"] == "1"
                                for x in arms[a]))
     unsolved = sum(1 for v in solved.values() if v == 0)
-    allfour = sum(1 for v in solved.values() if v == len(INDEP))
+    allfive = sum(1 for v in solved.values() if v == len(INDEP))
+    allfour = allfive
     c.text("paper unsolved share",
            "**%d of %d instances (%.1f%%) are not" % (unsolved, len(solved),
                                                       100.0*unsolved/len(solved)))
-    c.text("paper solved-by-all", "only %d (%.1f%%) by all four"
+    c.text("paper solved-by-all", "only %d (%.1f%%) by all five"
            % (allfour, 100.0*allfour/len(solved)))
+    # Consensus. These four figures appear in the abstract, 3.4 and the
+    # discussion and were unchecked until DOCK 6 changed all of them, which is
+    # exactly the situation this tool exists to prevent.
+    answered = {a: {r["instance"] for r in arms[a]} for a in INDEP}
+    common = set.intersection(*[answered[a] for a in INDEP])
+    hit = {a: {r["instance"] for r in arms[a] if r["hit_top1"] == "1"}
+           for a in INDEP}
+    uni = sum(1 for i in common if any(i in hit[a] for a in INDEP))
+    bst = max(len(hit[a] & common) for a in INDEP)
+    maj = sum(1 for i in common
+              if sum(1 for a in INDEP if i in hit[a]) >= 3)
+    n = len(common)
+    c.text("paper consensus n", "On the %d instances all five answered" % n)
+    c.text("paper consensus union", "correct\nfor **%.1f%%**" % (100.0*uni/n))
+    c.text("paper consensus best", "against **%.1f%%** for the best single" % (100.0*bst/n))
+    c.text("paper consensus majority", "majority\nis correct for **%.1f%%**" % (100.0*maj/n))
     c.text("paper unstable share", "19 of 200\n  instances (9.5%)")
 
     # 10. The exclusion list, in both documents. Four named instances with a
