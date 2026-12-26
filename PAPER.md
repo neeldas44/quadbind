@@ -845,11 +845,22 @@ command.
 
 ## 7. Data and code availability
 
-The curated set, all preparation and docking drivers, the scored table, three
-independent Smina passes, the input hash manifest, `figures.py` and the
-figure-verification script are in the project repository. `python3 verify_doc.py` re-derives every
-numeric claim in the results from the scored tables and exits non-zero on any
-mismatch.
+Everything is public at **https://github.com/neeldas44/quadbind**: the curated
+set, all preparation and docking drivers, the scored table, three independent
+Smina passes, the input hash manifest, `figures.py` and the figure-verification
+script. `python3 verify_doc.py` re-derives every numeric claim in the results
+from the scored tables and exits non-zero on any mismatch; `python3 flags.py
+--check` does the same for the 147 structural flags, and `python3 figures.py`
+regenerates the figures from those same tables.
+
+Code is MIT licensed, the curated set and derived tables CC BY 4.0. An archived
+release carrying a DOI is deposited at Zenodo; cite that DOI for the exact
+state of the data used here. *(Zenodo DOI to be inserted on release.)*
+
+Publisher PDFs, their supplementary files and text extracted from them are
+deliberately absent from the repository and were never committed to it. The
+measurements read from those papers are in the curated tables and every source
+is cited by DOI.
 
 ---
 
