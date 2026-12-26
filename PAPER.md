@@ -189,9 +189,14 @@ more than 1.0 point and alters no ranking.
 ### 2.2 Preparation
 
 All receptors and ligands were prepared once, identically, and every arm docks
-the same files; the inputs are hash-frozen (`inputs.sha256`, 2842 files plus
-four program versions) and every docking entry point verifies the manifest
-before running.
+the same files; the inputs are hash-frozen (`inputs.sha256`, 2842 files) and every docking
+entry point verifies the manifest before running. The manifest also pins four
+tool versions — OpenBabel, RxDock, the Schrödinger Suite and smina — which are
+the ones installed as packages and so automatically discoverable. **DOCK 6 is
+not among them**, because it was built from source and its version cannot be
+read the same way; it is pinned instead by the upstream commit and the patch
+named in §2.3, both in the repository. We state this rather than leave the
+word "frozen" to cover a program it does not cover.
 
 - **Receptors**: Schrödinger PrepWizard (Suite 2025-3, Build 131). Waters
   deleted. Channel cations retained; where an entry deposits none but the fold
@@ -207,7 +212,10 @@ genuine atom loss and are reported as a limitation rather than repaired.
 
 ### 2.3 Docking
 
-Eleven arms, five programs:
+Eleven arms. We count five programs, not four: Vina and Vinardo are distinct
+scoring functions that happen to share smina as their engine, and §3.3 and §3.4
+treat them as independent. The table below groups them on one row because they
+were run the same way.
 
 | program | arms |
 |---|---|
@@ -286,22 +294,28 @@ from every pose before comparison. This is not cosmetic: a pose's metal bonds
 would otherwise be re-derived from its own coordinates against a distance
 threshold while the reference's were fixed at preparation, so for ligands whose
 donors sit near that threshold no single reference matches every pose, and
-11 of 1730 rows were unscoreable for that reason alone. Removing every bond
+11 of 1730 rows were unscoreable for that reason alone. That count, and the
+count of affected rows below, were measured over the nine arms in place when
+the fault was found, before DOCK 6 was added; the eleven-arm table has 2125
+rows. Removing every bond
 that touches a metal makes both sides identical in treatment. The metal atom is
 retained and still contributes to the RMSD. **This change can only lower an
 RMSD, never raise one** — removing bonds enlarges the set of graph matchings
 available to `obrms`, which returns the minimum over that set — and it is
 therefore reported with its direction stated: of the 20 affected rows, all 20
-improved. Instances with no metal are bit-identical under the two rules
-(0 of 143 moved). The previous rule remains available
+improved. Instances carrying no structural flag — a set that by construction contains no
+metal, since METAL is one of the flags — are bit-identical under the two rules
+(0 of 143 moved). The scored set holds 41 metal instances and 165 without one. The previous rule remains available
 (`METAL_RULE=repair`) and reproduces the earlier table exactly.
 
 DOCK 6 writes poses as mol2 and is the only program here that does, so its
 poses are converted to SDF before comparison. That conversion proved to be the
-single largest source of error in this work — it lost the metal element and
-left bond records pointing at bonds that no longer existed, between them
-making 62 of the 395 DOCK 6 rows unscoreable. Both are corrected and both are
-documented in §2.5, with the evidence that the correction touched no other
+single largest source of error in this work. It lost the metal element, which
+made **38 of 199 rows in the grid arm and 35 of 196 in the GB/SA arm**
+unscoreable — every metal instance either arm answered — and it left bond
+records pointing at bonds that no longer existed, which made a further seven
+instances unreadable rather than merely unscored. Both are corrected and both
+are documented in §2.5, with the evidence that the correction touched no other
 arm.
 
 ### 2.5 Software faults found and corrected
@@ -381,8 +395,8 @@ conversion, and none of these announced itself.
 
 Arms are compared pairwise on the instances both answered, with an exact
 two-sided binomial test on the discordant pairs (McNemar's test without the
-chi-squared approximation, the discordant counts being 12–59). Twenty
-comparisons are reported without multiplicity correction; p-values near 0.05
+chi-squared approximation, the discordant counts being 17–72). Twenty-two
+p-values are reported without multiplicity correction; p-values near 0.05
 are treated as describing the data rather than establishing a difference, and
 one such verdict is explicitly withdrawn in §3.5.
 
@@ -502,7 +516,7 @@ subsets; RxDock loses three, and DOCK 6, Vinardo and Vina lose nothing at all �
 DOCK 6 and Vina are marginally *better* on the flagged subset. The headline tie
 is therefore two opposite effects cancelling: SP beats RxDock on clean
 complexes at top-1 (25:8, p = 0.005), RxDock beats SP on flagged ones at
-best-of-10 (4:13, p = 0.049). Since 43 of the 63 flagged instances are metal complexes,
+best-of-10 (4:13, p = 0.049). Since 41 of the 63 flagged instances in the scored set are metal complexes,
 the reading is that Glide's treatment of coordination chemistry, not the
 difficulty of the complexes as such, drives the effect. *Caveat to keep in the
 text:* the flags were defined before docking, but the decision to analyse along

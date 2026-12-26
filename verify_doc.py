@@ -20,7 +20,11 @@ import csv, re, sys, collections
 from math import comb
 
 DOC = "RESULTS.md"
+import re
 PAPER = "PAPER.md"
+# 2.6 spells its count as a word, so the check has to as well.
+NUMWORD = {20: "Twenty", 21: "Twenty-one", 22: "Twenty-two",
+           23: "Twenty-three", 24: "Twenty-four", 25: "Twenty-five"}
 TABLE = "pose_rmsd.tsv"
 PASSES = ["replicates/pose_rmsd.rep1.tsv", "replicates/pose_rmsd.rep2.tsv",
           "replicates/pose_rmsd.rep3.tsv"]
@@ -388,6 +392,22 @@ def run(c):
     c.text("paper consensus best", "against **%.1f%%** for the best single" % (100.0*bst/n))
     c.text("paper consensus majority", "majority\nis correct for **%.1f%%**" % (100.0*maj/n))
     c.text("paper unstable share", "19 of 200\n  instances (9.5%)")
+
+    # 2.6 describes the statistics of the comparisons the paper itself makes,
+    # so both of its numbers drift whenever a comparison is added or dropped.
+    # They were both stale after DOCK 6 (12-59 against a real 17-72, "twenty"
+    # against a real 22), which is why they are derived here rather than
+    # trusted. Source of truth is PAPER.md's own text.
+    paper = open(PAPER, encoding="utf-8").read()
+    pairs = re.findall(r"(?<![\d.])(\d{1,3}):(\d{1,3})(?![\d])", paper)
+    if pairs:
+        tot = sorted(int(a) + int(b) for a, b in pairs)
+        c.text("paper discordant range",
+               "the discordant counts being %d\u2013%d" % (tot[0], tot[-1]))
+    c.text("paper comparison count",
+           "%s\np-values are reported without multiplicity correction"
+           % NUMWORD.get(len(re.findall(r"p = [0-9.]+", paper)),
+                         str(len(re.findall(r"p = [0-9.]+", paper)))))
 
     # 10. The exclusion list, in both documents. Four named instances with a
     # stated reason; the paper's copy was written from memory once.
