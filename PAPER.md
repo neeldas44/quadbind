@@ -189,10 +189,10 @@ more than 1.0 point and alters no ranking.
 ### 2.2 Preparation
 
 All receptors and ligands were prepared once, identically, and every arm docks
-the same files; the inputs are hash-frozen (`inputs.sha256`, 2842 files) and every docking
-entry point verifies the manifest before running. The manifest also pins four
-tool versions — OpenBabel, RxDock, the Schrödinger Suite and smina — which are
-the ones installed as packages and so automatically discoverable. **DOCK 6 is
+the same files; the inputs are hash-frozen (`inputs.sha256`, 2842 files) and
+every docking entry point verifies the manifest before running. The manifest
+also pins four tool versions — OpenBabel, RxDock, the Schrödinger Suite and
+smina — the ones installed as packages and so automatically discoverable. **DOCK 6 is
 not among them**, because it was built from source and its version cannot be
 read the same way; it is pinned instead by the upstream commit and the patch
 named in §2.3, both in the repository. We state this rather than leave the
@@ -303,9 +303,10 @@ retained and still contributes to the RMSD. **This change can only lower an
 RMSD, never raise one** — removing bonds enlarges the set of graph matchings
 available to `obrms`, which returns the minimum over that set — and it is
 therefore reported with its direction stated: of the 20 affected rows, all 20
-improved. Instances carrying no structural flag — a set that by construction contains no
-metal, since METAL is one of the flags — are bit-identical under the two rules
-(0 of 143 moved). The scored set holds 41 metal instances and 165 without one. The previous rule remains available
+improved. Instances carrying no structural flag — a set that by construction
+contains no metal, since METAL is one of the flags — are bit-identical under
+the two rules (0 of 143 moved). The scored set holds 41 metal instances and
+165 without one. The previous rule remains available
 (`METAL_RULE=repair`) and reproduces the earlier table exactly.
 
 DOCK 6 writes poses as mol2 and is the only program here that does, so its
@@ -420,8 +421,8 @@ one such verdict is explicitly withdrawn in §3.5.
 | smina | Vina | 200 | 11.5% | 29.5% |
 | smina | Vina, Glide's box | 200 | 9.0% | 27.5% |
 
-**At top-1 the table is barely a ranking at all.** Eight of the eleven settings
-cannot be separated from Glide SP: SP+NA (13:12, p = 1.000), XP (19:12,
+**At top-1 the table is barely a ranking at all.** Eight of the eleven settings —
+Glide SP itself and seven others — cannot be told apart at top-1: SP+NA (13:12, p = 1.000), XP (19:12,
 p = 0.281), XP+NA (20:17, p = 0.743), RxDock (27:17, p = 0.174), both DOCK 6
 arms (19:14, p = 0.487; 24:15, p = 0.200) and Vinardo (26:15, p = 0.117). Only
 the three weakest Smina arms are separable. A reader choosing a program for
@@ -516,8 +517,8 @@ subsets; RxDock loses three, and DOCK 6, Vinardo and Vina lose nothing at all �
 DOCK 6 and Vina are marginally *better* on the flagged subset. The headline tie
 is therefore two opposite effects cancelling: SP beats RxDock on clean
 complexes at top-1 (25:8, p = 0.005), RxDock beats SP on flagged ones at
-best-of-10 (4:13, p = 0.049). Since 41 of the 63 flagged instances in the scored set are metal complexes,
-the reading is that Glide's treatment of coordination chemistry, not the
+best-of-10 (4:13, p = 0.049). Since 41 of the 63 flagged instances in the
+scored set are metal complexes, the reading is that Glide's treatment of coordination chemistry, not the
 difficulty of the complexes as such, drives the effect. *Caveat to keep in the
 text:* the flags were defined before docking, but the decision to analyse along
 them was taken after the headline was seen.
@@ -618,8 +619,8 @@ Eleven settings produce eleven numbers, and eight of them cannot be told apart
 from the leader at top-1. This is worth stating plainly because the literature does not usually
 state it: papers report the program they used and its success rate, and a
 reader infers that the choice mattered. On this benchmark, for top-1 pose
-recovery, the choice among Glide SP, Glide SP+NA, Glide XP, Glide XP+NA, RxDock
-and Vinardo is not supported by the data. Two settings that *are* distinguishable
+recovery, the choice among Glide SP, Glide SP+NA, Glide XP, Glide XP+NA, RxDock,
+Vinardo and either DOCK 6 arm is not supported by the data. Two settings that *are* distinguishable
 are worth noting for opposite reasons: Glide XP is significantly **worse** than
 Glide SP on best-of-10 despite being the more expensive and nominally more
 accurate mode, and Glide's `NUCLEIC_ACID_MODE` — the only setting in the study
@@ -730,7 +731,7 @@ Stated in full, and each is in the repository record:
 6. Everything was run on one machine, with one build of each program.
 7. The metal-bond scoring rule can only lower an RMSD (§2.4), and the direction
    of every affected figure is therefore favourable.
-8. Twenty uncorrected pairwise comparisons.
+8. Uncorrected pairwise comparisons; the count and the reasoning are in §2.6.
 9. Pose recovery is not affinity. A program that places ligands well may still
    rank a library badly, and vice versa.
 10. **The DOCK 6 GB/SA arm rescores; it does not search.** The prior
@@ -738,10 +739,12 @@ Stated in full, and each is in the repository record:
     the stronger intervention, so our null result for GB/SA (§2.3) does not
     contradict their positive one and should not be read as doing so. A
     primary GB/SA search was attempted here and produced no pose.
-11. **Topology is not annotated.** PDB titles name a topology for only 42 of
-    the 123 entries, so although all three classes are represented we cannot
-    report success by topology — the breakdown the 2021 study specifically
-    predicted would matter.
+11. **Topology is not annotated.** PDB titles name a topology for only 43 of
+    the 123 entries — counting any title that says parallel, antiparallel or
+    hybrid, plus `2MB3`, which gives its fold as (3+1) rather than by name. So
+    although all three classes are represented, we cannot report success by
+    topology — the breakdown the 2021 study specifically predicted would
+    matter.
 12. **Self-docking only.** Each ligand is docked into its own cognate
     structure, which is the easier problem; cross-docking performance will be
     lower.
