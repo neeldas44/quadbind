@@ -29,27 +29,29 @@ systematic test of those programs on quadruplexes [Dickerhoff et al., *Int. J.
 Mol. Sci.* **2021**, 22, 10801] used eight complexes of a single quadruplex,
 concluded that accuracy is limited by scoring rather than sampling, and called
 for a larger set. We assembled **QuadBind**: **206 quadruplex–ligand binding
-instances from 123 PDB entries covering 77 distinct ligands**, prepared
-uniformly and re-docked under eleven settings of five programs (Glide SP and XP
-± nucleic-acid mode, RxDock, Vina and Vinardo in two search volumes, DOCK 6
-grid score and a Hawkins GB/SA rescore).
+instances from 123 PDB entries covering 77 ligands**, prepared uniformly and
+re-docked under eleven settings of five programs (Glide SP and XP ±
+nucleic-acid mode, RxDock, Vina and Vinardo in two search volumes, DOCK 6 grid
+score and a Hawkins GB/SA rescore).
 
-All eleven perform poorly. The best top-1 pose recovery is **20.8%** (Glide SP)
-and the best best-of-10 recovery **48.1%** (RxDock); at top-1, **eight of the
-eleven cannot be separated from the leader**. The gap between the two is the result:
-**no setting ranks first more than 58.3% of the correct poses it generated, and
-the two best rank 46.8% and 32.3%.** This confirms and quantifies the 2021
-inference on a set 26 times larger, across 62 distinct quadruplex sequences
-in 123 PDB entries rather than a single quadruplex. **64 of 206 instances
-(31.1%) are solved by no program even at best-of-10**, while the union of the
-five programs' top poses is correct for 44.3% against 22.2% for the best
-single program — information that no majority
-vote recovers (13.2%).
+All eleven perform poorly. The best top-1 pose recovery is **20.8%** (Glide
+SP) and the best best-of-10 recovery **48.1%** (RxDock); at top-1, **eight of
+the eleven cannot be separated from the leader**. The gap between the two is the result: **no
+setting ranks first more than 58.3% of the correct poses it generated, and the
+two best rank 46.8% and 32.3%.** This confirms and quantifies the 2021
+inference on a set 26 times larger, across 62 quadruplex sequences rather than
+one. **64 of 206 instances (31.1%) are solved by no program even at
+best-of-10**, while the union of the five programs' top poses is correct for
+44.3% against 22.2% for the best single — information no majority vote
+recovers (13.2%).
 
-DOCK 6, the best performer in 2021, places **mid-table** here, and GB/SA
-rescoring of its poses — the remedy this analysis points to — shows **no
-detectable effect** (p = 0.263). Vina-family results are **not reproducible per
-complex** across identical re-runs; Glide, RxDock and DOCK 6 are.
+Difficulty belongs to the target, not the compound: two instances of the same
+quadruplex agree on how many programs solve them far more than chance allows
+(p = 0.0001), while **two instances of the same ligand do not** (p = 0.17).
+DOCK 6, the best performer in 2021, places **mid-table**, and GB/SA rescoring
+of its poses — the remedy this analysis points to — has **no detectable
+effect** (p = 0.263). Vina-family results are **not reproducible per complex**
+across identical re-runs; Glide, RxDock and DOCK 6 are.
 
 ---
 
@@ -176,7 +178,7 @@ not the deposited structure near the ligand. Three lose site atoms (`7OTB`,
 `7QVQ`, `8G2N`, 5–34 atoms each) and one has no channel cation where one is
 required (`26JR`). The scored benchmark is therefore **206 instances / 123
 entries / 77 distinct ligands**. Sensitivity to this exclusion is reported in
-§3.6.
+§3.7.
 
 Four further instances are flagged but **kept**: their deposited pose does not
 contact its own receptor. Measured as the closest heavy-atom distance from the
@@ -405,10 +407,17 @@ conversion, and none of these announced itself.
 
 Arms are compared pairwise on the instances both answered, with an exact
 two-sided binomial test on the discordant pairs (McNemar's test without the
-chi-squared approximation, the discordant counts being 17–72). Twenty-two
-p-values are reported without multiplicity correction; p-values near 0.05
-are treated as describing the data rather than establishing a difference, and
-one such verdict is explicitly withdrawn in §3.5.
+chi-squared approximation, the discordant counts being 17–72). The two
+figures in §3.6 are not comparisons between arms and do not use that test:
+they are permutation tests, in which difficulty is shuffled across instances
+with the pairing design held fixed over 10 000 replicates, which needs no
+distributional assumption.
+
+Twenty-three p-values are reported in the body without multiplicity
+correction, 21 binomial and 2 permutation; the Abstract repeats three of
+them. P-values near 0.05 are treated as describing the data rather than
+establishing a difference, and one such verdict is explicitly withdrawn in
+§3.5.
 
 ---
 
@@ -453,6 +462,10 @@ expensive and nominally more accurate mode, is **significantly worse** than SP
 on best-of-10 (31:12, p = 0.005).
 
 **Figure 1** shows both metrics for all eleven arms, ordered by best-of-10.
+**Figure 5** shows the same comparison as a function of the cutoff rather than
+at 2.0 Å alone: the vertical gap between each program's solid and dashed curve
+is its ranking loss, and that gap is wide at every threshold, not only at the
+one we chose.
 
 ### 3.2 More accuracy is lost at the scoring step than to any choice of program
 
@@ -493,8 +506,16 @@ genuinely compared. Figure 2 shows the second. Adding
 DOCK 6 to the four-program comparison rescued 7 of the 71 previously
 unsolved — a measurable contribution, and a small one against the size of the
 residue. The difficulty is a property of the complexes, not the software.
-These 64 are a defined, reusable hard set. **Figure 2** gives the full
-distribution.
+Taking all eleven arms rather than the five independent programs, **57 of 206
+are solved by nothing we ran**: seven of the 64 fall to a Glide variant or a
+tight-box arm that the five-program count excludes. We report 64 as the
+headline because five independent programs is the defensible unit, and 57 as
+the floor.
+
+These are a defined, reusable hard set. **Figure 2** gives the full
+distribution, and **Figure 4** shows every instance against every arm: the
+hard set is the contiguous block at the left edge, and the vertical striping
+to its right is the disagreement §3.4 quantifies.
 
 ### 3.4 The programs disagree usefully, and consensus cannot exploit it
 
@@ -538,7 +559,48 @@ them was taken after the headline was seen.
 the earlier metal-bond rule (17:6, p = 0.035) and is not under the current one
 (16:6, p = 0.052). One instance moved it. It is reported as not a difference.)
 
-### 3.6 Robustness
+### 3.6 The difficulty belongs to the quadruplex, not to the ligand
+
+§3.5 shows that difficulty tracks pre-specified flags. That leaves the more
+basic question open: is a hard instance hard because of the *fold* it is
+docked into, or because of the *ligand* being docked? The set can answer it,
+because the two are crossed — 26 quadruplex sequences carry more than one
+ligand, and 22 ligands appear against more than one quadruplex.
+
+Take difficulty to be the number of the five independent programs that recover
+a correct pose, and ask how much two instances differ in it, grouped by what
+they share (**Figure 6**):
+
+| the two instances share | mean difference | pairs |
+|---|---:|---:|
+| the same PDB entry | 1.16 | 109 |
+| the same quadruplex, a different entry | **1.41** | 269 |
+| the same ligand, a different quadruplex | 1.76 | 218 |
+| nothing | 1.92 | 13 255 |
+
+Two instances of the same quadruplex agree on difficulty far more than chance
+allows (permutation test over 10 000 shuffles of difficulty across instances
+with the design held fixed, p = 0.0001). **Two instances of the same ligand do
+not** (p = 0.17). The asymmetry is the result: knowing which quadruplex you are
+docking into predicts whether docking will work; knowing which ligand you are
+docking does not.
+
+The same-quadruplex pairs are deliberately restricted to *different* PDB
+entries. Two ligands in one deposited structure share an experiment, a
+resolution and a preparation, and that would explain their agreement without
+the fold explaining anything; excluding them moves the figure from 1.42 to
+1.41 and the p-value from 0.0002 to 0.0001, so the effect is not an artefact
+of shared provenance. Pairs from the same entry agree most of all (1.16),
+which is the sanity check: they share everything.
+
+This sharpens §3.3. The hard set is not a collection of awkward molecules, it
+is a collection of awkward *targets*, and a ligand that defeats every program
+against one quadruplex may be recovered against another. The practical reading
+is that effort spent on representing the receptor — the channel cations, the
+groove geometry, the tetrad surface — should pay better than effort spent on
+scoring particular chemotypes.
+
+### 3.7 Robustness
 
 - **Exclusions.** Over all 210 against the 206 benchmark, no figure moves more
   than 1.2 points and the best-of-10 ordering is identical.
@@ -642,8 +704,9 @@ Our per-program figures are broadly consistent with the 2021 study where they
 overlap, within what eight complexes can resolve. Their Glide SP top-1 was
 12.5% against our 20.8%, their RxDock 25% against our 15.5%, their Vina 12.5%
 against our 11.5%. Their figures are at 2.5 Å and ours at 2.0 Å, so ours are
-the stricter measurement; and at n = 8 one complex is 12.5 points, so none of
-these differences is meaningful either way. DOCK 6, the best performer in
+the stricter measurement — Figure 5 gives our rates at their threshold and at
+any other — and at n = 8 one complex is 12.5 points, so none of these
+differences is meaningful either way. DOCK 6, the best performer in
 their study, does not win the large one. Their
 DOCK 6 top-1 was 37.5% against our 18.1% — again two complexes at their size,
 and not resolvable — but the *ranking* claim does not survive the larger set:
@@ -675,6 +738,20 @@ hard — metal-containing ligands, absent channel cations and ambiguous
 references cost Glide SP 29 percentage points — but it is an association
 measured on pre-specified flags, not a mechanism, and the decision to look
 along those flags was taken after the headline was known.
+
+§3.6 says something sharper, and it is the result we would most like to see
+tested elsewhere. Difficulty is carried by the quadruplex and not by the
+ligand: two instances of the same fold agree on how many programs solve them
+far more than chance allows, two instances of the same ligand do not, and the
+first holds when the pairs are forced to come from different depositions. If
+that generalises, it bears directly on where effort should go. A scoring
+function retrained on quadruplex–ligand affinities addresses the ligand half,
+which is the half our data says is not where the variance lives; the receptor
+half — the channel cations, the groove geometry, the electrostatics of a
+tetrad face — is where it does. We state it as a result about this benchmark,
+not a law: 50 sequences and 70 ligands is enough to separate the two effects
+here, and not enough to say how either behaves outside the PDB's sampling of
+quadruplex folds.
 
 ### What the disagreement between programs means
 
@@ -762,7 +839,15 @@ Stated in full, and each is in the repository record:
 12. **Self-docking only.** Each ligand is docked into its own cognate
     structure, which is the easier problem; cross-docking performance will be
     lower.
-13. **No physical-validity filter.** Poses were not checked for internal
+13. **The receptor-versus-ligand result is observational (§3.6).** The design
+    is crossed but unbalanced — 269 same-quadruplex pairs against 218
+    same-ligand pairs, drawn from whatever the PDB happens to hold — and two
+    entries are called the same quadruplex when their chain sequences match,
+    which is a proxy for the fold rather than the fold itself. A sequence can
+    adopt more than one topology, and the comparison does not detect that.
+    The null for the ligand half is also a null from 218 pairs, not evidence
+    of no effect.
+14. **No physical-validity filter.** Poses were not checked for internal
     geometry, clashes or stereochemistry in the manner of PoseBusters [14], so a
     pose counted as recovered on RMSD may be chemically unreasonable. Recent
     protein–ligand benchmarking treats this as mandatory and our success rates
@@ -870,10 +955,13 @@ written from memory.)*
 | **Figure 1** | Best-of-10 against top-1 for all eleven arms, with the share of found poses each arm ranks first. `fig1.svg` |
 | **Figure 2** | Instances by how many of the five independent programs recover a correct pose. `fig2.svg` |
 | **Figure 3** | Best-of-10 on clean against flagged complexes, all eleven arms. `fig3.svg` |
+| **Figure 4** | Every instance against every arm, ordered by how many arms solve it. `fig4.svg` |
+| **Figure 5** | Recovery as a function of the RMSD cutoff, top-1 and best-of-10. `fig5.svg` |
+| **Figure 6** | Difficulty agreement between instance pairs, by what the pair shares. `fig6.svg` |
 
-All three are written by `figures.py` directly from `pose_rmsd.tsv` and
-`flags.tsv`, the same tables `verify_doc.py` checks, so a figure cannot drift
-from the text. They are SVG; conversion to EPS or PDF at submission is one
+All six are written by `figures.py` directly from `pose_rmsd.tsv`, `flags.tsv`
+and `triage.tsv`, the same tables `verify_doc.py` checks, so a figure cannot
+drift from the text. They are SVG; conversion to EPS or PDF at submission is one
 command.
 
 ---
@@ -909,8 +997,13 @@ is cited by DOI.
 ## Writing notes, not for the manuscript
 
 - All sections are drafted, the reference list is complete and cited from the
-  text, and the three figures exist. The abstract is 275 words; check it against each
-  target journal's limit before submitting.
+  text, and the six figures exist. **The abstract is 315 words and that is over
+  most limits** — it grew when §3.6 went in. Briefings in Bioinformatics' own
+  guideline pages do not carry the number (both fetch fine but neither contains
+  the "Preparing your manuscript" section they point at), so take the limit
+  from the submission site and cut to it. The receptor-versus-ligand sentences
+  are the newest and the easiest to cut, though they are also the most novel
+  thing in the paper.
 - **The framing changed on 25 December.** The abstract originally claimed no
   systematic test of quadruplex docking existed. One does: Dickerhoff et al.
   2021, which reached our central conclusion on eight complexes and explicitly

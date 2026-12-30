@@ -427,10 +427,14 @@ def run(c):
     c.text("paper topology named", "a topology for only %d of" % _topo)
     c.text("paper topology unnamed", "the remaining %d name none" % (len(_scored) - _topo))
 
+    # Count the BODY only: the abstract repeats p-values from the text, and
+    # what multiplicity turns on is how many comparisons were made, not how
+    # many times a number is printed.
+    body = paper[paper.index("## 1. Introduction"):]
+    nbody = len(re.findall(r"p = [0-9.]+", body))
     c.text("paper comparison count",
-           "%s\np-values are reported without multiplicity correction"
-           % NUMWORD.get(len(re.findall(r"p = [0-9.]+", paper)),
-                         str(len(re.findall(r"p = [0-9.]+", paper)))))
+           "%s p-values are reported in the body"
+           % NUMWORD.get(nbody, str(nbody)))
 
     # 10. The exclusion list, in both documents. Four named instances with a
     # stated reason; the paper's copy was written from memory once.

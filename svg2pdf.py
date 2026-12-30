@@ -18,7 +18,7 @@ import subprocess
 import sys
 import tempfile
 
-FIGS = ["fig1", "fig2", "fig3"]
+FIGS = ["fig1", "fig2", "fig3", "fig4", "fig5", "fig6"]
 PX_TO_PT = 0.75
 # Emit at the width the figures were laid out for (figures.CANVAS), so the
 # journal places them 1:1 and nothing reduces the type below MIN_PT. Printing

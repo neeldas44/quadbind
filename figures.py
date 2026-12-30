@@ -1,4 +1,4 @@
-"""Three figures for PAPER.md, written as SVG with the standard library.
+"""The figures for PAPER.md, written as SVG with the standard library.
 
 No matplotlib: it is not in the project environment, and a figure script is not
 a reason to change the environment a benchmark was run in. SVG is vector, so it
@@ -7,10 +7,10 @@ converts to EPS/PDF with one inkscape or rsvg-convert call at submission.
 Every number here is read from pose_rmsd.tsv and flags.tsv -- the same tables
 verify_doc.py checks -- so a figure can never disagree with the text.
 
-  python3 figures.py            write fig1.svg, fig2.svg, fig3.svg
+  python3 figures.py            write fig1.svg .. fig6.svg
   python3 figures.py --self-test
 """
-import csv, io, os, sys, collections
+import csv, io, os, random, sys, collections
 
 # One arm per independent scoring function, matching verify_doc.py's INDEP.
 INDEP = [("glide", "sp"), ("rxdock", "default"), ("smina", "vina"),
@@ -87,6 +87,15 @@ class Svg(object):
                       'font-size="%d" text-anchor="%s" fill="%s" font-weight="%s">%s</text>'
                       % (x, y, size, anchor, fill, weight, esc(s)))
 
+    def poly(self, pts, stroke=INK, width=1.3, dash=None):
+        if len(pts) < 2:
+            return
+        d = ' stroke-dasharray="%s"' % dash if dash else ''
+        self.p.append('<polyline fill="none" stroke="%s" stroke-width="%.2f"%s '
+                      'points="%s"/>'
+                      % (stroke, width, d,
+                         " ".join("%.2f,%.2f" % (x, y) for x, y in pts)))
+
     def save(self, path):
         if self.over:
             raise SystemExit(
@@ -118,6 +127,78 @@ def flagged_set(path="flags.tsv"):
         if len(row) >= 2:
             fl[row[0]].add(row[1])
     return {i for i, fs in fl.items() if fs & NARRATIVE}
+
+
+def sequences(path="triage.tsv"):
+    """PDB id -> its set of chain sequences, as a hashable key.
+
+    Two entries of the same quadruplex share this key, which is what lets
+    fig6 ask whether difficulty follows the receptor or the ligand.
+    """
+    out = {}
+    for r in csv.DictReader(io.open(path, encoding="utf-8"), delimiter="\t"):
+        raw = (r.get("sequences") or "").strip().upper()
+        out[(r.get("pdb_id") or "").upper()] = tuple(sorted(
+            {x.strip() for x in raw.replace(";", ",").split(",") if x.strip()}))
+    return out
+
+
+def difficulty_pairs(by, shuffles=10000, seed=1):
+    """How much two instances differ in difficulty, by what they share.
+
+    Difficulty is the number of the five independent programs that recover a
+    correct pose. Pairs are grouped by whether they share the quadruplex
+    sequence, the ligand, both, or neither. Same-sequence pairs are restricted
+    to DIFFERENT PDB entries: two ligands in one deposited structure share an
+    experiment, a resolution and a preparation, and that would explain their
+    agreement without the fold explaining anything.
+
+    Returns (groups, p_seq, p_lig). The p-values are a permutation test --
+    difficulty shuffled across instances with the design held fixed -- which
+    asks how often chance alone is this concordant.
+    """
+    answered = [set(r["instance"] for r in by[a]) for a in INDEP]
+    common = sorted(set.intersection(*answered))
+    hit = {a: {r["instance"] for r in by[a] if r["hit_best"] == "1"} for a in INDEP}
+    ns = {i: sum(1 for a in INDEP if i in hit[a]) for i in common}
+    seq, ent, lig = sequences(), {}, {}
+    for i in common:
+        ent[i], lig[i] = i.split("_")[0], i.split("_")[1]
+    key = {i: seq.get(ent[i], ()) for i in common}
+
+    same_entry, same_seq, same_lig, neither = [], [], [], []
+    for n, a in enumerate(common):
+        for b in common[n + 1:]:
+            if ent[a] == ent[b]:
+                same_entry.append((a, b))
+            elif key[a] == key[b] and lig[a] != lig[b]:
+                same_seq.append((a, b))
+            elif lig[a] == lig[b] and key[a] != key[b]:
+                same_lig.append((a, b))
+            elif key[a] != key[b] and lig[a] != lig[b]:
+                neither.append((a, b))
+
+    def mean(prs):
+        return sum(abs(ns[a] - ns[b]) for a, b in prs) / float(len(prs)) if prs else 0.0
+
+    groups = [(lab, mean(prs), len(prs)) for lab, prs in
+              (("same PDB entry", same_entry),
+               ("same quadruplex, other entry", same_seq),
+               ("same ligand, other quadruplex", same_lig),
+               ("unrelated", neither))]
+
+    rnd = random.Random(seed)
+    vals = [ns[i] for i in common]
+    obs_s, obs_l = mean(same_seq), mean(same_lig)
+    cs = cl = 0
+    for _ in range(shuffles):
+        rnd.shuffle(vals)
+        sc = dict(zip(common, vals))
+        if sum(abs(sc[a] - sc[b]) for a, b in same_seq) / float(len(same_seq)) <= obs_s:
+            cs += 1
+        if sum(abs(sc[a] - sc[b]) for a, b in same_lig) / float(len(same_lig)) <= obs_l:
+            cl += 1
+    return groups, (cs + 1.0) / (shuffles + 1), (cl + 1.0) / (shuffles + 1)
 
 
 def rate(rows, key):
@@ -232,6 +313,139 @@ def fig3(by, flagged, path="fig3.svg"):
     return s.save(path)
 
 
+# Five distinguishable in print and on a greyscale photocopier, which a
+# rainbow ramp is not.
+SERIES = ["#2b4a7d", "#d1662a", "#3a7d44", "#7a4e9e", "#6b6b6b"]
+MISS = "#c9d2e0"    # answered, no correct pose
+NOANS = "#ededed"   # the arm never answered this instance
+
+
+def fig4(by, path="fig4.svg"):
+    """Every instance against every arm. The hard set is the block on the left."""
+    arms = sorted(by, key=lambda k: -rate(by[k], "hit_best"))
+    inst = sorted({r["instance"] for a in by for r in by[a]})
+    hit = {a: {r["instance"] for r in by[a] if r["hit_best"] == "1"} for a in by}
+    ans = {a: {r["instance"] for r in by[a]} for a in by}
+    # order instances by how many arms solve them, so the unsolved block is
+    # contiguous and its width is readable straight off the axis
+    inst.sort(key=lambda i: (sum(1 for a in arms if i in hit[a]),
+                             -sum(1 for a in arms if i in ans[a])))
+    L, R, T, rowh = 150, 18, 78, 13
+    w = CANVAS
+    plotw = w - L - R
+    h = T + len(arms) * rowh + 62
+    s = Svg(w, h)
+    s.text(HEAD, 26, "Figure 4. Every instance, every arm", size=13, weight="bold")
+    s.text(HEAD, 46, "Dark: a correct pose among ten. Pale: answered, none correct. "
+                     "Grey: not answered.", size=10, fill="#555")
+    s.text(HEAD, 60, "Instances are ordered by how many arms solve them, so the "
+                     "unsolved block is contiguous.", size=10, fill="#555")
+    cw = plotw / float(len(inst))
+    for n, a in enumerate(arms):
+        y = T + n * rowh
+        s.text(L - 8, y + rowh * 0.72, LABEL.get(a, "/".join(a)), size=9, anchor="end")
+        for m, i in enumerate(inst):
+            fill = (RANKED if i in hit[a] else MISS if i in ans[a] else NOANS)
+            s.rect(L + m * cw, y + 1, cw + 0.35, rowh - 2, fill)
+    nz = sum(1 for i in inst if not any(i in hit[a] for a in arms))
+    x = L + nz * cw
+    s.line(x, T - 4, x, T + len(arms) * rowh + 3, stroke=INK, width=1.1)
+    s.text(L + 2, T + len(arms) * rowh + 17,
+           "%d solved by no arm" % nz, size=9, fill="#333")
+    s.text(HEAD, h - 26,
+           "%d instances across %d arms. The rule marks the %d no arm solves."
+           % (len(inst), len(arms), nz), size=9, fill="#777")
+    s.text(HEAD, h - 14,
+           "Section 3.3 counts 64: that is the five independent programs only, "
+           "and 7 of those 64 fall to another arm.", size=9, fill="#777")
+    return s.save(path)
+
+
+def fig5(by, path="fig5.svg"):
+    """Recovery as a function of the cutoff. The 2.0 A line is one slice."""
+    L, R, T, ploth = 46, 132, 78, 214
+    w = CANVAS
+    plotw = w - L - R
+    h = T + ploth + 76
+    s = Svg(w, h)
+    s.text(HEAD, 26, "Figure 5. Recovery at every cutoff, not just 2.0 A",
+           size=13, weight="bold")
+    s.text(HEAD, 46, "Solid: best of ten poses. Dashed: the pose ranked first.",
+           size=10, fill="#555")
+    s.text(HEAD, 60, "The vertical gap between a pair is that program's ranking "
+                     "loss, at any cutoff.", size=10, fill="#555")
+    XMAX = 10.0
+    B = T + ploth
+    for g in range(0, 11, 2):
+        x = L + plotw * g / XMAX
+        s.line(x, T, x, B, dash="2,3")
+        s.text(x, B + 15, "%d" % g, size=9, anchor="middle", fill="#555")
+    for pc in range(0, 101, 25):
+        y = B - ploth * pc / 100.0
+        s.line(L, y, L + plotw, y, dash="2,3")
+        s.text(L - 6, y + 3, "%d%%" % pc, size=9, anchor="end", fill="#555")
+    s.line(L, B, L + plotw, B, stroke=INK, width=1.2)
+    cut = L + plotw * 2.0 / XMAX
+    s.line(cut, T, cut, B, stroke="#c0392b", width=1.1)
+    s.text(cut + 3, T + 10, "2.0 A", size=9, fill="#c0392b")
+    for n, a in enumerate(INDEP):
+        col = SERIES[n % len(SERIES)]
+        for key, dash in (("best_rmsd", None), ("top1_rmsd", "3,2")):
+            vals = sorted(float(r[key]) for r in by[a]
+                          if r[key] not in ("", "inf", "nan"))
+            tot = float(len(by[a]))
+            pts, k = [(L, B)], 0
+            for v in vals:
+                if v > XMAX:
+                    break
+                k += 1
+                pts.append((L + plotw * v / XMAX, B - ploth * (k / tot)))
+            pts.append((L + plotw, pts[-1][1]))
+            s.poly(pts, stroke=col, width=1.4, dash=dash)
+        y = T + 8 + n * 15
+        s.line(L + plotw + 8, y - 3, L + plotw + 26, y - 3, stroke=col, width=1.6)
+        s.text(L + plotw + 30, y, LABEL.get(a, "/".join(a)), size=9)
+    s.text(L + plotw / 2, B + 34, "RMSD cutoff (A)", size=10, anchor="middle", fill="#555")
+    s.text(HEAD, h - 26, "The five independent programs, on the instances each "
+                         "answered.", size=9, fill="#777")
+    s.text(HEAD, h - 14, "A single cutoff throughout; the headline rates raise it "
+                         "for 11 symmetric ligands, worth about a point.",
+           size=9, fill="#777")
+    return s.save(path)
+
+
+def fig6(by, path="fig6.svg"):
+    """Does difficulty follow the quadruplex or the ligand? The quadruplex."""
+    groups, p_seq, p_lig = difficulty_pairs(by)
+    L, R, T, rowh, gap = 196, 54, 92, 24, 14
+    w = CANVAS
+    plotw = w - L - R
+    h = T + len(groups) * (rowh + gap) + 68
+    s = Svg(w, h)
+    s.text(HEAD, 26, "Figure 6. Difficulty follows the quadruplex, not the ligand",
+           size=13, weight="bold")
+    s.text(HEAD, 46, "Mean difference between two instances in how many of five "
+                     "programs solve them.", size=10, fill="#555")
+    s.text(HEAD, 60, "Lower means the two agree. Same-quadruplex pairs are from "
+                     "different PDB entries, so no", size=10, fill="#555")
+    s.text(HEAD, 74, "shared experiment explains their agreement.", size=10, fill="#555")
+    mx = max(m for _, m, _ in groups) * 1.08
+    note = {1: "p = %.4f" % p_seq, 2: "p = %.2f" % p_lig}
+    for n, (lab, mean, npairs) in enumerate(groups):
+        y = T + n * (rowh + gap)
+        s.text(L - 8, y + rowh * 0.7, lab, size=9, anchor="end")
+        s.rect(L, y, plotw * mean / mx, rowh,
+               RANKED if n in (0, 1) else FOUND,
+               "%s: %.3f over %d pairs" % (lab, mean, npairs))
+        s.text(L + plotw * mean / mx + 5, y + rowh * 0.7, "%.2f" % mean, size=9)
+        s.text(L - 8, y + rowh * 0.7 + 11, "%d pairs%s"
+               % (npairs, ",  " + note[n] if n in note else ""),
+               size=9, anchor="end", fill="#777")
+    s.text(HEAD, h - 14, "Permutation test, 10 000 shuffles of difficulty across "
+                         "instances with the design fixed.", size=9, fill="#777")
+    return s.save(path)
+
+
 def _selftest():
     s = Svg(100, 50)
     s.rect(0, 0, 10, 10, "#000")
@@ -251,6 +465,21 @@ def _selftest():
     assert abs(printed_pt(MIN_UNITS) - MIN_PT) < 0.1, printed_pt(MIN_UNITS)
     assert printed_pt(MIN_UNITS, 900) < 5.0, "the old 900-wide canvas was illegible"
     assert CANVAS == 578, CANVAS
+    # poly: a single point draws nothing rather than an invalid polyline
+    q = Svg(10, 10)
+    q.poly([(0, 0)])
+    assert q.p == [], q.p
+    q.poly([(0, 0), (1, 1)])
+    assert "polyline" in q.p[0] and "0.00,0.00 1.00,1.00" in q.p[0], q.p[0]
+    # sequences(): several chains collapse to one hashable, order-free key
+    import tempfile
+    fd, tf = tempfile.mkstemp(suffix=".tsv")
+    os.close(fd)
+    io.open(tf, "w", encoding="utf-8").write(
+        "pdb_id\tsequences\n1ABC\tGGGT, TTAG\n2DEF\tttag,gggt\n")
+    sq = sequences(tf)
+    assert sq["1ABC"] == sq["2DEF"] == ("GGGT", "TTAG"), sq
+    os.unlink(tf)
     print("self-test ok")
 
 
@@ -261,5 +490,5 @@ if __name__ == "__main__":
     _selftest()
     by = load()
     fl = flagged_set()
-    for p in (fig1(by), fig2(by), fig3(by, fl)):
+    for p in (fig1(by), fig2(by), fig3(by, fl), fig4(by), fig5(by), fig6(by)):
         print("wrote %s (%d bytes)" % (p, os.path.getsize(p)))
