@@ -41,8 +41,9 @@ eleven cannot be separated from the leader**. The gap between the two is the res
 the two best rank 46.8% and 32.3%.** This confirms and quantifies the 2021
 inference on a set 26 times larger, across 62 distinct quadruplex sequences
 in 123 PDB entries rather than a single quadruplex. **64 of 206 instances
-(31.1%) are solved by no program even at best-of-10**, while the union of the five programs' top poses is correct for
-44.3% against 22.2% for the best single program — information that no majority
+(31.1%) are solved by no program even at best-of-10**, while the union of the
+five programs' top poses is correct for 44.3% against 22.2% for the best
+single program — information that no majority
 vote recovers (13.2%).
 
 DOCK 6, the best performer in 2021, places **mid-table** here, and GB/SA
@@ -58,11 +59,15 @@ G-quadruplexes are four-stranded nucleic acid structures formed by stacked
 guanine tetrads and stabilised by monovalent cations held in a central channel.
 They occur in telomeric repeats and in the promoters of oncogenes including
 *MYC*, *KIT* and *BCL2*, and the case for targeting them pharmacologically is
-now two decades old [1]. Several hundred quadruplex-binding small molecules have
-been reported, and the structural basis for that binding is, in the great
-majority of cases, a docked model rather than an experimental structure: the
-Protein Data Bank holds on the order of a hundred quadruplex–ligand complexes
-against a ligand literature an order of magnitude larger [2].
+now two decades old [1]. Several thousand quadruplex-binding small
+molecules have been reported — G4LDB 2.2 catalogues 3099 [2] — and the
+structural basis for that binding is, in the great majority of cases, a docked
+model rather than an experimental structure. The Protein Data Bank holds on
+the order of a hundred such complexes: 126 entries met the inclusion rule used
+here, against which the ligand literature is larger by a factor of about
+twenty-five. That gap is why docking accuracy on this target class matters:
+for most reported ligands a docked pose is the only structural account there
+is.
 
 The docking programs that produce those models were built and calibrated for
 protein–ligand complexes, and a quadruplex differs from a protein pocket in
@@ -523,8 +528,9 @@ DOCK 6 and Vina are marginally *better* on the flagged subset. The headline tie
 is therefore two opposite effects cancelling: SP beats RxDock on clean
 complexes at top-1 (25:8, p = 0.005), RxDock beats SP on flagged ones at
 best-of-10 (4:13, p = 0.049). Since 41 of the 63 flagged instances in the
-scored set are metal complexes, the reading is that Glide's treatment of coordination chemistry, not the
-difficulty of the complexes as such, drives the effect. *Caveat to keep in the
+scored set are metal complexes, the reading is that Glide's treatment of
+coordination chemistry, not the difficulty of the complexes as such, drives
+the effect. *Caveat to keep in the
 text:* the flags were defined before docking, but the decision to analyse along
 them was taken after the headline was seen.
 
@@ -779,8 +785,12 @@ written from memory.)*
    2.2: A Database for Discovering and Studying G-Quadruplex and i-Motif
    Ligands. *Nucleic Acids Res.* **2022**, *50* (D1), D150–D160. DOI:
    10.1093/nar/gkab952. — The release whose 79 PDB-derived docking models this
-   work's 206 binding instances should be read against. Superseded by G4LDB
-   3.0, *Nucleic Acids Res.* **2024**, DOI: 10.1093/nar/gkae835.
+   work's 206 binding instances should be read against. It catalogues 3099 G4
+   ligands (plus 110 i-motif) and ~28 500 activity records, and 44 G4–ligand
+   complexes from the PDB. That 44 is not directly comparable with the 126
+   entries retained here: it was compiled to a 2021 cutoff and to its own
+   inclusion rule, and five further years of depositions lie between. Superseded
+   by G4LDB 3.0, *Nucleic Acids Res.* **2024**, DOI: 10.1093/nar/gkae835.
 
 3. Dickerhoff, J.; Warnecke, K. R.; Wang, K.; Deng, N.; Yang, D. Evaluating
    Molecular Docking Software for Small Molecule Binding to G-Quadruplex DNA.
