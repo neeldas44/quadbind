@@ -161,6 +161,15 @@ class Check:
         else:
             self.bad.append("%s: %s does not contain %r" % (what, self.name, needle))
 
+    def flow(self, what, needle):
+        """As text(), but indifferent to where the prose was wrapped."""
+        flat = " ".join(self.doc.split())
+        if " ".join(needle.split()) in flat:
+            self.ok += 1
+        else:
+            self.bad.append("%s: %s does not contain %r (ignoring wrapping)"
+                            % (what, self.name, needle))
+
 
 def run(c):
     c.doc = open(DOC, encoding="utf-8").read()
@@ -454,21 +463,21 @@ def run(c):
     c.text("paper 3.7 total",
            "| **all four** | **%d** | **%d** | **%d%%** |"
            % (_f["n"], _f["k"], round(100.0 * _f["k"] / _f["n"])))
-    c.text("paper 3.7 pool rate",
+    c.flow("paper 3.7 pool rate",
            "**%d%% of all generated poses are already reversed**" % round(100 * _f["pool"]))
-    c.text("paper 3.7 spread",
+    c.flow("paper 3.7 spread",
            "%d distinct ligand codes and %d distinct PDB entries"
            % (_f["flipped_ligands"], _f["flipped_entries"]))
-    c.text("paper 3.7 flipped instances",
-           "%d\ninstances are reversed by at least one arm" % _f["flipped_instances"])
+    c.flow("paper 3.7 flipped instances",
+           "%d instances are reversed by at least one arm" % _f["flipped_instances"])
     c.text("paper 3.7 complexes", "**110 distinct ones**")
     if _f["complexes"] != 110:
         c.bad.append("3.7: flips.tsv now has %d distinct complexes, not 110"
                      % _f["complexes"])
-    c.text("paper 3.7 naive binomial", "returns p = %.4f" % _f["naive_p"])
+    c.flow("paper 3.7 naive binomial", "returns p = %.4f" % _f["naive_p"])
     # The resampling p is stochastic; check the printed value is what this
     # seed gives and not merely plausible.
-    c.text("paper 3.7 cluster p", "returns **p = %.3f**" % _f["cluster_p"])
+    c.flow("paper 3.7 cluster p", "returns **p = %.3f**" % _f["cluster_p"])
     # flips_summary.tsv is what labels figure 7. Check it against this fresh
     # derivation, or a stale summary could caption the figure with numbers the
     # text no longer states and nothing would notice.
@@ -483,6 +492,19 @@ def run(c):
                          % (_key, _sum.get(_key), _want))
         else:
             c.ok += 1
+
+    # the paper describes the pose pools; they are not all ten
+    _rows = list(csv.DictReader(open("flips.tsv", encoding="utf-8"), delimiter="\t"))
+    _np = [int(r["n_poses"]) for r in _rows]
+    _w = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five"}
+    c.flow("paper 3.7 pool sizes",
+           "%d of the %d hold ten and the smallest holds %s"
+           % (_np.count(10), len(_np), _w.get(min(_np), min(_np))))
+    if max(_np) != 10:
+        c.bad.append("3.7: a pose pool holds %d, but the paper says at most ten"
+                     % max(_np))
+    else:
+        c.ok += 1
 
     _arms_rows = sum(n for n, _, _, _ in _f["per_arm"].values())
     if _arms_rows != _f["n"]:

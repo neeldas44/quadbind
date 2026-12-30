@@ -612,7 +612,7 @@ scoring particular chemotypes.
 
 ### 3.7 What the wrongly ranked pose usually is: the ligand laid down backwards
 
-*(Classification from `figures.py`; Figure 7.)* §3.2 established that more
+*(Classification from `flips.py`, table `flips.tsv`; Figure 7.)* §3.2 established that more
 accuracy is lost when a correct pose is generated and not ranked first than to
 any available change of program. The rates do not say what the pose that *was*
 ranked first looks like. This section does.
@@ -654,8 +654,10 @@ Pooling the four into a single binomial over 173 trials returns p = 0.0071, and
 that number should not be used. The four arms dock the same complexes: the 173
 arm-instances come from only **110 distinct ones**, 1.6 arms apiece, so the
 trials are not independent and the pooled test overstates the evidence.
-Resampling those 110 complexes instead, with each top pose drawn at random from
-its own arm's pool of ten, over 20 000 replicates, returns **p = 0.010**. The
+Resampling those 110 complexes instead, with each top pose drawn at random
+from its own pool at that pool's own rate, over 20 000 replicates, returns
+**p = 0.010**. A pool holds at most ten poses and sometimes fewer, where the
+program returned fewer: 130 of the 173 hold ten and the smallest holds two. The
 preference is therefore real and small: these functions favour the reversed
 orientation slightly, and no single arm demonstrates it.
 
