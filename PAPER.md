@@ -794,6 +794,22 @@ what it does less well is find them. A set of eight complexes of one quadruplex
 cannot distinguish a program that ranks well from one that searches well,
 because at that size almost everything found is also ranked.
 
+What the mis-ranked pose turns out to *be* narrows the problem further. §3.7
+classifies the top-ranked pose of every ranking failure, and 38% of them are
+the deposited pose reversed end for end: the ligand on the correct face, in
+the correct plane, pointing the wrong way. The excess over the reversals these
+programs generate anyway is modest and only reaches significance once the four
+arms are combined, so this is not a function being actively misled towards the
+wrong orientation; it is one that barely registers the difference. That is a
+more tractable deficiency than general inaccuracy. A ligand stacked on a
+terminal tetrad presents a similar face to the quadruplex either way round,
+and what separates the two orientations is where its substituents fall against
+the grooves and the loops — directional information that a function built for
+a buried protein pocket has little reason to weight heavily. It also means
+some of the accuracy §3.2 shows being discarded is recoverable without any
+improvement in sampling, because the correct pose is already in the pool and
+only the choice between it and its reverse is being made badly.
+
 ### The difficulty belongs to the complexes
 
 Sixty-four of 206 instances are solved by none of the five independent
