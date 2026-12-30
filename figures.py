@@ -10,7 +10,7 @@ verify_doc.py checks -- so a figure can never disagree with the text.
   python3 figures.py            write fig1.svg .. fig6.svg
   python3 figures.py --self-test
 """
-import csv, io, os, random, sys, collections
+import base64, csv, io, os, random, sys, collections
 
 # One arm per independent scoring function, matching verify_doc.py's INDEP.
 INDEP = [("glide", "sp"), ("rxdock", "default"), ("smina", "vina"),
@@ -46,6 +46,14 @@ CANVAS = int(MIN_UNITS * (PRINT_MM / 25.4 * 72) / MIN_PT)   # 578
 def printed_pt(units, canvas=None):
     """What a font-size of `units` prints at, at PRINT_MM wide."""
     return units * (PRINT_MM / 25.4 * 72) / (canvas or CANVAS)
+
+
+def png_size(path):
+    """(width, height) from the IHDR chunk -- no image library needed."""
+    b = io.open(path, "rb").read(33)
+    if b[:8] != b"\x89PNG\r\n\x1a\n" or b[12:16] != b"IHDR":
+        raise SystemExit("%s is not a PNG" % path)
+    return (int.from_bytes(b[16:20], "big"), int.from_bytes(b[20:24], "big"))
 
 
 def esc(t):
@@ -86,6 +94,13 @@ class Svg(object):
         self.p.append('<text x="%.2f" y="%.2f" font-family="Helvetica,Arial,sans-serif" '
                       'font-size="%d" text-anchor="%s" fill="%s" font-weight="%s">%s</text>'
                       % (x, y, size, anchor, fill, weight, esc(s)))
+
+    def image(self, x, y, w, h, path):
+        """Embed a PNG. Molecular graphics is raster by nature; the labels
+        around it stay vector, so type is still selectable in the PDF."""
+        b64 = base64.b64encode(io.open(path, "rb").read()).decode("ascii")
+        self.p.append('<image x="%.2f" y="%.2f" width="%.2f" height="%.2f" '
+                      'href="data:image/png;base64,%s"/>' % (x, y, w, h, b64))
 
     def poly(self, pts, stroke=INK, width=1.3, dash=None):
         if len(pts) < 2:
@@ -446,6 +461,58 @@ def fig6(by, path="fig6.svg"):
     return s.save(path)
 
 
+
+PANELS = ("panelA.png", "panelB.png")
+FOREST, DEEPTEAL, BRICK = "#339933", "#199999", "#b22222"
+
+
+def fig7(path="fig7.svg"):
+    """The two structural panels, with vector labels around raster graphics.
+
+    structfig.py renders the panels (PyMOL, Windows); this only lays them out,
+    so it skips cleanly when they have not been rendered yet.
+    """
+    for f in PANELS:
+        if not os.path.exists(f):
+            print("  fig7 skipped: %s not rendered (run structfig.py)" % f)
+            return None
+    pw = (CANVAS - 2 * HEAD - 14) / 2.0
+    iw, ih = png_size(PANELS[0])
+    ph = pw * ih / float(iw)
+    top = 92
+    keyy = top + ph + 20
+    h = int(keyy + 3 * 14 + 48)
+    s = Svg(CANVAS, h)
+    s.text(HEAD, 26, "Figure 7. A ranking failure is often the ligand laid down "
+                     "backwards", size=13, weight="bold")
+    s.text(HEAD, 46, "Across Glide SP, Glide XP, Vina and RxDock, 65 of 173 "
+                     "ranking failures (38%) place the ligand on the", size=10, fill="#555")
+    s.text(HEAD, 60, "correct face, end for end. Flips are 33% of the generated "
+                     "poses, so the functions do not prefer them;", size=10, fill="#555")
+    s.text(HEAD, 74, "they fail to tell the two orientations apart.", size=10, fill="#555")
+
+    xa, xb = HEAD, HEAD + pw + 14
+    for x, letter, cap in ((xa, "A", "7X8O, ranking failure"),
+                           (xb, "B", "8AAD, search failure")):
+        s.text(x, top - 6, letter, size=12, weight="bold")
+        s.text(x + 14, top - 6, cap, size=10, fill="#555")
+    s.image(xa, top, pw, ph, PANELS[0])
+    s.image(xb, top, pw, ph, PANELS[1])
+
+    def key(x, y, colour, label):
+        s.rect(x, y - 4, 11, 4, colour)
+        s.text(x + 16, y, label, size=9)
+    key(xa, keyy, FOREST, "deposited pose")
+    key(xa, keyy + 14, DEEPTEAL, "closest pose generated, 0.45 A (ranked 2nd)")
+    key(xa, keyy + 28, BRICK, "top-ranked pose, 8.00 A -- the same pose reversed")
+    key(xb, keyy, FOREST, "deposited pose")
+    key(xb, keyy + 14, BRICK, "top-ranked pose, 12.6 A; no arm solves this one")
+    s.text(HEAD, h - 28, "Potassium in purple. Both complexes are unflagged, so neither can be "
+                         "dismissed as a broken entry.", size=9, fill="#777")
+    s.text(HEAD, h - 14, "In A all ten generated poses lie on the same face as the deposited "
+                         "ligand; the top-ranked one is reversed within it.", size=9, fill="#777")
+    return s.save(path)
+
 def _selftest():
     s = Svg(100, 50)
     s.rect(0, 0, 10, 10, "#000")
@@ -490,5 +557,8 @@ if __name__ == "__main__":
     _selftest()
     by = load()
     fl = flagged_set()
-    for p in (fig1(by), fig2(by), fig3(by, fl), fig4(by), fig5(by), fig6(by)):
+    for p in (fig1(by), fig2(by), fig3(by, fl), fig4(by), fig5(by),
+              fig6(by), fig7()):
+        if p is None:
+            continue
         print("wrote %s (%d bytes)" % (p, os.path.getsize(p)))

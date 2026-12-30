@@ -155,7 +155,7 @@ color deepteal, bestA
 color firebrick, top1A
 set_view (%(view)s)
 turn x, -18
-zoom refA or top1A, 7.5
+zoom refA or top1A, 5.5
 set stick_radius, 0.26, refA or bestA or top1A
 set cartoon_transparency, 0.45, recA
 ray %(w)d, %(h)d
@@ -188,7 +188,7 @@ color forest, refB
 color firebrick, rxB
 set_view (%(viewB)s)
 turn x, -18
-zoom refB or rxB, 6.0
+zoom refB or rxB, 2.5
 ray %(w)d, %(h)d
 png %(outB)s, dpi=300
 """ % dict(recA=j("prep", "rec", "7X8O.pdb"), refA=j(sf, "7X8O_ref.sdf"),

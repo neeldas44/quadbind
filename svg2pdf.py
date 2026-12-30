@@ -7,7 +7,7 @@ vector figure with selectable labels, not a raster.
 The page is set to the SVG's own size (CSS px -> pt at 0.75) with zero margin,
 so the PDF's media box is the artwork and nothing has to be cropped later.
 
-Run:  python3 svg2pdf.py            (converts fig1-3)
+Run:  python3 svg2pdf.py            (converts fig1-7)
       python3 svg2pdf.py --self-test
 
 shortcut: Chrome only, found at the usual Windows paths; add Linux/macOS
@@ -18,7 +18,7 @@ import subprocess
 import sys
 import tempfile
 
-FIGS = ["fig1", "fig2", "fig3", "fig4", "fig5", "fig6"]
+FIGS = ["fig1", "fig2", "fig3", "fig4", "fig5", "fig6", "fig7"]
 PX_TO_PT = 0.75
 # Emit at the width the figures were laid out for (figures.CANVAS), so the
 # journal places them 1:1 and nothing reduces the type below MIN_PT. Printing

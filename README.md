@@ -31,7 +31,7 @@ Dickerhoff et al. (*Int. J. Mol. Sci.* **2021**, 22, 10801).
 | `excluded.tsv` | the four excluded instances and the rule that excluded them |
 | `replicates/` | three independent Smina passes and the all-210 sensitivity table |
 | `dock/` | every preparation and docking driver, one per program |
-| `figures.py` | writes the six plotted figures from the scored tables |
+| `figures.py` | writes the six plotted figures, and composes figure 7 from the rendered panels |
 | `svg2pdf.py` | converts those figures to vector PDF for submission |
 | `structfig.py` | renders the two structural panels of figure 7 with PyMOL |
 | `md2docx.py` | writes QuadBind.docx from PAPER.md, stdlib only |
@@ -45,8 +45,8 @@ Dickerhoff et al. (*Int. J. Mol. Sci.* **2021**, 22, 10801).
 ```
 python3 verify_doc.py     # re-derives 84 figures from the scored tables
 python3 flags.py --check  # re-derives all 147 flag rows
-python3 figures.py        # regenerates fig1-6 from the same tables
-python3 svg2pdf.py        # fig1-6.pdf, vector, for submission
+python3 figures.py        # regenerates fig1-7 (fig7 needs the panels below)
+python3 svg2pdf.py        # fig1-7.pdf, for submission
 python structfig.py <dir> # panelA.png, panelB.png -- needs PyMOL, Windows
 python3 md2docx.py        # QuadBind.docx
 python3 docx_qc.py        # verifies it against PAPER.md
