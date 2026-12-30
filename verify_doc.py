@@ -441,7 +441,9 @@ def run(c):
     # Count the BODY only: the abstract repeats p-values from the text, and
     # what multiplicity turns on is how many comparisons were made, not how
     # many times a number is printed.
-    body = paper[paper.index("## 1. Introduction"):]
+    # Captions repeat a p-value the Results already reported, exactly as the
+    # Abstract does, and neither is a further comparison. Count the body only.
+    body = paper[paper.index("## 1. Introduction"):paper.index("## Figures")]
     nbody = len(re.findall(r"p = [0-9.]+", body))
     c.text("paper comparison count",
            "%s p-values are reported in the body"

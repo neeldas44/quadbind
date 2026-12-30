@@ -86,13 +86,31 @@ def main():
     print("  1. package   : %d parts, %s"
           % (len(names), "all required present" if not bad else "PROBLEM"))
 
+    # Only the XML parts; word/media holds images, which are not XML.
+    xml_names = [n for n in names if n.endswith((".xml", ".rels"))]
+    media = [n for n in names if n.startswith("word/media/")]
     roots = {}
-    for n in names:
+    for n in xml_names:
         try:
             roots[n] = ET.fromstring(z.read(n))
         except ET.ParseError as e:
             bad.append("%s is not well-formed: %s" % (n, e))
-    print("     every XML part parses: %s" % ("yes" if len(roots) == len(names) else "NO"))
+    print("     every XML part parses: %s (%d XML, %d image)"
+          % ("yes" if len(roots) == len(xml_names) else "NO",
+             len(xml_names), len(media)))
+    # an image part that nothing references, or a reference with no part,
+    # both open in Word as a broken-picture box
+    rel = z.read("word/_rels/document.xml.rels").decode("utf-8")
+    for n in media:
+        if ("media/" + n.split("/")[-1]) not in rel:
+            bad.append("%s is in the package but no relationship points at it" % n)
+    import re as _re
+    for tgt in _re.findall(r'Target="(media/[^"]+)"', rel):
+        if ("word/" + tgt) not in names:
+            bad.append("relationship points at %s, which is not in the package" % tgt)
+    for n in media:
+        if z.read(n)[:8] != b"\x89PNG\r\n\x1a\n":
+            bad.append("%s is not a PNG" % n)
 
     off = 0
     for n, root in roots.items():

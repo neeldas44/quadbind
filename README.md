@@ -35,7 +35,7 @@ Dickerhoff et al. (*Int. J. Mol. Sci.* **2021**, 22, 10801).
 | `figures.py` | writes the six plotted figures, and composes figure 7 from the rendered panels |
 | `svg2pdf.py` | converts those figures to vector PDF for submission |
 | `structfig.py` | renders the two structural panels of figure 7 with PyMOL |
-| `md2docx.py` | writes QuadBind.docx from PAPER.md, stdlib only |
+| `md2docx.py` | writes QuadBind.docx from PAPER.md, figures embedded, stdlib only |
 | `docx_qc.py` | checks that .docx against PAPER.md word for word |
 | `verify_doc.py` | re-derives every number in the documents and fails on any mismatch |
 | `MASTERLOG.md` | dated record of the docking and scoring phase |
@@ -48,7 +48,8 @@ python3 verify_doc.py     # re-derives 84 figures from the scored tables
 python3 flags.py --check  # re-derives all 147 flag rows
 python3 flips.py          # flips.tsv + flips_summary.tsv, the 3.7 numbers
 python3 figures.py        # regenerates fig1-7 (fig7 needs the panels below)
-python3 svg2pdf.py        # fig1-7.pdf, for submission
+python3 svg2pdf.py        # fig1-7.pdf, vector, for submission
+python3 svg2pdf.py --png  # fig1-7.png at 300 dpi, for the .docx
 python structfig.py <dir> # panelA.png, panelB.png -- needs PyMOL, Windows
 python3 md2docx.py        # QuadBind.docx
 python3 docx_qc.py        # verifies it against PAPER.md

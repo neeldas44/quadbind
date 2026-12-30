@@ -13,6 +13,7 @@ Run:  python3 svg2pdf.py            (converts fig1-7)
 shortcut: Chrome only, found at the usual Windows paths; add Linux/macOS
 locations, or rsvg-convert, if this ever has to run elsewhere.
 """
+import io
 import os
 import subprocess
 import sys
@@ -48,6 +49,35 @@ def size_of(svg):
         i = head.index(attr) + len(attr)
         out.append(float(head[i:head.index('"', i)]))
     return out[0], out[1]
+
+
+DOCX_DPI = 300          # what a journal asks for on a raster figure
+
+
+def to_png(stem):
+    """Rasterise one figure for the .docx at DOCX_DPI across PRINT_MM.
+
+    Word will not reliably render an SVG in a package assembled by hand, and
+    a figure that fails to draw in the editor's copy is worse than a raster
+    one. The PDFs remain vector; this is for the manuscript file only.
+    """
+    svg = io.open(stem + ".svg", encoding="utf-8").read()
+    w, h = size_of(svg)
+    px = int(round(PRINT_MM / 25.4 * DOCX_DPI))
+    scale = px / float(w)
+    out = os.path.abspath(stem + ".png")
+    if os.path.exists(out):
+        os.unlink(out)
+    cmd = [chrome(), "--headless", "--disable-gpu", "--hide-scrollbars",
+           "--default-background-color=FFFFFFFF",
+           "--force-device-scale-factor=%.6f" % scale,
+           "--window-size=%d,%d" % (int(round(w)), int(round(h))),
+           "--screenshot=" + out,
+           "file:///" + os.path.abspath(stem + ".svg").replace("\\", "/")]
+    subprocess.run(cmd, capture_output=True, timeout=180)
+    if not os.path.exists(out):
+        raise SystemExit("%s.png was not written" % stem)
+    return out, px, int(round(px * h / w))
 
 
 def page_pt(svg):
@@ -112,6 +142,14 @@ if __name__ == "__main__":
         _selftest()
         raise SystemExit
     _selftest()
+    if "--png" in sys.argv:
+        for stem in FIGS:
+            if not os.path.exists(stem + ".svg"):
+                continue
+            f, pw, ph = to_png(stem)
+            print("  %-10s %7d bytes  %d x %d px at %d dpi"
+                  % (os.path.basename(f), os.path.getsize(f), pw, ph, DOCX_DPI))
+        raise SystemExit(0)
     for stem in FIGS:
         out, n, has_text, wpt, hpt = convert(stem)
         print("  %s.pdf  %6d bytes  %.0f x %.0f pt (%.0f x %.0f mm)  text: %s"

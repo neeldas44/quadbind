@@ -424,8 +424,8 @@ that ignores this is reported alongside, and rejected, in §3.7.
 
 Twenty-nine p-values are reported in the body without multiplicity
 correction, 26 binomial and 3 permutation; the Abstract repeats three of
-them. One of the 26, the pooled binomial in §3.7, is reported only to be set
-aside as invalid. P-values near 0.05 are treated as describing the data rather than
+them, and Figure 7's caption repeats one more. One of the 26, the pooled
+binomial in §3.7, is reported only to be set aside as invalid. P-values near 0.05 are treated as describing the data rather than
 establishing a difference, and one such verdict is explicitly withdrawn in
 §3.5.
 
@@ -1053,23 +1053,62 @@ written from memory.)*
 
 ## Figures
 
-| | |
-|---|---|
-| **Figure 1** | Best-of-10 against top-1 for all eleven arms, with the share of found poses each arm ranks first. `fig1.svg` |
-| **Figure 2** | Instances by how many of the five independent programs recover a correct pose. `fig2.svg` |
-| **Figure 3** | Best-of-10 on clean against flagged complexes, all eleven arms. `fig3.svg` |
-| **Figure 4** | Every instance against every arm, ordered by how many arms solve it. `fig4.svg` |
-| **Figure 5** | Recovery as a function of the RMSD cutoff, top-1 and best-of-10. `fig5.svg` |
-| **Figure 6** | Difficulty agreement between instance pairs, by what the pair shares. `fig6.svg` |
-| **Figure 7** | Two complexes in structure: a top-ranked pose reversed end for end, and one no arm solves. `fig7.svg` |
+**Figure 1.** What the search finds, and what the function ranks first. Pale
+bar: a correct pose among the ten generated. Dark bar: that pose ranked first.
+The unfilled remainder of each bar is accuracy lost at the ranking step alone.
+n = 178 to 206 per arm; each arm scored only on the instances it answered.
 
-The first six are written by `figures.py` directly from `pose_rmsd.tsv`,
-`flags.tsv` and `triage.tsv`, the same tables `verify_doc.py` checks, so a
-figure cannot drift from the text. Figure 7 adds two panels rendered from the
-deposited and docked coordinates by `structfig.py` through PyMOL, which
-`figures.py` then lays out, keeping every label as text; the rendered panels
-travel inside `fig7.svg`, so the figure rebuilds without PyMOL installed. All
-seven are SVG; conversion to PDF at submission is one command (`svg2pdf.py`).
+**Figure 2.** Agreement on the hard cases, five independent programs.
+Instances by how many programs recover a correct pose among ten. Nothing in
+the leftmost bar is solved by any program. Glide SP, RxDock, Vina, Vinardo and
+DOCK 6, on the 167 instances all five answered. The union of their top-ranked
+poses is correct for 44.3%; a 3-of-5 majority for 13.2%. The leftmost bar is
+49 of these 167. The 64 of 206 in the text also counts instances an arm did
+not answer.
+
+**Figure 3.** Flagged complexes cost Glide SP 29 points, most arms nothing.
+Best-of-10 recovery on clean complexes (upper) against flagged ones (lower).
+Flags are metal, no channel cation, ambiguous reference, assembly, multi-
+position, covalent. Left number clean, right flagged. A negative drop means
+the arm did better on flagged complexes.
+
+**Figure 4.** Every instance, every arm. Dark: a correct pose among ten. Pale:
+answered, none correct. Grey: not answered. Instances are ordered by how many
+arms solve them, so the unsolved block is contiguous. 206 instances across 11
+arms. The rule marks the 57 no arm solves. Section 3.3 counts 64: that is the
+five independent programs only, and 7 of those 64 fall to another arm.
+
+**Figure 5.** Recovery at every cutoff, not just 2.0 A. Solid: best of ten
+poses. Dashed: the pose ranked first. The vertical gap between a pair is that
+program's ranking loss, at any cutoff. The five independent programs, on the
+instances each answered. A single cutoff throughout; the headline rates raise
+it for 11 symmetric ligands, worth about a point.
+
+**Figure 6.** Difficulty follows the quadruplex, not the ligand. Mean
+difference between two instances in how many of five programs solve them.
+Lower means the two agree. Same-quadruplex pairs are from different PDB
+entries, so no shared experiment explains their agreement. Permutation test,
+10 000 shuffles of difficulty across instances with the design fixed.
+
+**Figure 7.** A ranking failure is often the ligand laid down backwards.
+Across Glide SP, Glide XP, Vina and RxDock, 65 of 173 ranking failures (38%)
+place the ligand on the correct face but end for end. Flips are 29% of all
+poses generated, so scoring favours them only slightly (p = 0.010, resampling
+the 110 distinct complexes); no single arm reaches significance. Potassium in
+purple. Both complexes are unflagged, so neither can be dismissed as a broken
+entry. In A all ten generated poses lie on the same face as the deposited
+ligand; the top-ranked one is reversed within it.
+
+Figures 1 to 6 are written by `figures.py` directly from `pose_rmsd.tsv`,
+`flags.tsv`, `triage.tsv` and `flips.tsv`, the same tables `verify_doc.py`
+checks, so a figure cannot drift from the text. Figure 7 adds two panels
+rendered from the deposited and docked coordinates by `structfig.py` through
+PyMOL, which `figures.py` lays out; the rendered panels travel inside
+`fig7.svg`, so the figure rebuilds without PyMOL installed. The captions above
+are written from `captions.tsv`, which `figures.py` emits as it draws, so a
+caption cannot describe something its figure does not show. The figures carry
+no titles of their own: `svg2pdf.py` writes vector PDFs at 170 mm for
+submission and 300 dpi PNGs for the manuscript file.
 
 ---
 

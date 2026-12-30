@@ -24,12 +24,67 @@ shortcut: no images -- the figures are supplied as separate PDFs, which is
 what journals ask for. Add an ImageRun path if a merged file is ever needed.
 """
 import io
+import os
 import re
 import sys
 import zipfile
 
 SRC, OUT = "PAPER.md", "QuadBind.docx"
-NS = ('xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"')
+NS = ('xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
+      'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
+      'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" '
+      'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+      'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"')
+
+EMU_IN = 914400
+# US Letter with 1in margins leaves 6.5in of text. A figure laid out for
+# 170mm (6.69in) must come down to that or Word will crop it at the margin.
+TEXT_EMU = int(6.5 * EMU_IN)
+FIGDIR = "."
+_images = []            # (rel_id, filename), in the order they are placed
+
+
+def png_size(path):
+    """(width, height) from the IHDR chunk."""
+    b = io.open(path, "rb").read(33)
+    if b[:8] != b"\x89PNG\r\n\x1a\n" or b[12:16] != b"IHDR":
+        raise SystemExit("%s is not a PNG" % path)
+    return (int.from_bytes(b[16:20], "big"), int.from_bytes(b[20:24], "big"))
+
+
+def figure_xml(stem):
+    """An inline image paragraph, centred, scaled to the text width."""
+    path = os.path.join(FIGDIR, stem + ".png")
+    if not os.path.exists(path):
+        return None
+    iw, ih = png_size(path)
+    cx = TEXT_EMU
+    cy = int(round(cx * ih / float(iw)))
+    n = len(_images) + 1
+    rid = "rIdImg%d" % n
+    _images.append((rid, stem + ".png", path))
+    return (
+        '<w:p><w:pPr><w:spacing w:before="240" w:after="60"/>'
+        '<w:jc w:val="center"/></w:pPr>'
+        '<w:r><w:drawing>'
+        '<wp:inline distT="0" distB="0" distL="0" distR="0">'
+        '<wp:extent cx="%d" cy="%d"/>'
+        '<wp:effectExtent l="0" t="0" r="0" b="0"/>'
+        '<wp:docPr id="%d" name="%s"/>'
+        '<wp:cNvGraphicFramePr>'
+        '<a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>'
+        '<a:graphic><a:graphicData '
+        'uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+        '<pic:pic>'
+        '<pic:nvPicPr><pic:cNvPr id="%d" name="%s.png"/>'
+        '<pic:cNvPicPr/></pic:nvPicPr>'
+        '<pic:blipFill><a:blip r:embed="%s"/>'
+        '<a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+        '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="%d" cy="%d"/></a:xfrm>'
+        '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>'
+        '</pic:pic></a:graphicData></a:graphic>'
+        '</wp:inline></w:drawing></w:r></w:p>'
+        % (cx, cy, n, stem, n, stem, rid, cx, cy))
 
 
 def esc(t):
@@ -168,7 +223,17 @@ def convert(md):
                 r"^(#{1,3} |\||\s*([-*]|\d+\.) |>)", lines[i]) and lines[i].strip() != "---":
             block.append(lines[i].strip())
             i += 1
-        out.append(para(" ".join(block)))
+        text = " ".join(block)
+        # A caption paragraph places its figure immediately above it, so the
+        # image and the words that describe it cannot be separated.
+        m = re.match(r"^\*\*Figure (\d+)\.\*\*", text)
+        if m:
+            img = figure_xml("fig" + m.group(1))
+            if img:
+                out.append(img)
+            out.append(para(text, "Caption"))
+            continue
+        out.append(para(text))
     return out
 
 
@@ -183,6 +248,9 @@ STYLES = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 %s
 <w:style w:type="paragraph" w:styleId="ListPara"><w:name w:val="List Paragraph"/>
 <w:pPr><w:spacing w:after="80"/></w:pPr></w:style>
+<w:style w:type="paragraph" w:styleId="Caption"><w:name w:val="Caption"/>
+<w:pPr><w:spacing w:before="0" w:after="320"/></w:pPr>
+<w:rPr><w:sz w:val="20"/></w:rPr></w:style>
 <w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/>
 <w:pPr><w:spacing w:after="120"/></w:pPr><w:rPr><w:i/></w:rPr></w:style>
 <w:style w:type="table" w:styleId="Grid"><w:name w:val="Table Grid"/></w:style>
@@ -202,6 +270,7 @@ CONTENT_TYPES = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
 <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
 <Default Extension="xml" ContentType="application/xml"/>
+<Default Extension="png" ContentType="image/png"/>
 <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
 <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
 </Types>"""
@@ -214,7 +283,7 @@ RELS = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 DOC_RELS = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
 <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
-</Relationships>"""
+%s</Relationships>"""
 
 
 def document(blocks):
@@ -234,7 +303,13 @@ def build(src=SRC, out=OUT):
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("[Content_Types].xml", CONTENT_TYPES)
         z.writestr("_rels/.rels", RELS)
-        z.writestr("word/_rels/document.xml.rels", DOC_RELS)
+        rels = "".join(
+            '<Relationship Id="%s" Type="http://schemas.openxmlformats.org/'
+            'officeDocument/2006/relationships/image" Target="media/%s"/>\n'
+            % (rid, name) for rid, name, _ in _images)
+        z.writestr("word/_rels/document.xml.rels", DOC_RELS % rels)
+        for _rid, name, src_png in _images:
+            z.write(src_png, "word/media/" + name)
         z.writestr("word/styles.xml", STYLES)
         z.writestr("word/document.xml", document(blocks))
     return out, len(blocks), dropped
