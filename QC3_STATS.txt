@@ -1,0 +1,74 @@
+stats_audit self-test ok
+  206 instances, 123 PDB entries, 62 distinct sequences
+
+  clean/flagged split: 63 flagged, 143 clean
+  claim                                discordant   exact p clustered 95% CI (pts)   boot p
+  SP vs DOCK 6, best-of-10                38:20      0.0247    +10.5 [  -1.1, +22.2]    0.084
+  RxDock vs DOCK 6, best-of-10            51:21      0.0005    +15.1 [  +5.9, +24.5]    0.002
+  SP vs XP, best-of-10                    31:12      0.0054    +10.7 [  +2.7, +18.6]    0.011
+  SP vs RxDock, top-1, clean              25:8       0.0046    +13.7 [  +3.4, +23.4]    0.012
+  SP vs RxDock, best-of-10, flagged        4:13      0.0490    -16.7 [ -43.2,  +6.8]    0.194
+  SP vs SP+NA, best-of-10                  8:6       0.7905     +1.1 [  -2.9,  +4.8]    0.659
+  SP vs RxDock, best-of-10                27:30      0.7914     -1.7 [ -11.9,  +8.1]    0.787
+
+  clusters resampled: 52 distinct sequences
+
+  Holm-Bonferroni over these 7 comparisons, on the exact p-values:
+    SP vs DOCK 6, best-of-10             p = 0.0247   adj = 0.0990   does NOT survive
+    RxDock vs DOCK 6, best-of-10         p = 0.0005   adj = 0.0037   survives
+    SP vs XP, best-of-10                 p = 0.0054   adj = 0.0273   survives
+    SP vs RxDock, top-1, clean           p = 0.0046   adj = 0.0273   survives
+    SP vs RxDock, best-of-10, flagged    p = 0.0490   adj = 0.1471   does NOT survive
+    SP vs SP+NA, best-of-10              p = 0.7905   adj = 1.0000   does NOT survive
+    SP vs RxDock, best-of-10             p = 0.7914   adj = 1.0000   does NOT survive
+
+  3.1 at top-1: every arm against the leader, Glide SP
+  arm              discordant   exact p clustered 95% CI (pts)   boot p verdict changes?
+  Glide SP+NA         13:12      1.0000     +0.6 [  -4.8,  +5.3]    0.906  
+  Glide XP            19:12      0.2810     +4.0 [  -2.2, +10.1]    0.249  
+  Glide XP+NA         20:17      0.7428     +1.7 [  -6.3,  +8.9]    0.730  
+  RxDock              27:17      0.1742     +5.6 [  -3.6, +14.4]    0.246  
+  Vina                28:11      0.0095     +9.8 [  +2.2, +17.5]    0.013  
+  Vinardo             26:15      0.1173     +6.4 [  -2.4, +15.1]    0.176  
+  Vina tight          30:8       0.0005    +12.7 [  +6.1, +20.0]    0.000  
+  Vinardo tight       27:8       0.0019    +11.0 [  +3.7, +18.3]    0.005  
+  DOCK 6 grid         19:14      0.4869     +2.9 [  -4.7, +10.1]    0.489  
+  DOCK 6 GB/SA        24:15      0.1996     +5.3 [  -1.8, +12.4]    0.169  
+    separable from the leader: 3 of 10 by the exact test, 3 of 10 once clustered
+
+  3.1 at best-of-10: every arm against the leader, RxDock
+  arm              discordant   exact p clustered 95% CI (pts)   boot p verdict changes?
+  Glide SP            30:27      0.7914     +1.7 [  -8.1, +11.9]    0.787  
+  Glide SP+NA         31:26      0.5966     +2.8 [  -7.3, +12.8]    0.627  
+  Glide XP            43:17      0.0011    +14.1 [  +4.5, +23.9]    0.003  
+  Glide XP+NA         45:17      0.0005    +15.2 [  +5.2, +25.3]    0.004  
+  Vina                56:18      0.0000    +19.0 [ +10.1, +27.9]    0.000  
+  Vinardo             48:15      0.0000    +16.5 [  +8.9, +24.2]    0.000  
+  Vina tight          60:18      0.0000    +21.0 [ +11.3, +30.5]    0.000  
+  Vinardo tight       52:17      0.0000    +17.5 [  +9.9, +25.3]    0.000  
+  DOCK 6 grid         51:21      0.0005    +15.1 [  +5.9, +24.5]    0.002  
+  DOCK 6 GB/SA        51:21      0.0005    +15.3 [  +6.0, +25.0]    0.002  
+    separable from the leader: 8 of 10 by the exact test, 8 of 10 once clustered
+
+  3.1 claim: 'each is separable from all nine remaining settings'
+    Glide SP   separable from 8 of 10 by the exact test; not from: Glide SP+NA, RxDock
+               separable from 6 of 10 once clustered;    not from: Glide SP+NA, RxDock, DOCK 6 grid, DOCK 6 GB/SA
+    RxDock     separable from 8 of 10 by the exact test; not from: Glide SP, Glide SP+NA
+               separable from 8 of 10 once clustered;    not from: Glide SP, Glide SP+NA
+
+  3.7 reversal preference, resampling 44 distinct SEQUENCES rather than 110 complexes:
+    p = 0.027   (the paper reports 0.010, clustered by complex)
+
+  Headline rates with 95% Wilson intervals
+  arm                   n         best-of-10              top-1
+  Glide SP            178   44.4 [37.3, 51.7]   20.8 [15.5, 27.3]
+  Glide SP+NA         178   43.3 [36.2, 50.6]   20.2 [15.0, 26.7]
+  Glide XP            184   33.7 [27.3, 40.8]   16.8 [12.1, 22.9]
+  Glide XP+NA         184   32.6 [26.3, 39.7]   19.0 [14.0, 25.3]
+  RxDock              206   48.1 [41.3, 54.9]   15.5 [11.2, 21.1]
+  Vina                200   29.5 [23.6, 36.2]   11.5 [ 7.8, 16.7]
+  Vinardo             200   32.0 [25.9, 38.8]   14.0 [ 9.9, 19.5]
+  Vina tight          200   27.5 [21.8, 34.1]    9.0 [ 5.8, 13.8]
+  Vinardo tight       200   31.0 [25.0, 37.7]   10.0 [ 6.6, 14.9]
+  DOCK 6 grid         199   34.7 [28.4, 41.5]   18.1 [13.4, 24.0]
+  DOCK 6 GB/SA        196   34.2 [27.9, 41.1]   16.8 [12.2, 22.7]

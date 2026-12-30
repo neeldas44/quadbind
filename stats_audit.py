@@ -1,0 +1,296 @@
+"""Re-test every significant claim in PAPER.md allowing for clustering.
+
+Section 3.7 rejected a pooled binomial because four arms docking the same
+complexes are not independent trials. The same objection applies to the
+pairwise arm comparisons that carry the rest of the paper: 206 instances come
+from 123 PDB entries and far fewer distinct quadruplex sequences, and an exact
+McNemar test treats all 206 as independent. Where that matters, it makes a
+p-value too small.
+
+For each claim this reports the published exact test and a cluster bootstrap
+that resamples whole quadruplex sequences, so a sequence contributing several
+instances is resampled as a unit. The question is not whether the numbers
+shift -- they will -- but whether any conclusion changes.
+
+Run:  python3 stats_audit.py
+      python3 stats_audit.py --self-test
+"""
+import collections
+import csv
+import io
+import sys
+from math import comb
+
+import numpy as np
+
+TABLE = "pose_rmsd.tsv"
+REPS = 20000
+SEED = 7
+
+
+def rows(path=TABLE):
+    return list(csv.DictReader(io.open(path, encoding="utf-8"), delimiter="\t"))
+
+
+def seq_of(path="triage.tsv"):
+    out = {}
+    for r in csv.DictReader(io.open(path, encoding="utf-8"), delimiter="\t"):
+        raw = (r.get("sequences") or "").strip().upper()
+        out[(r.get("pdb_id") or "").upper()] = tuple(sorted(
+            {x.strip() for x in raw.replace(";", ",").split(",") if x.strip()}))
+    return out
+
+
+def exact_mcnemar(b, c):
+    """Two-sided exact binomial on the discordant pairs."""
+    n = b + c
+    if n == 0:
+        return 1.0
+    k = min(b, c)
+    tail = sum(comb(n, i) for i in range(0, k + 1)) / float(2 ** n)
+    return min(1.0, 2 * tail)
+
+
+def paired(rs, a1, a2, col, subset=None):
+    """(instance, win_a1, win_a2) over instances both arms answered."""
+    def grab(key):
+        prog, arm = key
+        return {r["instance"]: r for r in rs
+                if r["program"] == prog and r["arm"] == arm and r[col] in ("0", "1")}
+    A, B = grab(a1), grab(a2)
+    both = set(A) & set(B)
+    if subset is not None:
+        both &= subset
+    out = []
+    for i in sorted(both):
+        x, y = A[i][col] == "1", B[i][col] == "1"
+        out.append((i, x, y))
+    return out
+
+
+def cluster_boot(pairs, clusters, reps=REPS, seed=SEED):
+    """Bootstrap the paired difference, resampling whole clusters.
+
+    Returns (observed difference in points, 2.5th, 97.5th percentile, p).
+    The p-value is the usual bootstrap two-sided one: twice the smaller tail
+    mass on the far side of zero.
+    """
+    by = collections.defaultdict(list)
+    for inst, x, y in pairs:
+        by[clusters.get(inst.split("_")[0], inst)].append((x, y))
+    keys = list(by)
+    obs = np.mean([x - y for _, x, y in pairs]) * 100.0
+    rng = np.random.default_rng(seed)
+    diffs = np.empty(reps)
+    for t in range(reps):
+        xs = []
+        for i in rng.integers(0, len(keys), len(keys)):
+            xs.extend(by[keys[i]])
+        diffs[t] = np.mean([x - y for x, y in xs]) * 100.0
+    lo, hi = np.percentile(diffs, [2.5, 97.5])
+    p = 2 * min((diffs <= 0).mean(), (diffs >= 0).mean())
+    return obs, lo, hi, min(1.0, p), len(keys)
+
+
+def wilson(k, n, z=1.96):
+    """Wilson score interval, which behaves at the small rates seen here."""
+    if n == 0:
+        return (0.0, 0.0)
+    p = k / float(n)
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * ((p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5) / d
+    return (100 * max(0.0, c - h), 100 * min(1.0, c + h))
+
+
+def holm(pairs):
+    """Holm-Bonferroni. Returns [(label, p, adjusted, survives)] in input order."""
+    order = sorted(range(len(pairs)), key=lambda i: pairs[i][1])
+    m = len(pairs)
+    adj = [0.0] * m
+    run = 0.0
+    for rank, i in enumerate(order):
+        run = max(run, (m - rank) * pairs[i][1])
+        adj[i] = min(1.0, run)
+    return [(pairs[i][0], pairs[i][1], adj[i], adj[i] < 0.05) for i in range(m)]
+
+
+def _selftest():
+    assert abs(exact_mcnemar(0, 0) - 1.0) < 1e-12
+    assert abs(exact_mcnemar(10, 0) - 2 * 0.5 ** 10) < 1e-12
+    assert exact_mcnemar(5, 5) == 1.0
+    lo, hi = wilson(1, 10)
+    assert 0 < lo < 10 < hi < 50, (lo, hi)
+    assert wilson(0, 0) == (0.0, 0.0)
+    h = holm([("a", 0.01), ("b", 0.04), ("c", 0.5)])
+    assert [x[3] for x in h] == [True, False, False], h
+    assert abs(h[0][2] - 0.03) < 1e-12
+    # a bootstrap over one cluster can only ever return that cluster
+    o, lo2, hi2, p, nc = cluster_boot([("1ABC_X_1", True, False)], {"1ABC": "s"}, reps=50)
+    assert o == 100.0 and nc == 1 and lo2 == hi2 == 100.0
+    print("stats_audit self-test ok")
+
+
+if __name__ == "__main__":
+    if "--self-test" in sys.argv:
+        _selftest(); raise SystemExit
+    _selftest()
+    rs = rows()
+    seqs = seq_of()
+    inst_seq = {}
+    for r in rs:
+        pdb = r["instance"].split("_")[0].upper()
+        inst_seq[pdb] = seqs.get(pdb, (pdb,))
+    allinst = {r["instance"] for r in rs}
+    print("  %d instances, %d PDB entries, %d distinct sequences"
+          % (len(allinst), len({i.split("_")[0] for i in allinst}),
+             len(set(inst_seq.values()))))
+    print()
+
+    # The clean/flagged split in 3.5 is over these flag types only. OVERSIZE
+    # and the rest are not part of it, and including them changes the
+    # discordant counts -- an easy way to "find" a discrepancy that is not one.
+    SPLIT_FLAGS = {"METAL", "NO_CHANNEL_ION", "AMBIGUOUS_REF", "ASSEMBLY_NEEDED",
+                   "MULTI_POSITION", "COVALENT"}
+    flagged = {r["instance"] for r in
+               csv.DictReader(io.open("flags.tsv", encoding="utf-8"), delimiter="\t")
+               if r["flag"] in SPLIT_FLAGS}
+    clean = allinst - flagged
+    print("  clean/flagged split: %d flagged, %d clean" % (len(flagged & allinst), len(clean)))
+
+    CLAIMS = [
+        ("SP vs DOCK 6, best-of-10", ("glide", "sp"), ("dock6", "d6_eem"), "hit_best", None),
+        ("RxDock vs DOCK 6, best-of-10", ("rxdock", "default"), ("dock6", "d6_eem"), "hit_best", None),
+        ("SP vs XP, best-of-10", ("glide", "sp"), ("glide", "xp"), "hit_best", None),
+        ("SP vs RxDock, top-1, clean", ("glide", "sp"), ("rxdock", "default"), "hit_top1", clean),
+        ("SP vs RxDock, best-of-10, flagged", ("glide", "sp"), ("rxdock", "default"), "hit_best", flagged),
+        ("SP vs SP+NA, best-of-10", ("glide", "sp"), ("glide", "sp_na"), "hit_best", None),
+        ("SP vs RxDock, best-of-10", ("glide", "sp"), ("rxdock", "default"), "hit_best", None),
+    ]
+    print("  %-36s %10s %9s %22s %8s" % ("claim", "discordant", "exact p",
+                                          "clustered 95% CI (pts)", "boot p"))
+    res = []
+    for label, a1, a2, col, sub in CLAIMS:
+        pr = paired(rs, a1, a2, col, sub)
+        b = sum(1 for _, x, y in pr if x and not y)
+        c = sum(1 for _, x, y in pr if y and not x)
+        pe = exact_mcnemar(b, c)
+        obs, lo, hi, pb, nc = cluster_boot(pr, inst_seq)
+        res.append((label, pe, pb))
+        print("  %-36s %5d:%-4d %9.4f   %+6.1f [%+6.1f,%+6.1f] %8.3f"
+              % (label, b, c, pe, obs, lo, hi, pb))
+    print()
+    print("  clusters resampled: %d distinct sequences" % nc)
+    print()
+    print("  Holm-Bonferroni over these %d comparisons, on the exact p-values:" % len(res))
+    for lab, p, adj, ok in holm([(l, p) for l, p, _ in res]):
+        print("    %-36s p = %-8.4f adj = %-8.4f %s"
+              % (lab, p, adj, "survives" if ok else "does NOT survive"))
+
+    # ---- 3.1: every arm against the leader, at both steps, clustered
+    ALL = [("glide", "sp"), ("glide", "sp_na"), ("glide", "xp"), ("glide", "xp_na"),
+           ("rxdock", "default"), ("smina", "vina"), ("smina", "vinardo"),
+           ("smina", "vina_tight"), ("smina", "vinardo_tight"),
+           ("dock6", "d6_eem"), ("dock6", "d6_gbsa")]
+    NAME = {("glide", "sp"): "Glide SP", ("glide", "sp_na"): "Glide SP+NA",
+            ("glide", "xp"): "Glide XP", ("glide", "xp_na"): "Glide XP+NA",
+            ("rxdock", "default"): "RxDock", ("smina", "vina"): "Vina",
+            ("smina", "vinardo"): "Vinardo", ("smina", "vina_tight"): "Vina tight",
+            ("smina", "vinardo_tight"): "Vinardo tight",
+            ("dock6", "d6_eem"): "DOCK 6 grid", ("dock6", "d6_gbsa"): "DOCK 6 GB/SA"}
+    for col, label in (("hit_top1", "top-1"), ("hit_best", "best-of-10")):
+        best = max(ALL, key=lambda a: np.mean(
+            [r[col] == "1" for r in rs
+             if (r["program"], r["arm"]) == a and r[col] in ("0", "1")]))
+        print()
+        print("  3.1 at %s: every arm against the leader, %s" % (label, NAME[best]))
+        print("  %-16s %10s %9s %22s %8s %s"
+              % ("arm", "discordant", "exact p", "clustered 95% CI (pts)",
+                 "boot p", "verdict changes?"))
+        got = []
+        for a in ALL:
+            if a == best:
+                continue
+            pr = paired(rs, best, a, col)
+            b = sum(1 for _, x, y in pr if x and not y)
+            cc = sum(1 for _, x, y in pr if y and not x)
+            pe = exact_mcnemar(b, cc)
+            obs, lo, hi, pb, _ = cluster_boot(pr, inst_seq)
+            flip = ("YES" if (pe < 0.05) != (pb < 0.05) else "")
+            got.append((NAME[a], pe, pb))
+            print("  %-16s %5d:%-4d %9.4f   %+6.1f [%+6.1f,%+6.1f] %8.3f  %s"
+                  % (NAME[a], b, cc, pe, obs, lo, hi, pb, flip))
+        sig_e = sum(1 for _, pe, _ in got if pe < 0.05)
+        sig_b = sum(1 for _, _, pb in got if pb < 0.05)
+        print("    separable from the leader: %d of %d by the exact test, "
+              "%d of %d once clustered" % (sig_e, len(got), sig_b, len(got)))
+
+    # ---- 3.1's explicit claim: each leader separable from all nine others
+    print()
+    print("  3.1 claim: 'each is separable from all nine remaining settings'")
+    for lead in (("glide", "sp"), ("rxdock", "default")):
+        others = [a for a in ALL if a != lead]
+        ok_e = ok_b = 0
+        fails_e, fails_b = [], []
+        for a in others:
+            pr = paired(rs, lead, a, "hit_best")
+            b = sum(1 for _, x, y in pr if x and not y)
+            cc = sum(1 for _, x, y in pr if y and not x)
+            pe = exact_mcnemar(b, cc)
+            _, _, _, pb, _ = cluster_boot(pr, inst_seq)
+            if pe < 0.05:
+                ok_e += 1
+            else:
+                fails_e.append(NAME[a])
+            if pb < 0.05:
+                ok_b += 1
+            else:
+                fails_b.append(NAME[a])
+        print("    %-10s separable from %d of %d by the exact test; not from: %s"
+              % (NAME[lead], ok_e, len(others), ", ".join(fails_e) or "none"))
+        print("    %-10s separable from %d of %d once clustered;    not from: %s"
+              % ("", ok_b, len(others), ", ".join(fails_b) or "none"))
+
+    # ---- 3.7 re-clustered by SEQUENCE, not by complex
+    try:
+        import flips
+        frows = list(csv.DictReader(io.open("flips.tsv", encoding="utf-8"), delimiter="\t"))
+        by = collections.defaultdict(list)
+        for r in frows:
+            key = inst_seq.get(r["instance"].split("_")[0].upper(), r["instance"])
+            by[key].append((r["top1_class"] == "flip",
+                            int(r["n_flip_pool"]) / float(r["n_poses"])))
+        keys = list(by)
+        obs = sum(1 for v in by.values() for f, _ in v if f)
+        total = sum(len(v) for v in by.values())
+        rng = np.random.default_rng(SEED)
+        ge = 0
+        for _ in range(REPS):
+            hit = cnt = 0
+            for i in rng.integers(0, len(keys), len(keys)):
+                for _f, pr_ in by[keys[i]]:
+                    hit += rng.random() < pr_
+                    cnt += 1
+            if hit * total / float(cnt) >= obs:
+                ge += 1
+        print()
+        print("  3.7 reversal preference, resampling %d distinct SEQUENCES "
+              "rather than %d complexes:" % (len(keys), len({r["instance"] for r in frows})))
+        print("    p = %.3f   (the paper reports %.3f, clustered by complex)"
+              % (ge / float(REPS), flips.derive()["cluster_p"]))
+    except Exception as e:
+        print("  3.7 recheck skipped: %s" % e)
+
+    # ---- Wilson intervals on the headline rates
+    print()
+    print("  Headline rates with 95% Wilson intervals")
+    print("  %-16s %6s %18s %18s" % ("arm", "n", "best-of-10", "top-1"))
+    for a in ALL:
+        v = [r for r in rs if (r["program"], r["arm"]) == a and r["hit_best"] in ("0", "1")]
+        n = len(v)
+        kb = sum(1 for r in v if r["hit_best"] == "1")
+        kt = sum(1 for r in v if r["hit_top1"] == "1")
+        lb, hb = wilson(kb, n)
+        lt, ht = wilson(kt, n)
+        print("  %-16s %6d  %5.1f [%4.1f,%5.1f]  %5.1f [%4.1f,%5.1f]"
+              % (NAME[a], n, 100.0 * kb / n, lb, hb, 100.0 * kt / n, lt, ht))
