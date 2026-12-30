@@ -59,11 +59,14 @@ re-runs; Glide, RxDock and DOCK 6 are.
 G-quadruplexes are four-stranded nucleic acid structures formed by stacked
 guanine tetrads and stabilised by monovalent cations held in a central channel.
 They occur in telomeric repeats and in the promoters of oncogenes including
-*MYC*, *KIT* and *BCL2*, and the case for targeting them pharmacologically is
-now two decades old [1]. Several thousand quadruplex-binding small
-molecules have been reported — G4LDB 2.2 catalogues 3099 [2] — and the
+*MYC*, *KIT* and *BCL2* (Siddiqui-Jain et al., 2002; Varshney et al., 2020),
+and the case for targeting them pharmacologically dates from the
+demonstration that a quadruplex-interactive compound inhibits telomerase
+(Sun et al., 1997). Several thousand quadruplex-binding small molecules have
+been reported — G4LDB 2.2 catalogues 3099 (Wang et al., 2022) — and the
 structural basis for that binding is, in the great majority of cases, a docked
-model rather than an experimental structure. The Protein Data Bank holds on
+model rather than an experimental structure. The Protein Data Bank (Berman
+et al., 2000) holds on
 the order of a hundred such complexes: 126 entries met the inclusion rule used
 here, against which the ligand literature is larger by a factor of about
 twenty-five. That gap is why docking accuracy on this target class matters:
@@ -87,8 +90,8 @@ application domain.
 
 ### What has already been established
 
-The question has been asked once, carefully. Dickerhoff, Warnecke, Wang, Deng
-and Yang [3] performed what they describe
+The question has been asked once, carefully. Dickerhoff et al. (2021)
+performed what they describe
 as the first systematic evaluation of docking for quadruplex–ligand pose
 prediction, testing AutoDock Vina, DOCK 6, Glide and RxDock. Their conclusions
 were that top-1 accuracy is low, that DOCK 6 performed best, that the
@@ -226,10 +229,10 @@ were run the same way.
 
 | program | arms |
 |---|---|
-| Glide (2025-3) [4,5] | SP, SP + `NUCLEIC_ACID_MODE`, XP, XP + `NUCLEIC_ACID_MODE` |
-| RxDock (2013.1.1) [6] | default |
-| smina / AutoDock Vina 1.1.2 lineage [7–9] | Vina and Vinardo scoring, in two search volumes |
-| DOCK 6 (6.13.1) [10] | grid score; Hawkins GB/SA rescore of those poses |
+| Glide (2025-3; Friesner et al., 2004, 2006) | SP, SP + `NUCLEIC_ACID_MODE`, XP, XP + `NUCLEIC_ACID_MODE` |
+| RxDock (2013.1.1; Ruiz-Carmona et al., 2014) | default |
+| smina / AutoDock Vina 1.1.2 lineage (Trott & Olson, 2010; Koes et al., 2013; Quiroga & Villarreal, 2016) | Vina and Vinardo scoring, in two search volumes |
+| DOCK 6 (6.13.1; Allen et al., 2015) | grid score; Hawkins GB/SA rescore of those poses |
 
 Ten poses per ligand in every arm, so top-1 and best-of-10 are comparable
 across programs. Grid and cavity definitions are centred on the reference
@@ -253,7 +256,7 @@ margin, `grid` at 0.3 Å spacing with a distance-dependent dielectric
 An instance is attempted only if `sphere_selector` returns at least five
 spheres.
 
-*Charges.* Partial charges are EEM [11], assigned by OpenBabel [13]. This is not a
+*Charges.* Partial charges are EEM (Mortier et al., 1986), assigned by Open Babel (O'Boyle et al., 2011). This is not a
 preference: of the models available, Gasteiger and MMFF94 each convert **zero**
 molecules for these receptors, and `ambcc` is not an OpenBabel model at all.
 EEM is the only one that works on the full set, and it is checked rather than
@@ -268,8 +271,8 @@ here.
 
 *The GB/SA arm is a rescore, not a search.* It re-ranks the grid arm's ten
 poses rigidly — `conformer_search_type rigid`, `orient_ligand no`,
-`minimize_ligand no` — under the Hawkins GB/SA score [12] (solvent dielectric 78.5,
-GB offset 0.09, no salt screen). It therefore shares a pose set with the grid
+`minimize_ligand no` — under the Hawkins GB/SA score (Hawkins et al., 1996), with solvent
+dielectric 78.5, GB offset 0.09 and no salt screen. It therefore shares a pose set with the grid
 arm, and **best-of-10 is identical between the two arms by construction**, so
 only top-1 carries information. That identity was checked as an invariant and
 holds on 195 of 199 instances; on four, DOCK 6's GB/SA pass returns fewer
@@ -288,7 +291,7 @@ attempted and abandoned: it ran 8208 s and produced no pose, failing with
 ### 2.4 Scoring
 
 Pose recovery is symmetry-corrected heavy-atom RMSD to the deposited ligand,
-computed in place — no superposition — with OpenBabel `obrms` [13]. A pose counts
+computed in place — no superposition — with Open Babel's `obrms` (O'Boyle et al., 2011). A pose counts
 as recovered below 2.0 Å. That threshold is a convention, not a measurement.
 It is the general docking convention, and it is **stricter than the 2.5 Å the
 prior quadruplex evaluation used**, so our rates are not directly comparable
@@ -984,7 +987,8 @@ rescoring, not the GB/SA-driven search the 2021 study used. The benchmark is
 self-docking — each ligand is docked back into its own cognate structure —
 which is the easier problem and an upper bound on cross-docking performance.
 And a correct RMSD is not a correct binding model: we did not test physical
-plausibility of the poses in the manner of PoseBusters [14], so a pose counted as
+plausibility of the poses in the manner of PoseBusters (Buttenschoen et al., 2024),
+so a pose counted as
 recovered here may still be chemically unreasonable in ways RMSD does not see.
 
 ## 5. Limitations
@@ -1058,7 +1062,8 @@ Stated in full, and each is in the repository record:
     way, one sequence can adopt more than one topology, and those instances
     are pooled.
 17. **No physical-validity filter.** Poses were not checked for internal
-    geometry, clashes or stereochemistry in the manner of PoseBusters [14], so a
+    geometry, clashes or stereochemistry in the manner of PoseBusters
+    (Buttenschoen et al., 2024), so a
     pose counted as recovered on RMSD may be chemically unreasonable. Recent
     protein–ligand benchmarking treats this as mandatory and our success rates
     should be read as upper bounds for that reason.
@@ -1067,96 +1072,99 @@ Stated in full, and each is in the repository record:
 
 ## 6. References
 
-*(Numbered by first appearance; to be converted to the journal's style. Every
-DOI below was checked against the publisher or an indexing record rather than
-written from memory.)*
+*(APA 7th edition. Every DOI was checked against the publisher's record or
+Crossref rather than written from memory; §7 names the script that did it.)*
 
-1. Varshney, D.; Spiegel, J.; Zyner, K.; Tannahill, D.; Balasubramanian, S.
-   The Regulation and Functions of DNA and RNA G-Quadruplexes. *Nat. Rev. Mol.
-   Cell Biol.* **2020**, *21* (8), 459–474. DOI: 10.1038/s41580-020-0236-x.
+Allen, W. J., Balius, T. E., Mukherjee, S., Brozell, S. R., Moustakas, D. T.,
+Lang, P. T., Case, D. A., Kuntz, I. D., & Rizzo, R. C. (2015). DOCK 6: Impact
+of new features and current docking performance. *Journal of Computational
+Chemistry*, *36*(15), 1132–1156. https://doi.org/10.1002/jcc.23905
 
-2. Wang, Y.-H.; Yang, Q.-F.; Lin, X.; Chen, D.; Wang, Z.-Y.; Chen, B.; Han,
-   H.-Y.; Chen, H.-D.; Cai, K.-C.; Li, Q.; Yang, S.; Tang, Y.-L.; Li, F. G4LDB
-   2.2: A Database for Discovering and Studying G-Quadruplex and i-Motif
-   Ligands. *Nucleic Acids Res.* **2022**, *50* (D1), D150–D160. DOI:
-   10.1093/nar/gkab952. — The release whose 79 PDB-derived docking models this
-   work's 206 binding instances should be read against. It catalogues 3099 G4
-   ligands (plus 110 i-motif) and ~28 500 activity records, and 44 G4–ligand
-   complexes from the PDB. That 44 is not directly comparable with the 126
-   entries retained here: it was compiled to a 2021 cutoff and to its own
-   inclusion rule, and five further years of depositions lie between. Superseded
-   by G4LDB 3.0, *Nucleic Acids Res.* **2024**, DOI: 10.1093/nar/gkae835.
+Berman, H. M., Westbrook, J., Feng, Z., Gilliland, G., Bhat, T. N., Weissig,
+H., Shindyalov, I. N., & Bourne, P. E. (2000). The Protein Data Bank.
+*Nucleic Acids Research*, *28*(1), 235–242.
+https://doi.org/10.1093/nar/28.1.235
 
-3. Dickerhoff, J.; Warnecke, K. R.; Wang, K.; Deng, N.; Yang, D. Evaluating
-   Molecular Docking Software for Small Molecule Binding to G-Quadruplex DNA.
-   *Int. J. Mol. Sci.* **2021**, *22* (19), 10801. DOI: 10.3390/ijms221910801.
-   — The prior systematic evaluation; 8 complexes of MycG4; source of the
-   sampling-versus-scoring inference this work tests.
+Buttenschoen, M., Morris, G. M., & Deane, C. M. (2024). PoseBusters: AI-based
+docking methods fail to generate physically valid poses or generalise to
+novel sequences. *Chemical Science*, *15*(9), 3130–3139.
+https://doi.org/10.1039/D3SC04185A
 
-4. Friesner, R. A.; Banks, J. L.; Murphy, R. B.; Halgren, T. A.; Klicic, J. J.;
-   Mainz, D. T.; Repasky, M. P.; Knoll, E. H.; Shelley, M.; Perry, J. K.;
-   Shaw, D. E.; Francis, P.; Shenkin, P. S. Glide: A New Approach for Rapid,
-   Accurate Docking and Scoring. 1. Method and Assessment of Docking Accuracy.
-   *J. Med. Chem.* **2004**, *47* (7), 1739–1749. DOI: 10.1021/jm0306430.
+Dickerhoff, J., Warnecke, K. R., Wang, K., Deng, N., & Yang, D. (2021).
+Evaluating molecular docking software for small molecule binding to
+G-quadruplex DNA. *International Journal of Molecular Sciences*, *22*(19),
+10801. https://doi.org/10.3390/ijms221910801
 
-5. Friesner, R. A.; Murphy, R. B.; Repasky, M. P.; Frye, L. L.; Greenwood,
-   J. R.; Halgren, T. A.; Sanschagrin, P. C.; Mainz, D. T. Extra Precision
-   Glide: Docking and Scoring Incorporating a Model of Hydrophobic Enclosure
-   for Protein−Ligand Complexes. *J. Med. Chem.* **2006**, *49* (21),
-   6177–6196. DOI: 10.1021/jm051256o.
+Friesner, R. A., Banks, J. L., Murphy, R. B., Halgren, T. A., Klicic, J. J.,
+Mainz, D. T., Repasky, M. P., Knoll, E. H., Shelley, M., Perry, J. K., Shaw,
+D. E., Francis, P., & Shenkin, P. S. (2004). Glide: A new approach for rapid,
+accurate docking and scoring. 1. Method and assessment of docking accuracy.
+*Journal of Medicinal Chemistry*, *47*(7), 1739–1749.
+https://doi.org/10.1021/jm0306430
 
-6. Ruiz-Carmona, S.; Alvarez-Garcia, D.; Foloppe, N.; Garmendia-Doval, A. B.;
-   Juhos, S.; Schmidtke, P.; Barril, X.; Hubbard, R. E.; Morley, S. D. rDock:
-   A Fast, Versatile and Open Source Program for Docking Ligands to Proteins
-   and Nucleic Acids. *PLoS Comput. Biol.* **2014**, *10* (4), e1003571. DOI:
-   10.1371/journal.pcbi.1003571. — The only program in this study whose
-   original paper reports nucleic-acid docking as an intended use.
+Friesner, R. A., Murphy, R. B., Repasky, M. P., Frye, L. L., Greenwood, J. R.,
+Halgren, T. A., Sanschagrin, P. C., & Mainz, D. T. (2006). Extra precision
+Glide: Docking and scoring incorporating a model of hydrophobic enclosure for
+protein–ligand complexes. *Journal of Medicinal Chemistry*, *49*(21),
+6177–6196. https://doi.org/10.1021/jm051256o
 
-7. Trott, O.; Olson, A. J. AutoDock Vina: Improving the Speed and Accuracy of
-   Docking with a New Scoring Function, Efficient Optimization, and
-   Multithreading. *J. Comput. Chem.* **2010**, *31* (2), 455–461. DOI:
-   10.1002/jcc.21334.
+Hawkins, G. D., Cramer, C. J., & Truhlar, D. G. (1996). Parametrized models of
+aqueous free energies of solvation based on pairwise descreening of solute
+atomic charges from a dielectric medium. *The Journal of Physical Chemistry*,
+*100*(51), 19824–19839. https://doi.org/10.1021/jp961710n
 
-8. Koes, D. R.; Baumgartner, M. P.; Camacho, C. J. Lessons Learned in Empirical
-   Scoring with smina from the CSAR 2011 Benchmarking Exercise. *J. Chem. Inf.
-   Model.* **2013**, *53* (8), 1893–1904. DOI: 10.1021/ci300604z. — The fork
-   of Vina 1.1.2 actually used here.
+Koes, D. R., Baumgartner, M. P., & Camacho, C. J. (2013). Lessons learned in
+empirical scoring with smina from the CSAR 2011 benchmarking exercise.
+*Journal of Chemical Information and Modeling*, *53*(8), 1893–1904.
+https://doi.org/10.1021/ci300604z
 
-9. Quiroga, R.; Villarreal, M. A. Vinardo: A Scoring Function Based on AutoDock
-   Vina Improves Scoring, Docking, and Virtual Screening. *PLoS ONE* **2016**,
-   *11* (5), e0155183. DOI: 10.1371/journal.pone.0155183.
+Mortier, W. J., Ghosh, S. K., & Shankar, S. (1986).
+Electronegativity-equalization method for the calculation of atomic charges in
+molecules. *Journal of the American Chemical Society*, *108*(15), 4315–4320.
+https://doi.org/10.1021/ja00275a013
 
-10. Allen, W. J.; Balius, T. E.; Mukherjee, S.; Brozell, S. R.; Moustakas,
-    D. T.; Lang, P. T.; Case, D. A.; Kuntz, I. D.; Rizzo, R. C. DOCK 6: Impact
-    of New Features and Current Docking Performance. *J. Comput. Chem.*
-    **2015**, *36* (15), 1132–1156. DOI: 10.1002/jcc.23905. — Describes 6.7;
-    this work used 6.13.1. Its own assessment already names systems containing
-    metal ions as a remaining area for improvement, which §2.5 and §3.5 bear on
-    directly.
+O'Boyle, N. M., Banck, M., James, C. A., Morley, C., Vandermeersch, T., &
+Hutchison, G. R. (2011). Open Babel: An open chemical toolbox. *Journal of
+Cheminformatics*, *3*, 33. https://doi.org/10.1186/1758-2946-3-33
 
-11. Mortier, W. J.; Ghosh, S. K.; Shankar, S. Electronegativity-Equalization
-    Method for the Calculation of Atomic Charges in Molecules. *J. Am. Chem.
-    Soc.* **1986**, *108* (15), 4315–4320. DOI: 10.1021/ja00275a013. — The
-    charge model behind OpenBabel's `--partialcharge eem`, the only one of the
-    three tried that assigned charges to every structure in this set.
+Quiroga, R., & Villarreal, M. A. (2016). Vinardo: A scoring function based on
+AutoDock Vina improves scoring, docking, and virtual screening. *PLOS ONE*,
+*11*(5), e0155183. https://doi.org/10.1371/journal.pone.0155183
 
-12. Hawkins, G. D.; Cramer, C. J.; Truhlar, D. G. Parametrized Models of
-    Aqueous Free Energies of Solvation Based on Pairwise Descreening of Solute
-    Atomic Charges from a Dielectric Medium. *J. Phys. Chem.* **1996**, *100*
-    (51), 19824–19839. — The generalized-Born model DOCK 6 implements as its
-    Hawkins GB/SA score.
+Ruiz-Carmona, S., Alvarez-Garcia, D., Foloppe, N., Garmendia-Doval, A. B.,
+Juhos, S., Schmidtke, P., Barril, X., Hubbard, R. E., & Morley, S. D. (2014).
+rDock: A fast, versatile and open source program for docking ligands to
+proteins and nucleic acids. *PLoS Computational Biology*, *10*(4), e1003571.
+https://doi.org/10.1371/journal.pcbi.1003571
 
-13. O'Boyle, N. M.; Banck, M.; James, C. A.; Morley, C.; Vandermeersch, T.;
-    Hutchison, G. R. Open Babel: An Open Chemical Toolbox. *J. Cheminform.*
-    **2011**, *3*, 33. DOI: 10.1186/1758-2946-3-33. — Supplies both `obrms`,
-    the symmetry-corrected RMSD used throughout, and the format conversion that
-    §2.5 identifies as this study's largest single source of error.
+Siddiqui-Jain, A., Grand, C. L., Bearss, D. J., & Hurley, L. H. (2002). Direct
+evidence for a G-quadruplex in a promoter region and its targeting with a
+small molecule to repress c-MYC transcription. *Proceedings of the National
+Academy of Sciences*, *99*(18), 11593–11598.
+https://doi.org/10.1073/pnas.182256799
 
-14. Buttenschoen, M.; Morris, G. M.; Deane, C. M. PoseBusters: AI-Based Docking
-    Methods Fail to Generate Physically Valid Poses or Generalise to Novel
-    Sequences. *Chem. Sci.* **2024**, *15* (9), 3130–3139. DOI:
-    10.1039/D3SC04185A. — The argument that RMSD alone is an insufficient
-    criterion, which §5 concedes and does not address.
+Sun, D., Thompson, B., Cathers, B. E., Salazar, M., Kerwin, S. M., Trent,
+J. O., Jenkins, T. C., Neidle, S., & Hurley, L. H. (1997). Inhibition of human
+telomerase by a G-quadruplex-interactive compound. *Journal of Medicinal
+Chemistry*, *40*(14), 2113–2116. https://doi.org/10.1021/jm970199z
+
+Trott, O., & Olson, A. J. (2010). AutoDock Vina: Improving the speed and
+accuracy of docking with a new scoring function, efficient optimization, and
+multithreading. *Journal of Computational Chemistry*, *31*(2), 455–461.
+https://doi.org/10.1002/jcc.21334
+
+Varshney, D., Spiegel, J., Zyner, K., Tannahill, D., & Balasubramanian, S.
+(2020). The regulation and functions of DNA and RNA G-quadruplexes. *Nature
+Reviews Molecular Cell Biology*, *21*(8), 459–474.
+https://doi.org/10.1038/s41580-020-0236-x
+
+Wang, Y.-H., Yang, Q.-F., Lin, X., Chen, D., Wang, Z.-Y., Chen, B., Han,
+H.-Y., Chen, H.-D., Cai, K.-C., Li, Q., Yang, S., Tang, Y.-L., & Li, F.
+(2022). G4LDB 2.2: A database for discovering and studying G-quadruplex and
+i-motif ligands. *Nucleic Acids Research*, *50*(D1), D150–D160.
+https://doi.org/10.1093/nar/gkab952
+
+---
 
 ## Figures
 

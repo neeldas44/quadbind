@@ -31,6 +31,10 @@ Dickerhoff et al. (*Int. J. Mol. Sci.* **2021**, 22, 10801).
 | `excluded.tsv` | the four excluded instances and the rule that excluded them |
 | `replicates/` | three independent Smina passes and the all-210 sensitivity table |
 | `dock/` | every preparation and docking driver, one per program |
+| `stats_audit.py` | re-tests every significant claim with sequence-level clustering and Holm; writes `stats_summary.tsv` |
+| `bio_audit.py` | ligand descriptors and binding mode against difficulty; writes `bio.tsv` |
+| `refs_check.py` | citations against the reference list, and the list's order |
+| `refs_verify.py` | resolves every DOI against Crossref and compares the record |
 | `flips.py` | classifies the top-ranked pose of every ranking failure; writes `flips.tsv` and its summary |
 | `figures.py` | writes the six plotted figures, and composes figure 7 from the rendered panels |
 | `svg2pdf.py` | converts those figures to vector PDF for submission |
@@ -53,7 +57,10 @@ python3 svg2pdf.py --png  # fig1-7.png at 300 dpi, for the .docx
 python structfig.py <dir> # panelA.png, panelB.png -- needs PyMOL, Windows
 python3 md2docx.py        # QuadBind.docx
 python3 docx_qc.py        # verifies it against PAPER.md
-sh dock/gate.sh           # the whole gate: verify_doc, flags, every self-test
+python3 stats_audit.py    # the clustered re-tests
+python3 bio_audit.py      # the ligand and binding-mode analysis
+python3 refs_verify.py    # checks all 17 DOIs against Crossref (network)
+sh dock/gate.sh           # the whole gate: verify_doc, flags, references, self-tests
 ```
 
 `verify_doc.py` exits non-zero on any mismatch between a document and the
