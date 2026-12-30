@@ -463,6 +463,18 @@ def fig6(by, path="fig6.svg"):
 
 
 PANELS = ("panelA.png", "panelB.png")
+SUMMARY = "flips_summary.tsv"
+
+
+def read_summary(path=SUMMARY):
+    """flips.py's derived statistics. Read rather than recomputed: the
+    classification needs numpy, and this module is deliberately stdlib."""
+    d = {}
+    for i, ln in enumerate(io.open(path, encoding="utf-8")):
+        if i:
+            a, b = ln.rstrip("\n").split("\t")
+            d[a] = b
+    return d
 FOREST, DEEPTEAL, BRICK = "#339933", "#199999", "#b22222"
 
 
@@ -472,6 +484,9 @@ def fig7(path="fig7.svg"):
     structfig.py renders the panels (PyMOL, Windows); this only lays them out,
     so it skips cleanly when they have not been rendered yet.
     """
+    if not os.path.exists(SUMMARY):
+        print("  fig7 skipped: %s not built (run flips.py)" % SUMMARY)
+        return None
     for f in PANELS:
         if not os.path.exists(f):
             print("  fig7 skipped: %s not rendered (run structfig.py)" % f)
@@ -485,12 +500,18 @@ def fig7(path="fig7.svg"):
     s = Svg(CANVAS, h)
     s.text(HEAD, 26, "Figure 7. A ranking failure is often the ligand laid down "
                      "backwards", size=13, weight="bold")
-    s.text(HEAD, 46, "Across Glide SP, Glide XP, Vina and RxDock, 65 of 173 "
-                     "ranking failures (38%) place the ligand on the", size=10, fill="#555")
-    s.text(HEAD, 60, "correct face but end for end. Flips are 29% of all poses "
-                     "generated, so scoring favours them only", size=10, fill="#555")
-    s.text(HEAD, 74, "slightly (p = 0.010, resampling the 110 distinct complexes); "
-                     "no single arm reaches significance.", size=10, fill="#555")
+    # read from the same table verify_doc.py checks, so the figure cannot
+    # state a different number from the text
+    f = read_summary()
+    s.text(HEAD, 46, "Across Glide SP, Glide XP, Vina and RxDock, %s of %s "
+                     "ranking failures (%s%%) place the ligand on the"
+                     % (f["k"], f["n"], f["share_pct"]), size=10, fill="#555")
+    s.text(HEAD, 60, "correct face but end for end. Flips are %s%% of all poses "
+                     "generated, so scoring favours them only"
+                     % f["pool_pct"], size=10, fill="#555")
+    s.text(HEAD, 74, "slightly (p = %s, resampling the %s distinct complexes); "
+                     "no single arm reaches significance."
+                     % (f["cluster_p"], f["complexes"]), size=10, fill="#555")
 
     xa, xb = HEAD, HEAD + pw + 14
     for x, letter, cap in ((xa, "A", "7X8O, ranking failure"),

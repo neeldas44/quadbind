@@ -24,7 +24,9 @@ import re
 PAPER = "PAPER.md"
 # 2.6 spells its count as a word, so the check has to as well.
 NUMWORD = {20: "Twenty", 21: "Twenty-one", 22: "Twenty-two",
-           23: "Twenty-three", 24: "Twenty-four", 25: "Twenty-five"}
+           23: "Twenty-three", 24: "Twenty-four", 25: "Twenty-five",
+           26: "Twenty-six", 27: "Twenty-seven", 28: "Twenty-eight",
+           29: "Twenty-nine", 30: "Thirty", 31: "Thirty-one"}
 TABLE = "pose_rmsd.tsv"
 PASSES = ["replicates/pose_rmsd.rep1.tsv", "replicates/pose_rmsd.rep2.tsv",
           "replicates/pose_rmsd.rep3.tsv"]
@@ -435,6 +437,56 @@ def run(c):
     c.text("paper comparison count",
            "%s p-values are reported in the body"
            % NUMWORD.get(nbody, str(nbody)))
+
+    # 9b. Section 3.7: every number is re-derived from flips.tsv, including
+    # the control. The naive pooled binomial is checked too -- the paper
+    # prints it in order to reject it, so if it drifted the rejection would
+    # stop matching the number being rejected.
+    import flips
+    _f = flips.derive()
+    _names = {"glide_sp": "Glide SP", "glide_xp": "Glide XP",
+              "smina": "Vina", "rxdock": "RxDock"}
+    for _k, (_n, _fl, _pool, _p) in _f["per_arm"].items():
+        c.text("paper 3.7 row %s" % _k,
+               "| %s | %d | %d | %d%% |"
+               % (_names[_k], _n, _fl, round(100.0 * _fl / _n)))
+        c.text("paper 3.7 p %s" % _k, "p = %.3f for %s" % (_p, _names[_k]))
+    c.text("paper 3.7 total",
+           "| **all four** | **%d** | **%d** | **%d%%** |"
+           % (_f["n"], _f["k"], round(100.0 * _f["k"] / _f["n"])))
+    c.text("paper 3.7 pool rate",
+           "**%d%% of all generated poses are already reversed**" % round(100 * _f["pool"]))
+    c.text("paper 3.7 spread",
+           "%d distinct ligand codes and %d distinct PDB entries"
+           % (_f["flipped_ligands"], _f["flipped_entries"]))
+    c.text("paper 3.7 flipped instances",
+           "%d\ninstances are reversed by at least one arm" % _f["flipped_instances"])
+    c.text("paper 3.7 complexes", "**110 distinct ones**")
+    if _f["complexes"] != 110:
+        c.bad.append("3.7: flips.tsv now has %d distinct complexes, not 110"
+                     % _f["complexes"])
+    c.text("paper 3.7 naive binomial", "returns p = %.4f" % _f["naive_p"])
+    # The resampling p is stochastic; check the printed value is what this
+    # seed gives and not merely plausible.
+    c.text("paper 3.7 cluster p", "returns **p = %.3f**" % _f["cluster_p"])
+    # flips_summary.tsv is what labels figure 7. Check it against this fresh
+    # derivation, or a stale summary could caption the figure with numbers the
+    # text no longer states and nothing would notice.
+    _sum = flips.read_summary()
+    for _key, _want in (("n", _f["n"]), ("k", _f["k"]),
+                        ("complexes", _f["complexes"]),
+                        ("pool_pct", round(100 * _f["pool"])),
+                        ("share_pct", round(100.0 * _f["k"] / _f["n"])),
+                        ("cluster_p", "%.3f" % _f["cluster_p"])):
+        if str(_sum.get(_key)) != str(_want):
+            c.bad.append("flips_summary.tsv %s is %r, derivation gives %r"
+                         % (_key, _sum.get(_key), _want))
+        else:
+            c.ok += 1
+
+    _arms_rows = sum(n for n, _, _, _ in _f["per_arm"].values())
+    if _arms_rows != _f["n"]:
+        c.bad.append("3.7: per-arm rows sum to %d, total says %d" % (_arms_rows, _f["n"]))
 
     # 10. The exclusion list, in both documents. Four named instances with a
     # stated reason; the paper's copy was written from memory once.

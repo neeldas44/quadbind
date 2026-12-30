@@ -178,7 +178,7 @@ not the deposited structure near the ligand. Three lose site atoms (`7OTB`,
 `7QVQ`, `8G2N`, 5–34 atoms each) and one has no channel cation where one is
 required (`26JR`). The scored benchmark is therefore **206 instances / 123
 entries / 77 distinct ligands**. Sensitivity to this exclusion is reported in
-§3.7.
+§3.8.
 
 Four further instances are flagged but **kept**: their deposited pose does not
 contact its own receptor. Measured as the closest heavy-atom distance from the
@@ -413,9 +413,19 @@ they are permutation tests, in which difficulty is shuffled across instances
 with the pairing design held fixed over 10 000 replicates, which needs no
 distributional assumption.
 
-Twenty-three p-values are reported in the body without multiplicity
-correction, 21 binomial and 2 permutation; the Abstract repeats three of
-them. P-values near 0.05 are treated as describing the data rather than
+The classification in §3.7 uses neither. Each arm's count of reversed
+top-ranked poses is tested against that arm's own rate of reversal among all
+the poses it generated, by an exact binomial test, so the baseline is what was
+available to be chosen rather than a nominal half. The four arms are then
+combined by resampling the 110 distinct complexes that lie behind their 173
+ranking failures, 20 000 times, which is what stops a complex docked by several
+arms from counting as several independent observations; the pooled binomial
+that ignores this is reported alongside, and rejected, in §3.7.
+
+Twenty-nine p-values are reported in the body without multiplicity
+correction, 26 binomial and 3 permutation; the Abstract repeats three of
+them. One of the 26, the pooled binomial in §3.7, is reported only to be set
+aside as invalid. P-values near 0.05 are treated as describing the data rather than
 establishing a difference, and one such verdict is explicitly withdrawn in
 §3.5.
 
@@ -600,7 +610,71 @@ is that effort spent on representing the receptor — the channel cations, the
 groove geometry, the tetrad surface — should pay better than effort spent on
 scoring particular chemotypes.
 
-### 3.7 Robustness
+### 3.7 What the wrongly ranked pose usually is: the ligand laid down backwards
+
+*(Classification from `figures.py`; Figure 7.)* §3.2 established that more
+accuracy is lost when a correct pose is generated and not ranked first than to
+any available change of program. The rates do not say what the pose that *was*
+ranked first looks like. This section does.
+
+Call an instance a **ranking failure** for an arm when that arm generated a
+pose within 2.0 A and put one beyond 2.0 A first. For each, the top-ranked
+pose was classified by projecting every heavy atom onto the long axis of the
+deposited ligand and correlating an atom's position along that axis in the
+deposited pose with its position in the docked one. A correlation near -1
+means the molecule lies in the same place along the same line but **end for
+end**; near +1 means the same way round; in between means neither.
+
+| arm | ranking failures | reversed end for end | share |
+|---|---|---|---|
+| Glide SP | 41 | 18 | 44% |
+| Glide XP | 30 | 10 | 33% |
+| Vina | 36 | 10 | 28% |
+| RxDock | 66 | 27 | 41% |
+| **all four** | **173** | **65** | **38%** |
+
+The 65 span 26 distinct ligand codes and 36 distinct PDB entries, and 45
+instances are reversed by at least one arm, so this is not one chemotype
+repeating. Neither is it an artefact of molecular symmetry: the RMSDs that
+define a ranking failure come from `obrms`, which matches a ligand onto itself
+under every automorphism, so a pose counted beyond 2.0 A is beyond it after the
+best symmetry mapping that exists.
+
+**The obvious inference is the wrong one, and the control is what says so.** It
+is tempting to read the table as the functions preferring the reversed
+orientation. That cannot be claimed without knowing how often a reversal was
+available to be chosen, and **29% of all generated poses are already reversed**.
+Against that baseline 38% is an enrichment of about 1.3-fold, not of two or
+three. Tested arm by arm, no arm establishes it: the exact binomial
+probabilities of seeing at least that many reversals at each arm's own pool
+rate are p = 0.099 for Glide SP, p = 0.196 for Glide XP, p = 0.227 for Vina
+and p = 0.068 for RxDock.
+
+Pooling the four into a single binomial over 173 trials returns p = 0.0071, and
+that number should not be used. The four arms dock the same complexes: the 173
+arm-instances come from only **110 distinct ones**, 1.6 arms apiece, so the
+trials are not independent and the pooled test overstates the evidence.
+Resampling those 110 complexes instead, with each top pose drawn at random from
+its own arm's pool of ten, over 20 000 replicates, returns **p = 0.010**. The
+preference is therefore real and small: these functions favour the reversed
+orientation slightly, and no single arm demonstrates it.
+
+What this changes is the shape of the problem rather than its size. In a
+reversed pose the ligand is on the correct face, in the correct plane, making
+contact of the correct kind, and only its direction is wrong. The exemplar in
+Figure 7A, `7X8O_KPT_X101`, is unflagged and carries no metal: Glide SP
+generated the deposited pose to 0.45 A and ranked a reversal of it first at
+8.00 A, the two differing by 0.29 A along the channel axis and 1.60 A in
+centroid, and all ten of its poses lie on the same tetrad face as the deposited
+ligand. A deficiency of that shape is narrower than "the function is
+inaccurate", and it is the kind a term sensitive to direction within the
+stacking plane could be expected to reach.
+
+The test covers the four arms whose top-ranked pose could be read from their
+own output format rather than all eleven, and it classifies on a fixed
+threshold; both limits are stated in §5.
+
+### 3.8 Robustness
 
 - **Exclusions.** Over all 210 against the 206 benchmark, no figure moves more
   than 1.2 points and the best-of-10 ordering is identical.
@@ -847,7 +921,18 @@ Stated in full, and each is in the repository record:
     adopt more than one topology, and the comparison does not detect that.
     The null for the ligand half is also a null from 218 pairs, not evidence
     of no effect.
-14. **No physical-validity filter.** Poses were not checked for internal
+14. **The reversal classification is a geometric proxy over four arms
+    (§3.7).** A pose is read as reversed when the correlation between an
+    atom's position along the ligand's long axis in the deposited and the
+    docked pose falls below -0.8. That threshold is fixed and no sensitivity
+    analysis stands behind it, and the intermediate band is a heterogeneous
+    remainder rather than a third class -- it holds 20 of Vina's 36 failures.
+    The comparison assumes each program writes poses in the input ligand's
+    atom order, which was confirmed for the exemplar but not row by row, and
+    it covers the four arms whose top-ranked pose could be read from their own
+    output, not all eleven. The direction of the effect is consistent across
+    those four; its significance rests on one combined test.
+15. **No physical-validity filter.** Poses were not checked for internal
     geometry, clashes or stereochemistry in the manner of PoseBusters [14], so a
     pose counted as recovered on RMSD may be chemically unreasonable. Recent
     protein–ligand benchmarking treats this as mandatory and our success rates
@@ -958,11 +1043,15 @@ written from memory.)*
 | **Figure 4** | Every instance against every arm, ordered by how many arms solve it. `fig4.svg` |
 | **Figure 5** | Recovery as a function of the RMSD cutoff, top-1 and best-of-10. `fig5.svg` |
 | **Figure 6** | Difficulty agreement between instance pairs, by what the pair shares. `fig6.svg` |
+| **Figure 7** | Two complexes in structure: a top-ranked pose reversed end for end, and one no arm solves. `fig7.svg` |
 
-All six are written by `figures.py` directly from `pose_rmsd.tsv`, `flags.tsv`
-and `triage.tsv`, the same tables `verify_doc.py` checks, so a figure cannot
-drift from the text. They are SVG; conversion to EPS or PDF at submission is one
-command.
+The first six are written by `figures.py` directly from `pose_rmsd.tsv`,
+`flags.tsv` and `triage.tsv`, the same tables `verify_doc.py` checks, so a
+figure cannot drift from the text. Figure 7 adds two panels rendered from the
+deposited and docked coordinates by `structfig.py` through PyMOL, which
+`figures.py` then lays out, keeping every label as text; the rendered panels
+travel inside `fig7.svg`, so the figure rebuilds without PyMOL installed. All
+seven are SVG; conversion to PDF at submission is one command (`svg2pdf.py`).
 
 ---
 
