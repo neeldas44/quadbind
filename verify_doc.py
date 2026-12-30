@@ -551,6 +551,38 @@ def run(c):
                 c.bad.append("headline CI %s %s: row lacks %s\n    %s"
                              % (_k, _which, _want, _line.strip()))
 
+    # 9d2. The subset the ligand analysis runs on. "50 sequences and 70
+    # ligands" sat in the Discussion unchecked, and 3.7 described its 136
+    # instances as "all five programs answered" when 167 qualify and 31 are
+    # dropped for an unresolved stack.
+    try:
+        _byi = {}
+        for _r in csv.DictReader(open("pose_rmsd.tsv", encoding="utf-8"),
+                                 delimiter="\t"):
+            _byi.setdefault(_r["instance"], {})[_r["arm"]] = _r
+        _IND = ("sp", "default", "vina", "vinardo", "d6_eem")
+        _full = [i for i, v in _byi.items() if all(a in v for a in _IND)]
+        _seqmap = {}
+        for _r in csv.DictReader(open("triage.tsv", encoding="utf-8"),
+                                 delimiter="\t"):
+            _raw = (_r.get("sequences") or "").strip().upper()
+            _seqmap[(_r.get("pdb_id") or "").upper()] = tuple(sorted(
+                {x.strip() for x in _raw.replace(";", ",").split(",") if x.strip()}))
+        _sq = {_seqmap.get(_byi[i]["sp"]["pdb_id"].upper(), ()) for i in _full}
+        _lg = {i.split("_")[1] for i in _full}
+        _bio = sum(1 for _ in csv.DictReader(
+            open("bio.tsv", encoding="utf-8"), delimiter="\t"))
+        # Each derived number must appear in the document as written.
+        c.flow("3.7 subset is %d of %d" % (_bio, len(_full)),
+               "%d of the %d instances" % (_bio, len(_full)))
+        c.flow("discussion gives the same subset",
+               "the %d\ninstances all five programs answered span %d sequences and %d ligands"
+               % (len(_full), len(_sq), len(_lg)))
+        c.flow("3.7 states how many were dropped",
+               "The %d excluded are" % (len(_full) - _bio))
+    except OSError as _e:
+        c.bad.append("ligand-subset check: %s" % _e)
+
     # 9c. The clustered re-tests. stats_audit.py writes stats_summary.tsv;
     # this checks the paper against it. The bootstrap is far too slow to run
     # inside the gate, so the table is the contract: re-run stats_audit.py
@@ -622,7 +654,7 @@ def run(c):
         c.flow("paper 3.7 rotatable independence",
                "its correlation with size is\n%s, and it holds at \u2212%s with size removed"
                % (_bio["rotatable_vs_heavy"], _bio["rotatable_partial"].lstrip("-")))
-        c.flow("paper 3.7 n", "the %s instances all five" % _bio["n_instances"])
+        c.flow("paper 3.7 n", "%s of the 167 instances" % _bio["n_instances"])
         c.flow("paper 3.7 modes",
                "gives %s\nend-stacked complexes, %s in a groove or off the side, and %s within the stack"
                % (_bio["mode_end-stacked_n"], _bio["mode_groove_or_side_n"],

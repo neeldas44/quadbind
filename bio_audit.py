@@ -319,9 +319,13 @@ def build():
         if g is None:
             continue
         rad, axd, bmode, nlay = g
-        c = hv - hv.mean(axis=0)
-        span = float(np.max(np.linalg.svd(c, full_matrices=False)[1][:1]) * 0)  # placeholder
-        span = float(np.max([np.linalg.norm(a - b) for a in hv for b in hv])) if len(hv) < 90 else 0.0
+        # Longest interatomic distance. The pairwise form is O(n^2) in Python
+        # and was capped at 90 heavy atoms with a 0.0 fallback -- but 0.0 is a
+        # real value to Spearman, so a big ligand would have been scored as the
+        # most compact in the set. Nothing here reaches 75 atoms, so no figure
+        # in the paper is affected; the vectorised form removes the trap.
+        d = hv[:, None, :] - hv[None, :, :]
+        span = float(np.sqrt((d * d).sum(-1)).max())
         out.append({
             "instance": inst, "pdb": pdb,
             "sequence": "|".join(seqs.get(pdb.upper(), (pdb,))),

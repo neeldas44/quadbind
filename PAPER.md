@@ -130,7 +130,7 @@ identically, and re-dock them under eleven settings of five programs. Against th
 | topologies | parallel only | parallel, hybrid and antiparallel all presentⁱ |
 | experimental method | NMR, first model | X-ray and NMR |
 | success cutoff | 2.5 Å | **2.0 Å** (stricter) |
-| statistical test | none | paired exact binomial |
+| statistical test | none | paired exact binomial, clustered by sequence, Holm-corrected |
 | replicate runs | triplicate (Vina only) | three passes, all stochastic arms |
 
 ⁱ By PDB entry title, 43 of the 123 entries name a topology — all three
@@ -149,14 +149,20 @@ includes non-parallel topologies. And we can attach a p-value to each comparison
 programs, which is what distinguishes "A scored higher than B" from "A is
 better than B".
 
-Three results follow that the earlier set could not have produced. The
+Five results follow that the earlier set could not have produced. The
 difficulty is concentrated in the complexes rather than the programs: a third
 of the benchmark is unsolved by every program tested. The programs disagree far
 more than their similar success rates suggest, leaving a large gap between the
 best single program and the union of all of them — which, we show, no simple
-consensus can close. And one widely used program family does not return the
-same answer twice on the same input, which bears directly on how the existing
-literature's single-run results should be read.
+consensus can close. Difficulty tracks the quadruplex more closely than the
+ligand, although ligand size and flexibility each predict it. **When a program
+generates a correct pose and ranks a wrong one first, the wrong one is most
+often the correct one laid down backwards on the same tetrad face** — a
+failure of orientation rather than of placement, and a narrower target for
+improvement than "the scoring function is inaccurate". And one widely used
+program family does not return the same answer twice on the same input, which
+bears directly on how the existing literature's single-run results should be
+read.
 
 ## 2. Methods
 
@@ -644,15 +650,23 @@ is that effort spent on representing the receptor — the channel cations, the
 groove geometry, the tetrad surface — should pay better than effort spent on
 scoring particular chemotypes.
 
+This is a statement about ligand *identity*, which is the only thing a paired
+design can test. It does not say that nothing about the ligand matters, and
+§3.7 shows that two of its continuous properties do.
+
 ### 3.7 Which ligands are hard: size and flexibility, not flatness
 
 *(From `bio_audit.py`, table `bio.tsv`.)* §3.6 asks whether difficulty follows
 the quadruplex or the ligand and answers: the quadruplex. It asks that of
-ligand *identity*, and identity is not all a ligand has. Four descriptors were
-computed from the deposited coordinates for the 136 instances all five
-independent programs answered, and each correlated against difficulty — the
-number of those five recovering a correct pose — with intervals from
-resampling whole quadruplex sequences.
+ligand *identity*, and identity is not all a ligand has. Four descriptors
+were computed from the deposited coordinates for **136 of the 167 instances
+that all five independent programs answered** — the 136 for which at least
+two tetrad layers resolve from the receptor, so that position relative to the
+stack is measured rather than guessed — and each correlated against
+difficulty, the number of those five recovering a correct pose, with
+intervals from resampling whole quadruplex sequences. The 31 excluded are
+those whose stack could not be resolved; they are not a random sample of the
+set, and §5 carries the caveat.
 
 | descriptor | median | Spearman ρ | 95% CI | p |
 |---|---|---|---|---|
@@ -923,18 +937,25 @@ measured on pre-specified flags, not a mechanism, and the decision to look
 along those flags was taken after the headline was known.
 
 §3.6 says something sharper, and it is the result we would most like to see
-tested elsewhere. Difficulty is carried by the quadruplex and not by the
-ligand: two instances of the same fold agree on how many programs solve them
-far more than chance allows, two instances of the same ligand do not, and the
-first holds when the pairs are forced to come from different depositions. If
-that generalises, it bears directly on where effort should go. A scoring
-function retrained on quadruplex–ligand affinities addresses the ligand half,
-which is the half our data says is not where the variance lives; the receptor
-half — the channel cations, the groove geometry, the electrostatics of a
-tetrad face — is where it does. We state it as a result about this benchmark,
-not a law: 50 sequences and 70 ligands is enough to separate the two effects
-here, and not enough to say how either behaves outside the PDB's sampling of
-quadruplex folds.
+tested elsewhere. Difficulty follows the quadruplex more closely than the
+ligand: two instances of the same sequence agree on how many programs solve
+them far more than chance allows, two instances of the same ligand do not,
+and the first holds when the pairs are forced to come from different
+depositions.
+
+That is a statement about ligand identity, and §3.7 keeps it from becoming a
+statement about ligands in general. Two continuous properties — size and
+flexibility — predict difficulty on their own (ρ = −0.42 and −0.40), so the
+ligand is not irrelevant; what the paired design shows is that knowing *which*
+ligand you hold tells you less than knowing which quadruplex you are docking
+into. Both readings point the same way for effort: a scoring function
+retrained on quadruplex–ligand affinities addresses the half where our data
+finds less of the variance, while the receptor half — the channel cations,
+the groove geometry, the electrostatics of a tetrad face — is where more of
+it lives. We state it as a result about this benchmark, not a law: the 167
+instances all five programs answered span 50 sequences and 70 ligands, which
+is enough to separate the two effects here and not enough to say how either
+behaves outside the PDB's sampling of quadruplex folds.
 
 ### What the disagreement between programs means
 
@@ -1053,7 +1074,12 @@ Stated in full, and each is in the repository record:
     effect. The descriptors are also computed from the crystallographic
     conformer, not from a free-ligand ensemble, so the rotatable-bond count
     is a property of the molecule while the planarity is a property of the
-    bound pose.
+    bound pose. Finally, the analysis runs on 136 of the 167 instances all
+    five programs answered: the other 31 are those whose tetrad stack could
+    not be resolved from the receptor, which the script declines to guess at.
+    A structure whose stack is hard to resolve is plausibly an unusual one,
+    so this subset is not a random sample and the correlations are strictly
+    properties of the 136.
 16. **Clustering uses sequence as a proxy for the fold (§2.6).** Resampling
     whole quadruplex sequences is more conservative than resampling
     instances, but two entries with different sequences can adopt the same
@@ -1278,6 +1304,6 @@ is cited by DOI.
   26 December in favour of the comparative claim, because 31% of the set is
   never found by any program at best-of-10 and DOCK 6 is sampling-limited
   outright. Do not reintroduce the absolute. See the note below the title and
-  §4.1.
+  §4, "The 2021 conclusion is confirmed in its stronger half".
 - Every number here is reproduced by `verify_doc.py`. Do not hand-edit a figure
   in this file; change the data or the script and re-run.
