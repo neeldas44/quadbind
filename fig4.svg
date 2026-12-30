@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="578" height="283" viewBox="0 0 578 283">
+<svg xmlns="http://www.w3.org/2000/svg" width="578" height="182" viewBox="0 0 578 182">
 <rect width="100%" height="100%" fill="#ffffff"/>
-<text x="12.00" y="26.00" font-family="Helvetica,Arial,sans-serif" font-size="13" text-anchor="start" fill="#1a1a1a" font-weight="bold">Figure 4. Every instance, every arm</text>
-<text x="12.00" y="46.00" font-family="Helvetica,Arial,sans-serif" font-size="10" text-anchor="start" fill="#555" font-weight="normal">Dark: a correct pose among ten. Pale: answered, none correct. Grey: not answered.</text>
-<text x="12.00" y="60.00" font-family="Helvetica,Arial,sans-serif" font-size="10" text-anchor="start" fill="#555" font-weight="normal">Instances are ordered by how many arms solve them, so the unsolved block is contiguous.</text>
+<g transform="translate(0,-66.00)">
 <text x="142.00" y="87.36" font-family="Helvetica,Arial,sans-serif" font-size="9" text-anchor="end" fill="#1a1a1a" font-weight="normal">RxDock</text>
 <rect x="150.00" y="79.00" width="2.34" height="11.00" fill="#c9d2e0"></rect>
 <rect x="151.99" y="79.00" width="2.34" height="11.00" fill="#c9d2e0"></rect>
@@ -2283,6 +2281,5 @@
 <rect x="558.01" y="209.00" width="2.34" height="11.00" fill="#2b4a7d"></rect>
 <line x1="263.45" y1="74.00" x2="263.45" y2="224.00" stroke="#1a1a1a" stroke-width="1.10"/>
 <text x="152.00" y="238.00" font-family="Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" fill="#333" font-weight="normal">57 solved by no arm</text>
-<text x="12.00" y="257.00" font-family="Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" fill="#777" font-weight="normal">206 instances across 11 arms. The rule marks the 57 no arm solves.</text>
-<text x="12.00" y="269.00" font-family="Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" fill="#777" font-weight="normal">Section 3.3 counts 64: that is the five independent programs only, and 7 of those 64 fall to another arm.</text>
+</g>
 </svg>

@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="578" height="409" viewBox="0 0 578 409">
+<svg xmlns="http://www.w3.org/2000/svg" width="578" height="289" viewBox="0 0 578 289">
 <rect width="100%" height="100%" fill="#ffffff"/>
-<text x="12.00" y="26.00" font-family="Helvetica,Arial,sans-serif" font-size="13" text-anchor="start" fill="#1a1a1a" font-weight="bold">Figure 7. A ranking failure is often the ligand laid down backwards</text>
-<text x="12.00" y="46.00" font-family="Helvetica,Arial,sans-serif" font-size="10" text-anchor="start" fill="#555" font-weight="normal">Across Glide SP, Glide XP, Vina and RxDock, 65 of 173 ranking failures (38%) place the ligand on the</text>
-<text x="12.00" y="60.00" font-family="Helvetica,Arial,sans-serif" font-size="10" text-anchor="start" fill="#555" font-weight="normal">correct face but end for end. Flips are 29% of all poses generated, so scoring favours them only</text>
-<text x="12.00" y="74.00" font-family="Helvetica,Arial,sans-serif" font-size="10" text-anchor="start" fill="#555" font-weight="normal">slightly (p = 0.010, resampling the 110 distinct complexes); no single arm reaches significance.</text>
+<g transform="translate(0,-68.40)">
 <text x="12.00" y="86.00" font-family="Helvetica,Arial,sans-serif" font-size="12" text-anchor="start" fill="#1a1a1a" font-weight="bold">A</text>
 <text x="26.00" y="86.00" font-family="Helvetica,Arial,sans-serif" font-size="10" text-anchor="start" fill="#555" font-weight="normal">7X8O, ranking failure</text>
 <text x="296.00" y="86.00" font-family="Helvetica,Arial,sans-serif" font-size="12" text-anchor="start" fill="#1a1a1a" font-weight="bold">B</text>
@@ -21,6 +18,5 @@
 <text x="312.00" y="319.00" font-family="Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" fill="#1a1a1a" font-weight="normal">deposited pose</text>
 <rect x="296.00" y="329.00" width="11.00" height="4.00" fill="#b22222"></rect>
 <text x="312.00" y="333.00" font-family="Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" fill="#1a1a1a" font-weight="normal">top-ranked pose, 12.6 A; no arm solves this one</text>
-<text x="12.00" y="381.00" font-family="Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" fill="#777" font-weight="normal">Potassium in purple. Both complexes are unflagged, so neither can be dismissed as a broken entry.</text>
-<text x="12.00" y="395.00" font-family="Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" fill="#777" font-weight="normal">In A all ten generated poses lie on the same face as the deposited ligand; the top-ranked one is reversed within it.</text>
+</g>
 </svg>

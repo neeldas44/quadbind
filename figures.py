@@ -48,6 +48,20 @@ def printed_pt(units, canvas=None):
     return units * (PRINT_MM / 25.4 * 72) / (canvas or CANVAS)
 
 
+CAPTIONS = []           # (file, title, body), filled as each figure is saved
+CAPTION_TABLE = "captions.tsv"
+
+
+def write_captions(path=CAPTION_TABLE):
+    """One row per figure. The manuscript sets its captions from this, so a
+    caption cannot say something the figure does not."""
+    with io.open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("figure\ttitle\tbody\n")
+        for f, t, b in CAPTIONS:
+            fh.write("%s\t%s\t%s\n" % (f.rsplit(".", 1)[0], t, b))
+    return path
+
+
 def png_size(path):
     """(width, height) from the IHDR chunk -- no image library needed."""
     b = io.open(path, "rb").read(33)
@@ -66,6 +80,25 @@ class Svg(object):
     def __init__(self, w, h):
         self.w, self.h, self.p = w, h, []
         self.over = []          # text estimated to fall outside the canvas
+        self.y0, self.y1 = None, None   # vertical extent of what was drawn
+        self.cap_title = ""
+        self.cap_lines = []
+
+    def _span(self, top, bottom):
+        self.y0 = top if self.y0 is None else min(self.y0, top)
+        self.y1 = bottom if self.y1 is None else max(self.y1, bottom)
+
+    # ---- caption: recorded, never drawn. The figure files carry no text of
+    # their own beyond labels, because the caption belongs under the figure in
+    # the manuscript, and a caption in two places is a caption that can differ.
+    def title(self, t):
+        self.cap_title = t
+
+    def sub(self, t):
+        self.cap_lines.append(t)
+
+    def note(self, t):
+        self.cap_lines.append(t)
 
     def rect(self, x, y, w, h, fill, title=None):
         # A zero-or-negative width rect is dropped: SVG renders it as nothing
@@ -73,11 +106,13 @@ class Svg(object):
         if w <= 0 or h <= 0:
             return
         t = '<title>%s</title>' % esc(title) if title else ''
+        self._span(y, y + h)
         self.p.append('<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="%s">%s</rect>'
                       % (x, y, w, h, fill, t))
 
     def line(self, x1, y1, x2, y2, stroke=GREY, width=1.0, dash=None):
         d = ' stroke-dasharray="%s"' % dash if dash else ''
+        self._span(min(y1, y2), max(y1, y2))
         self.p.append('<line x1="%.2f" y1="%.2f" x2="%.2f" y2="%.2f" stroke="%s" stroke-width="%.2f"%s/>'
                       % (x1, y1, x2, y2, stroke, width, d))
 
@@ -85,12 +120,14 @@ class Svg(object):
     # bold is wider. Only an estimate, so the guard is a safety margin, not a
     # layout engine -- it exists to catch a title running off the page.
     EM = {"normal": 0.52, "bold": 0.57}
+    PAD = 8
 
     def text(self, x, y, s, size=11, anchor="start", fill=INK, weight="normal"):
         run = len(s) * size * self.EM[weight]
         left = x if anchor == "start" else (x - run if anchor == "end" else x - run / 2.0)
         if left < -1 or left + run > self.w + 1:
             self.over.append((s[:40], round(left), round(left + run), self.w))
+        self._span(y - size * 0.80, y + size * 0.25)
         self.p.append('<text x="%.2f" y="%.2f" font-family="Helvetica,Arial,sans-serif" '
                       'font-size="%d" text-anchor="%s" fill="%s" font-weight="%s">%s</text>'
                       % (x, y, size, anchor, fill, weight, esc(s)))
@@ -99,6 +136,7 @@ class Svg(object):
         """Embed a PNG. Molecular graphics is raster by nature; the labels
         around it stay vector, so type is still selectable in the PDF."""
         b64 = base64.b64encode(io.open(path, "rb").read()).decode("ascii")
+        self._span(y, y + h)
         self.p.append('<image x="%.2f" y="%.2f" width="%.2f" height="%.2f" '
                       'href="data:image/png;base64,%s"/>' % (x, y, w, h, b64))
 
@@ -106,6 +144,7 @@ class Svg(object):
         if len(pts) < 2:
             return
         d = ' stroke-dasharray="%s"' % dash if dash else ''
+        self._span(min(y for _, y in pts), max(y for _, y in pts))
         self.p.append('<polyline fill="none" stroke="%s" stroke-width="%.2f"%s '
                       'points="%s"/>'
                       % (stroke, width, d,
@@ -118,13 +157,21 @@ class Svg(object):
                 % (path, len(self.over), self.w,
                    "\n  ".join("%r spans %d..%d" % (t, a, b)
                                 for t, a, b, _ in self.over)))
+        # Crop to what was actually drawn. The figures carry no titles, so a
+        # fixed canvas would leave a band of white where the heading used to
+        # be, and the caption below it in the manuscript would sit too far off.
+        pad = self.PAD
+        top = 0.0 if self.y0 is None else self.y0 - pad
+        height = self.h if self.y1 is None else (self.y1 - self.y0) + 2 * pad
         body = "\n".join(self.p)
         doc = ('<?xml version="1.0" encoding="UTF-8"?>\n'
                '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" '
                'viewBox="0 0 %d %d">\n'
-               '<rect width="100%%" height="100%%" fill="#ffffff"/>\n%s\n</svg>\n'
-               % (self.w, self.h, self.w, self.h, body))
+               '<rect width="100%%" height="100%%" fill="#ffffff"/>\n'
+               '<g transform="translate(0,%.2f)">\n%s\n</g>\n</svg>\n'
+               % (self.w, round(height), self.w, round(height), -top, body))
         io.open(path, "w", encoding="utf-8", newline="\n").write(doc)
+        CAPTIONS.append((path, self.cap_title, " ".join(self.cap_lines)))
         return path
 
 
@@ -229,12 +276,9 @@ def fig1(by, path="fig1.svg"):
     w = CANVAS
     s = Svg(w, h)
     plotw = w - L - R
-    s.text(HEAD, 26, "Figure 1. What the search finds, and what the function ranks first",
-           size=13, weight="bold")
-    s.text(HEAD, 46, "Pale bar: a correct pose among the ten generated. Dark bar: that pose ranked first.",
-           size=10, fill="#555")
-    s.text(HEAD, 60, "The unfilled remainder of each bar is accuracy lost at the ranking step alone.",
-           size=10, fill="#555")
+    s.title('What the search finds, and what the function ranks first')
+    s.sub("Pale bar: a correct pose among the ten generated. Dark bar: that pose ranked first.")
+    s.sub("The unfilled remainder of each bar is accuracy lost at the ranking step alone.")
     for pct in range(0, 51, 10):
         x = L + plotw * pct / 50.0
         s.line(x, T, x, T + len(arms) * (rowh + gap) - gap + 4, dash="2,3")
@@ -254,8 +298,7 @@ def fig1(by, path="fig1.svg"):
                "ranks %.0f%% of what it finds" % (100.0 * t / b if b else 0),
                size=9, fill="#555")
         y += rowh + gap
-    s.text(HEAD, h - 14, "n = 178 to 206 per arm; each arm scored only on the instances it answered.",
-           size=9, fill="#777")
+    s.note("n = 178 to 206 per arm; each arm scored only on the instances it answered.")
     return s.save(path)
 
 
@@ -267,11 +310,9 @@ def fig2(by, path="fig2.svg"):
     w, h = CANVAS, 410
     L, B, T = 70, 300, 80
     s = Svg(w, h)
-    s.text(L - 10, 26, "Figure 2. Agreement on the hard cases, five independent programs",
-           size=13, weight="bold")
-    s.text(L - 10, 46, "Instances by how many programs recover a correct pose among ten.",
-           size=10, fill="#555")
-    s.text(L - 10, 60, "Nothing in the leftmost bar is solved by any program.", size=10, fill="#555")
+    s.title('Agreement on the hard cases, five independent programs')
+    s.sub("Instances by how many programs recover a correct pose among ten.")
+    s.sub("Nothing in the leftmost bar is solved by any program.")
     mx = max(dist.values())
     bw = (w - L - 40) / 6.0
     for n in range(6):
@@ -285,15 +326,14 @@ def fig2(by, path="fig2.svg"):
     s.line(L, B, w - 40, B, stroke=INK, width=1.2)
     s.text((L + w - 40) / 2, B + 40, "number of programs recovering a correct pose",
            size=10, anchor="middle", fill="#555")
-    s.text(L - 10, h - 34, "Glide SP, RxDock, Vina, Vinardo and DOCK 6, on the %d instances all five answered."
-           % len(common), size=9, fill="#777")
-    s.text(L - 10, h - 18, "The union of their top-ranked poses is correct for 44.3%; a 3-of-5 majority for 13.2%.",
-           size=9, fill="#777")
+    s.note("Glide SP, RxDock, Vina, Vinardo and DOCK 6, on the %d instances all five answered."
+           % len(common))
+    s.note("The union of their top-ranked poses is correct for 44.3%; a 3-of-5 majority for 13.2%.")
     # The leftmost bar is 49 of 167, not the 64 of 206 in 3.3: that figure also
     # counts instances a program never answered. Say so, or the two look
     # inconsistent.
-    s.text(L - 10, h - 2, "The leftmost bar is %d of these %d. The 64 of 206 in the text also counts instances an arm did not answer."
-           % (dist.get(0, 0), len(common)), size=9, fill="#777")
+    s.note("The leftmost bar is %d of these %d. The 64 of 206 in the text also counts instances an arm did not answer."
+           % (dist.get(0, 0), len(common)))
     return s.save(path)
 
 
@@ -306,12 +346,9 @@ def fig3(by, flagged, path="fig3.svg"):
     h = T + len(arms) * (rowh + gap) + 60
     s = Svg(w, h)
     plotw = w - L - 70
-    s.text(HEAD, 26, "Figure 3. Flagged complexes cost Glide SP 29 points, most arms nothing",
-           size=13, weight="bold")
-    s.text(HEAD, 46, "Best-of-10 recovery on clean complexes (upper) against flagged ones (lower).",
-           size=10, fill="#555")
-    s.text(HEAD, 60, "Flags are metal, no channel cation, ambiguous reference, assembly, multi-position, covalent.",
-           size=10, fill="#555")
+    s.title('Flagged complexes cost Glide SP 29 points, most arms nothing')
+    s.sub("Best-of-10 recovery on clean complexes (upper) against flagged ones (lower).")
+    s.sub("Flags are metal, no channel cation, ambiguous reference, assembly, multi-position, covalent.")
     y = T
     for k in arms:
         cl = [r for r in by[k] if r["instance"] not in flagged]
@@ -323,8 +360,7 @@ def fig3(by, flagged, path="fig3.svg"):
         s.text(L + max(plotw * rc / 60.0, plotw * rf / 60.0) + 6, y + 16,
                "%.0f / %.0f" % (rc, rf), size=9, fill="#555")
         y += rowh + gap
-    s.text(HEAD, h - 14, "Left number clean, right flagged. A negative drop means the arm did better on flagged complexes.",
-           size=9, fill="#777")
+    s.note("Left number clean, right flagged. A negative drop means the arm did better on flagged complexes.")
     return s.save(path)
 
 
@@ -350,11 +386,11 @@ def fig4(by, path="fig4.svg"):
     plotw = w - L - R
     h = T + len(arms) * rowh + 62
     s = Svg(w, h)
-    s.text(HEAD, 26, "Figure 4. Every instance, every arm", size=13, weight="bold")
-    s.text(HEAD, 46, "Dark: a correct pose among ten. Pale: answered, none correct. "
-                     "Grey: not answered.", size=10, fill="#555")
-    s.text(HEAD, 60, "Instances are ordered by how many arms solve them, so the "
-                     "unsolved block is contiguous.", size=10, fill="#555")
+    s.title('Every instance, every arm')
+    s.sub("Dark: a correct pose among ten. Pale: answered, none correct. "
+                     "Grey: not answered.")
+    s.sub("Instances are ordered by how many arms solve them, so the "
+                     "unsolved block is contiguous.")
     cw = plotw / float(len(inst))
     for n, a in enumerate(arms):
         y = T + n * rowh
@@ -367,12 +403,10 @@ def fig4(by, path="fig4.svg"):
     s.line(x, T - 4, x, T + len(arms) * rowh + 3, stroke=INK, width=1.1)
     s.text(L + 2, T + len(arms) * rowh + 17,
            "%d solved by no arm" % nz, size=9, fill="#333")
-    s.text(HEAD, h - 26,
-           "%d instances across %d arms. The rule marks the %d no arm solves."
-           % (len(inst), len(arms), nz), size=9, fill="#777")
-    s.text(HEAD, h - 14,
-           "Section 3.3 counts 64: that is the five independent programs only, "
-           "and 7 of those 64 fall to another arm.", size=9, fill="#777")
+    s.note("%d instances across %d arms. The rule marks the %d no arm solves."
+           % (len(inst), len(arms), nz))
+    s.note("Section 3.3 counts 64: that is the five independent programs only, "
+           "and 7 of those 64 fall to another arm.")
     return s.save(path)
 
 
@@ -383,12 +417,10 @@ def fig5(by, path="fig5.svg"):
     plotw = w - L - R
     h = T + ploth + 76
     s = Svg(w, h)
-    s.text(HEAD, 26, "Figure 5. Recovery at every cutoff, not just 2.0 A",
-           size=13, weight="bold")
-    s.text(HEAD, 46, "Solid: best of ten poses. Dashed: the pose ranked first.",
-           size=10, fill="#555")
-    s.text(HEAD, 60, "The vertical gap between a pair is that program's ranking "
-                     "loss, at any cutoff.", size=10, fill="#555")
+    s.title('Recovery at every cutoff, not just 2.0 A')
+    s.sub("Solid: best of ten poses. Dashed: the pose ranked first.")
+    s.sub("The vertical gap between a pair is that program's ranking "
+                     "loss, at any cutoff.")
     XMAX = 10.0
     B = T + ploth
     for g in range(0, 11, 2):
@@ -421,11 +453,10 @@ def fig5(by, path="fig5.svg"):
         s.line(L + plotw + 8, y - 3, L + plotw + 26, y - 3, stroke=col, width=1.6)
         s.text(L + plotw + 30, y, LABEL.get(a, "/".join(a)), size=9)
     s.text(L + plotw / 2, B + 34, "RMSD cutoff (A)", size=10, anchor="middle", fill="#555")
-    s.text(HEAD, h - 26, "The five independent programs, on the instances each "
-                         "answered.", size=9, fill="#777")
-    s.text(HEAD, h - 14, "A single cutoff throughout; the headline rates raise it "
-                         "for 11 symmetric ligands, worth about a point.",
-           size=9, fill="#777")
+    s.note("The five independent programs, on the instances each "
+                         "answered.")
+    s.note("A single cutoff throughout; the headline rates raise it "
+                         "for 11 symmetric ligands, worth about a point.")
     return s.save(path)
 
 
@@ -437,13 +468,12 @@ def fig6(by, path="fig6.svg"):
     plotw = w - L - R
     h = T + len(groups) * (rowh + gap) + 68
     s = Svg(w, h)
-    s.text(HEAD, 26, "Figure 6. Difficulty follows the quadruplex, not the ligand",
-           size=13, weight="bold")
-    s.text(HEAD, 46, "Mean difference between two instances in how many of five "
-                     "programs solve them.", size=10, fill="#555")
-    s.text(HEAD, 60, "Lower means the two agree. Same-quadruplex pairs are from "
-                     "different PDB entries, so no", size=10, fill="#555")
-    s.text(HEAD, 74, "shared experiment explains their agreement.", size=10, fill="#555")
+    s.title('Difficulty follows the quadruplex, not the ligand')
+    s.sub("Mean difference between two instances in how many of five "
+                     "programs solve them.")
+    s.sub("Lower means the two agree. Same-quadruplex pairs are from "
+                     "different PDB entries, so no")
+    s.sub("shared experiment explains their agreement.")
     mx = max(m for _, m, _ in groups) * 1.08
     note = {1: "p = %.4f" % p_seq, 2: "p = %.2f" % p_lig}
     for n, (lab, mean, npairs) in enumerate(groups):
@@ -456,8 +486,8 @@ def fig6(by, path="fig6.svg"):
         s.text(L - 8, y + rowh * 0.7 + 11, "%d pairs%s"
                % (npairs, ",  " + note[n] if n in note else ""),
                size=9, anchor="end", fill="#777")
-    s.text(HEAD, h - 14, "Permutation test, 10 000 shuffles of difficulty across "
-                         "instances with the design fixed.", size=9, fill="#777")
+    s.note("Permutation test, 10 000 shuffles of difficulty across "
+                         "instances with the design fixed.")
     return s.save(path)
 
 
@@ -498,20 +528,20 @@ def fig7(path="fig7.svg"):
     keyy = top + ph + 20
     h = int(keyy + 3 * 14 + 48)
     s = Svg(CANVAS, h)
-    s.text(HEAD, 26, "Figure 7. A ranking failure is often the ligand laid down "
-                     "backwards", size=13, weight="bold")
+    s.title("A ranking failure is often the ligand laid down "
+                     "backwards")
     # read from the same table verify_doc.py checks, so the figure cannot
     # state a different number from the text
     f = read_summary()
-    s.text(HEAD, 46, "Across Glide SP, Glide XP, Vina and RxDock, %s of %s "
+    s.sub("Across Glide SP, Glide XP, Vina and RxDock, %s of %s "
                      "ranking failures (%s%%) place the ligand on the"
-                     % (f["k"], f["n"], f["share_pct"]), size=10, fill="#555")
-    s.text(HEAD, 60, "correct face but end for end. Flips are %s%% of all poses "
+                     % (f["k"], f["n"], f["share_pct"]))
+    s.sub("correct face but end for end. Flips are %s%% of all poses "
                      "generated, so scoring favours them only"
-                     % f["pool_pct"], size=10, fill="#555")
-    s.text(HEAD, 74, "slightly (p = %s, resampling the %s distinct complexes); "
+                     % f["pool_pct"])
+    s.sub("slightly (p = %s, resampling the %s distinct complexes); "
                      "no single arm reaches significance."
-                     % (f["cluster_p"], f["complexes"]), size=10, fill="#555")
+                     % (f["cluster_p"], f["complexes"]))
 
     xa, xb = HEAD, HEAD + pw + 14
     for x, letter, cap in ((xa, "A", "7X8O, ranking failure"),
@@ -529,10 +559,10 @@ def fig7(path="fig7.svg"):
     key(xa, keyy + 28, BRICK, "top-ranked pose, 8.00 A -- the same pose reversed")
     key(xb, keyy, FOREST, "deposited pose")
     key(xb, keyy + 14, BRICK, "top-ranked pose, 12.6 A; no arm solves this one")
-    s.text(HEAD, h - 28, "Potassium in purple. Both complexes are unflagged, so neither can be "
-                         "dismissed as a broken entry.", size=9, fill="#777")
-    s.text(HEAD, h - 14, "In A all ten generated poses lie on the same face as the deposited "
-                         "ligand; the top-ranked one is reversed within it.", size=9, fill="#777")
+    s.note("Potassium in purple. Both complexes are unflagged, so neither can be "
+                         "dismissed as a broken entry.")
+    s.note("In A all ten generated poses lie on the same face as the deposited "
+                         "ligand; the top-ranked one is reversed within it.")
     return s.save(path)
 
 def _selftest():
@@ -584,3 +614,4 @@ if __name__ == "__main__":
         if p is None:
             continue
         print("wrote %s (%d bytes)" % (p, os.path.getsize(p)))
+    print("wrote %s (%d captions)" % (write_captions(), len(CAPTIONS)))

@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="578" height="512" viewBox="0 0 578 512">
+<svg xmlns="http://www.w3.org/2000/svg" width="578" height="378" viewBox="0 0 578 378">
 <rect width="100%" height="100%" fill="#ffffff"/>
-<text x="12.00" y="26.00" font-family="Helvetica,Arial,sans-serif" font-size="13" text-anchor="start" fill="#1a1a1a" font-weight="bold">Figure 3. Flagged complexes cost Glide SP 29 points, most arms nothing</text>
-<text x="12.00" y="46.00" font-family="Helvetica,Arial,sans-serif" font-size="10" text-anchor="start" fill="#555" font-weight="normal">Best-of-10 recovery on clean complexes (upper) against flagged ones (lower).</text>
-<text x="12.00" y="60.00" font-family="Helvetica,Arial,sans-serif" font-size="10" text-anchor="start" fill="#555" font-weight="normal">Flags are metal, no channel cation, ambiguous reference, assembly, multi-position, covalent.</text>
+<g transform="translate(0,-70.00)">
 <text x="140.00" y="90.00" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="end" fill="#1a1a1a" font-weight="normal">Glide SP</text>
 <rect x="150.00" y="78.00" width="317.58" height="10.00" fill="#2b4a7d"><title>clean 53.2% (n=124)</title></rect>
 <rect x="150.00" y="90.00" width="143.64" height="10.00" fill="#b8c4d9"><title>flagged 24.1% (n=54)</title></rect>
@@ -48,5 +46,5 @@
 <rect x="150.00" y="418.00" width="160.80" height="10.00" fill="#2b4a7d"><title>clean 27.0% (n=141)</title></rect>
 <rect x="150.00" y="430.00" width="171.92" height="10.00" fill="#b8c4d9"><title>flagged 28.8% (n=59)</title></rect>
 <text x="327.92" y="434.00" font-family="Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" fill="#555" font-weight="normal">27 / 29</text>
-<text x="12.00" y="498.00" font-family="Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" fill="#777" font-weight="normal">Left number clean, right flagged. A negative drop means the arm did better on flagged complexes.</text>
+</g>
 </svg>
