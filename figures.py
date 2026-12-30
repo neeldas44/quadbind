@@ -487,9 +487,10 @@ def fig7(path="fig7.svg"):
                      "backwards", size=13, weight="bold")
     s.text(HEAD, 46, "Across Glide SP, Glide XP, Vina and RxDock, 65 of 173 "
                      "ranking failures (38%) place the ligand on the", size=10, fill="#555")
-    s.text(HEAD, 60, "correct face, end for end. Flips are 33% of the generated "
-                     "poses, so the functions do not prefer them;", size=10, fill="#555")
-    s.text(HEAD, 74, "they fail to tell the two orientations apart.", size=10, fill="#555")
+    s.text(HEAD, 60, "correct face but end for end. Flips are 29% of all poses "
+                     "generated, so scoring favours them only", size=10, fill="#555")
+    s.text(HEAD, 74, "slightly (p = 0.010, resampling the 110 distinct complexes); "
+                     "no single arm reaches significance.", size=10, fill="#555")
 
     xa, xb = HEAD, HEAD + pw + 14
     for x, letter, cap in ((xa, "A", "7X8O, ranking failure"),

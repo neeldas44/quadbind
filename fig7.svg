@@ -3,8 +3,8 @@
 <rect width="100%" height="100%" fill="#ffffff"/>
 <text x="12.00" y="26.00" font-family="Helvetica,Arial,sans-serif" font-size="13" text-anchor="start" fill="#1a1a1a" font-weight="bold">Figure 7. A ranking failure is often the ligand laid down backwards</text>
 <text x="12.00" y="46.00" font-family="Helvetica,Arial,sans-serif" font-size="10" text-anchor="start" fill="#555" font-weight="normal">Across Glide SP, Glide XP, Vina and RxDock, 65 of 173 ranking failures (38%) place the ligand on the</text>
-<text x="12.00" y="60.00" font-family="Helvetica,Arial,sans-serif" font-size="10" text-anchor="start" fill="#555" font-weight="normal">correct face, end for end. Flips are 33% of the generated poses, so the functions do not prefer them;</text>
-<text x="12.00" y="74.00" font-family="Helvetica,Arial,sans-serif" font-size="10" text-anchor="start" fill="#555" font-weight="normal">they fail to tell the two orientations apart.</text>
+<text x="12.00" y="60.00" font-family="Helvetica,Arial,sans-serif" font-size="10" text-anchor="start" fill="#555" font-weight="normal">correct face but end for end. Flips are 29% of all poses generated, so scoring favours them only</text>
+<text x="12.00" y="74.00" font-family="Helvetica,Arial,sans-serif" font-size="10" text-anchor="start" fill="#555" font-weight="normal">slightly (p = 0.010, resampling the 110 distinct complexes); no single arm reaches significance.</text>
 <text x="12.00" y="86.00" font-family="Helvetica,Arial,sans-serif" font-size="12" text-anchor="start" fill="#1a1a1a" font-weight="bold">A</text>
 <text x="26.00" y="86.00" font-family="Helvetica,Arial,sans-serif" font-size="10" text-anchor="start" fill="#555" font-weight="normal">7X8O, ranking failure</text>
 <text x="296.00" y="86.00" font-family="Helvetica,Arial,sans-serif" font-size="12" text-anchor="start" fill="#1a1a1a" font-weight="bold">B</text>
