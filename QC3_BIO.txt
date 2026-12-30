@@ -25,3 +25,5 @@ bio_audit self-test ok
     groove or side  23 instances, mean difficulty 1.26 of 5, median planarity 0.75 A
     within the stack   9 instances, mean difficulty 1.22 of 5, median planarity 0.31 A
     end-stacked minus groove or side: +1.09 programs, p = 0.410 (sequences permuted)
+
+  wrote bio_summary.tsv

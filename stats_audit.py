@@ -24,6 +24,10 @@ from math import comb
 import numpy as np
 
 TABLE = "pose_rmsd.tsv"
+SUMMARY = []            # (label, b, c, exact p, obs, lo, hi, boot p)
+SEQP = [None]           # 3.7 re-clustered by sequence
+WILSON = []             # (arm, n, best, lo, hi, top1, lo, hi)
+OUT = "stats_summary.tsv"
 REPS = 20000
 SEED = 7
 
@@ -177,6 +181,7 @@ if __name__ == "__main__":
         pe = exact_mcnemar(b, c)
         obs, lo, hi, pb, nc = cluster_boot(pr, inst_seq)
         res.append((label, pe, pb))
+        SUMMARY.append((label, b, c, pe, obs, lo, hi, pb))
         print("  %-36s %5d:%-4d %9.4f   %+6.1f [%+6.1f,%+6.1f] %8.3f"
               % (label, b, c, pe, obs, lo, hi, pb))
     print()
@@ -276,6 +281,7 @@ if __name__ == "__main__":
         print()
         print("  3.7 reversal preference, resampling %d distinct SEQUENCES "
               "rather than %d complexes:" % (len(keys), len({r["instance"] for r in frows})))
+        SEQP[0] = ge / float(REPS)
         print("    p = %.3f   (the paper reports %.3f, clustered by complex)"
               % (ge / float(REPS), flips.derive()["cluster_p"]))
     except Exception as e:
@@ -294,3 +300,28 @@ if __name__ == "__main__":
         lt, ht = wilson(kt, n)
         print("  %-16s %6d  %5.1f [%4.1f,%5.1f]  %5.1f [%4.1f,%5.1f]"
               % (NAME[a], n, 100.0 * kb / n, lb, hb, 100.0 * kt / n, lt, ht))
+        WILSON.append((NAME[a], n, 100.0 * kb / n, lb, hb, 100.0 * kt / n, lt, ht))
+
+    adj = {l: a for l, _, a, _ in holm([(l, p) for l, p, _ in res])}
+    with io.open(OUT, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("key\tvalue\n")
+        for label, b, c, pe, obs, lo, hi, pb in SUMMARY:
+            k = label.lower().replace(" ", "_").replace(",", "").replace("-", "")
+            fh.write("%s_disc\t%d:%d\n" % (k, b, c))
+            fh.write("%s_exact\t%.4f\n" % (k, pe))
+            fh.write("%s_boot\t%.3f\n" % (k, pb))
+            fh.write("%s_lo\t%.1f\n" % (k, lo))
+            fh.write("%s_hi\t%.1f\n" % (k, hi))
+            fh.write("%s_obs\t%.1f\n" % (k, obs))
+            fh.write("%s_holm\t%.3f\n" % (k, adj.get(label, float("nan"))))
+        if SEQP[0] is not None:
+            fh.write("flips_sequence_p\t%.3f\n" % SEQP[0])
+        for nm, n, b, blo, bhi, t, tlo, thi in WILSON:
+            k = nm.lower().replace(" ", "_").replace("/", "")
+            fh.write("%s_n\t%d\n" % (k, n))
+            fh.write("%s_best\t%.1f\n" % (k, b))
+            fh.write("%s_best_ci\t%.1f-%.1f\n" % (k, blo, bhi))
+            fh.write("%s_top1\t%.1f\n" % (k, t))
+            fh.write("%s_top1_ci\t%.1f-%.1f\n" % (k, tlo, thi))
+    print()
+    print("  wrote %s" % OUT)

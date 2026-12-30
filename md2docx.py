@@ -108,30 +108,44 @@ def strip_editorial(md):
     return title + "\n" + body, dropped
 
 
-def inline(t):
-    """**bold**, *italic*, `code` -> runs. Order matters: bold before italic."""
+_INLINE = re.compile(r"\*\*(.+?)\*\*|(?<!\*)\*([^*\n]+?)\*(?!\*)|`([^`\n]+?)`", re.S)
+
+
+def inline(t, style=""):
+    """**bold**, *italic*, `code` -> runs, nesting allowed.
+
+    Emphasis wrapping code is common here -- "*(From `flips.py`.)*" -- and a
+    flat scan marks the whole span italic and leaves the backticks in the
+    text, so Word shows them. Recursing into each span fixes that; a code
+    span is a leaf, since markdown does not interpret inside one.
+    """
     out, i = [], 0
-    pat = re.compile(r"\*\*(.+?)\*\*|(?<!\*)\*([^*\n]+?)\*(?!\*)|`([^`\n]+?)`", re.S)
-    for m in pat.finditer(t):
+    for m in _INLINE.finditer(t):
         if m.start() > i:
-            out.append((t[i:m.start()], ""))
+            out.append((t[i:m.start()], style))
         if m.group(1) is not None:
-            out.append((m.group(1), "b"))
+            out.extend(inline(m.group(1), style + "b"))
         elif m.group(2) is not None:
-            out.append((m.group(2), "i"))
+            out.extend(inline(m.group(2), style + "i"))
         else:
-            out.append((m.group(3), "c"))
+            out.append((m.group(3), style + "c"))
         i = m.end()
     if i < len(t):
-        out.append((t[i:], ""))
-    return [(s, k) for s, k in out if s]
+        out.append((t[i:], style))
+    return [(x, "".join(sorted(set(k)))) for x, k in out if x]
 
 
 def runs_xml(t):
     out = []
     for s, kind in inline(t):
-        rpr = {"b": "<w:b/>", "i": "<w:i/>",
-               "c": '<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/>'}.get(kind, "")
+        # rPr children are schema-ordered: rFonts, b, i.
+        rpr = ""
+        if "c" in kind:
+            rpr += '<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/>'
+        if "b" in kind:
+            rpr += "<w:b/>"
+        if "i" in kind:
+            rpr += "<w:i/>"
         out.append('<w:r><w:rPr>%s</w:rPr><w:t xml:space="preserve">%s</w:t></w:r>'
                    % (rpr, esc(s)))
     return "".join(out) or '<w:r><w:t/></w:r>'
@@ -318,6 +332,13 @@ def build(src=SRC, out=OUT):
 def _selftest():
     assert inline("a **b** c") == [("a ", ""), ("b", "b"), (" c", "")]
     assert inline("*it* and `co`") == [("it", "i"), (" and ", ""), ("co", "c")]
+    # emphasis around a code span: the code must still be a code run, and the
+    # backticks must not survive into the text
+    got = inline("*(From `x.py`, table `y.tsv`.)*")
+    assert got == [("(From ", "i"), ("x.py", "ci"), (", table ", "i"),
+                   ("y.tsv", "ci"), (".)", "i")], got
+    assert all("`" not in x for x, _ in got)
+    assert inline("**a `b`**") == [("a ", "b"), ("b", "bc")]
     # ** must win over *, or bold text comes out as two italics round an empty run
     assert inline("**x**") == [("x", "b")]
     assert esc("a & b <c>") == "a &amp; b &lt;c&gt;"

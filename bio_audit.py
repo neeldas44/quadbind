@@ -37,6 +37,7 @@ INDEP = [("glide", "sp"), ("rxdock", "default"), ("smina", "vina"),
          ("smina", "vinardo"), ("dock6", "d6_eem")]
 REPS = 20000
 SEED = 11
+SUM = []                # derived numbers, written to bio_summary.tsv
 
 
 def recs(t):
@@ -360,6 +361,11 @@ if __name__ == "__main__":
                       ("radial", "radial dist"), ("axial", "axial dist")):
         v = [float(r[key]) for r in rows]
         rho, lo, hi, p = boot_rho(v, diff, cl)
+        SUM.append(("%s_rho" % key, "%.2f" % rho))
+        SUM.append(("%s_lo" % key, "%.2f" % lo))
+        SUM.append(("%s_hi" % key, "%.2f" % hi))
+        SUM.append(("%s_p" % key, "%.3f" % p))
+        SUM.append(("%s_median" % key, "%g" % round(float(np.median(v)), 2)))
         print("  %-12s %8.2f %8.2f   [%+5.2f, %+5.2f] %8.3f"
               % (name, float(np.median(v)), rho, lo, hi, p))
     print()
@@ -367,6 +373,11 @@ if __name__ == "__main__":
     keys = ["heavy", "planarity", "rotatable", "span"]
     V = {k: [float(r[k]) for r in rows] for k in keys}
     print("    %-11s %s" % ("", "  ".join("%9s" % k for k in keys)))
+    inter = [spearman(V[a], V[b]) for a in keys for b in keys if a != b
+             and "rotatable" not in (a, b)]
+    SUM.append(("size_intercorr_lo", "%.2f" % min(inter)))
+    SUM.append(("size_intercorr_hi", "%.2f" % max(inter)))
+    SUM.append(("rotatable_vs_heavy", "%.2f" % spearman(V["rotatable"], V["heavy"])))
     for a in keys:
         print("    %-11s %s" % (a, "  ".join("%9.2f" % spearman(V[a], V[b])
                                              for b in keys)))
@@ -379,6 +390,7 @@ if __name__ == "__main__":
         return ry - b * rx
     for k in ("planarity", "rotatable", "span"):
         pr = spearman(resid(V[k], V["heavy"]), resid(diff, V["heavy"]))
+        SUM.append(("%s_partial" % k, "%.2f" % pr))
         print("    %s vs difficulty, size partialled out: rho = %+.2f" % (k, pr))
 
     print()
@@ -395,5 +407,19 @@ if __name__ == "__main__":
         g = [(r["sequence"], 0 if r["mode"] == two[0] else 1, r["difficulty"])
              for r in rows if r["mode"] in two]
         obs, p = perm_diff(g, None)
+        SUM.append(("mode_diff", "%.2f" % obs))
+        SUM.append(("mode_p", "%.3f" % p))
         print("    %s minus %s: %+.2f programs, p = %.3f (sequences permuted)"
               % (two[0], two[1], obs, p))
+    for m, n in bym.most_common():
+        sel = [r for r in rows if r["mode"] == m]
+        SUM.append(("mode_%s_n" % m.replace(" ", "_"), n))
+        SUM.append(("mode_%s_diff" % m.replace(" ", "_"),
+                    "%.2f" % np.mean([r["difficulty"] for r in sel])))
+    SUM.append(("n_instances", len(rows)))
+    with io.open("bio_summary.tsv", "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("key\tvalue\n")
+        for k, v in SUM:
+            fh.write("%s\t%s\n" % (k, v))
+    print()
+    print("  wrote bio_summary.tsv")

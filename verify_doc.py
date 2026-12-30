@@ -26,7 +26,11 @@ PAPER = "PAPER.md"
 NUMWORD = {20: "Twenty", 21: "Twenty-one", 22: "Twenty-two",
            23: "Twenty-three", 24: "Twenty-four", 25: "Twenty-five",
            26: "Twenty-six", 27: "Twenty-seven", 28: "Twenty-eight",
-           29: "Twenty-nine", 30: "Thirty", 31: "Thirty-one"}
+           29: "Twenty-nine", 30: "Thirty", 31: "Thirty-one",
+           32: "Thirty-two", 33: "Thirty-three", 34: "Thirty-four",
+           35: "Thirty-five", 36: "Thirty-six", 37: "Thirty-seven",
+           38: "Thirty-eight", 39: "Thirty-nine", 40: "Forty",
+           41: "Forty-one", 42: "Forty-two", 43: "Forty-three"}
 TABLE = "pose_rmsd.tsv"
 PASSES = ["replicates/pose_rmsd.rep1.tsv", "replicates/pose_rmsd.rep2.tsv",
           "replicates/pose_rmsd.rep3.tsv"]
@@ -446,8 +450,7 @@ def run(c):
     body = paper[paper.index("## 1. Introduction"):paper.index("## Figures")]
     nbody = len(re.findall(r"p = [0-9.]+", body))
     c.text("paper comparison count",
-           "%s p-values are reported in the body"
-           % NUMWORD.get(nbody, str(nbody)))
+           "%s p-values appear in the body" % NUMWORD.get(nbody, str(nbody)))
 
     # 9b. Section 3.7: every number is re-derived from flips.tsv, including
     # the control. The naive pooled binomial is checked too -- the paper
@@ -511,6 +514,123 @@ def run(c):
     _arms_rows = sum(n for n, _, _, _ in _f["per_arm"].values())
     if _arms_rows != _f["n"]:
         c.bad.append("3.7: per-arm rows sum to %d, total says %d" % (_arms_rows, _f["n"]))
+
+    # 9b2. Every Wilson interval in the headline table, against the audit.
+    try:
+        _w = {}
+        for _i, _ln in enumerate(open("stats_summary.tsv", encoding="utf-8")):
+            if _i:
+                _k, _val = _ln.rstrip("\n").split("\t")
+                _w[_k] = _val
+    except OSError:
+        _w = {}
+    _CIKEY = {"| Glide | SP |": "glide_sp",
+              "| Glide | SP + nucleic-acid mode |": "glide_sp+na",
+              "| Glide | XP |": "glide_xp",
+              "| Glide | XP + nucleic-acid mode |": "glide_xp+na",
+              "| RxDock | default |": "rxdock",
+              "| DOCK 6 | grid score, EEM charges |": "dock_6_grid",
+              "| DOCK 6 | Hawkins GB/SA rescore |": "dock_6_gbsa",
+              "| smina | Vinardo |": "vinardo",
+              "| smina | Vinardo, Glide's box |": "vinardo_tight",
+              "| smina | Vina |": "vina",
+              "| smina | Vina, Glide's box |": "vina_tight"}
+    for _pfx, _k in _CIKEY.items():
+        if "%s_top1_ci" % _k not in _w:
+            c.bad.append("stats_summary.tsv has no interval for %s" % _k)
+            continue
+        _line = doc_row(c.doc, _pfx)
+        if _line is None:
+            c.bad.append("headline CI %s: no unique row" % _k)
+            continue
+        for _which in ("top1", "best"):
+            _want = "[%s]" % _w["%s_%s_ci" % (_k, _which)].replace("-", "\u2013")
+            if _want in _line:
+                c.ok += 1
+            else:
+                c.bad.append("headline CI %s %s: row lacks %s\n    %s"
+                             % (_k, _which, _want, _line.strip()))
+
+    # 9c. The clustered re-tests. stats_audit.py writes stats_summary.tsv;
+    # this checks the paper against it. The bootstrap is far too slow to run
+    # inside the gate, so the table is the contract: re-run stats_audit.py
+    # after anything that changes pose_rmsd.tsv.
+    try:
+        _st = {}
+        for _i, _ln in enumerate(open("stats_summary.tsv", encoding="utf-8")):
+            if _i:
+                _k, _val = _ln.rstrip("\n").split("\t")
+                _st[_k] = _val
+    except OSError:
+        _st = {}
+        c.bad.append("stats_summary.tsv is missing; run stats_audit.py")
+    if _st:
+        c.flow("paper 3.1 SP vs DOCK 6 clustered",
+               "at +%s points with an interval from −%s to +%s (p = %s)"
+               % (_st["sp_vs_dock_6_bestof10_obs"],
+                  _st["sp_vs_dock_6_bestof10_lo"].lstrip("-"),
+                  _st["sp_vs_dock_6_bestof10_hi"],
+                  _st["sp_vs_dock_6_bestof10_boot"]))
+        c.flow("paper 3.1 SP vs DOCK 6 Holm",
+               "leaves it at %s" % _st["sp_vs_dock_6_bestof10_holm"])
+        c.flow("paper 3.1 RxDock clustered",
+               "p = 0.0005, clustered p = %s" % _st["rxdock_vs_dock_6_bestof10_boot"])
+        c.flow("paper 3.5 clean clustered",
+               "resampling by sequence (p = %s)" % _st["sp_vs_rxdock_top1_clean_boot"])
+        c.flow("paper 3.5 clean Holm",
+               "Holm correction (%s)" % _st["sp_vs_rxdock_top1_clean_holm"])
+        c.flow("paper 3.5 flagged clustered",
+               "an interval from −%s to +%s points (p = %s)"
+               % (_st["sp_vs_rxdock_bestof10_flagged_lo"].lstrip("-"),
+                  _st["sp_vs_rxdock_bestof10_flagged_hi"],
+                  _st["sp_vs_rxdock_bestof10_flagged_boot"]))
+        c.flow("paper 3.5 flagged Holm",
+               "Holm leaves it at %s" % _st["sp_vs_rxdock_bestof10_flagged_holm"])
+        c.flow("paper 3.7 sequence clustering",
+               "gives **p = %s**" % _st["flips_sequence_p"])
+
+    # 9d. Section 3.7's ligand descriptors, against bio_summary.tsv.
+    try:
+        _bio = {}
+        for _i, _ln in enumerate(open("bio_summary.tsv", encoding="utf-8")):
+            if _i:
+                _k, _val = _ln.rstrip("\n").split("\t")
+                _bio[_k] = _val
+    except OSError:
+        _bio = {}
+        c.bad.append("bio_summary.tsv is missing; run bio_audit.py")
+    if _bio:
+        _lab = {"heavy": "heavy atoms", "rotatable": "rotatable bonds",
+                "planarity": "planarity, \u00c5", "span": "longest span, \u00c5"}
+        for _k, _name in _lab.items():
+            _rho = _bio["%s_rho" % _k].replace("-", "\u2212")
+            _lo = _bio["%s_lo" % _k].replace("-", "\u2212")
+            _hi = _bio["%s_hi" % _k].replace("-", "\u2212")
+            _p = _bio["%s_p" % _k]
+            _ptxt = "<0.001" if float(_p) < 0.0005 else _p.rstrip("0").rstrip(".")
+            _bold = "**%s**" % _rho if _k in ("heavy", "rotatable") else _rho
+            c.flow("paper 3.7 row %s" % _k,
+                   "| %s | %s | %s | %s, %s | %s |"
+                   % (_name, _bio["%s_median" % _k], _bold, _lo, _hi, _ptxt))
+        c.flow("paper 3.7 intercorrelation",
+               "intercorrelate between %s and %s"
+               % (_bio["size_intercorr_lo"], _bio["size_intercorr_hi"]))
+        c.flow("paper 3.7 partials",
+               "planarity falls to \u2212%s and span to\n\u2212%s"
+               % (_bio["planarity_partial"].lstrip("-"),
+                  _bio["span_partial"].lstrip("-")))
+        c.flow("paper 3.7 rotatable independence",
+               "its correlation with size is\n%s, and it holds at \u2212%s with size removed"
+               % (_bio["rotatable_vs_heavy"], _bio["rotatable_partial"].lstrip("-")))
+        c.flow("paper 3.7 n", "the %s instances all five" % _bio["n_instances"])
+        c.flow("paper 3.7 modes",
+               "gives %s\nend-stacked complexes, %s in a groove or off the side, and %s within the stack"
+               % (_bio["mode_end-stacked_n"], _bio["mode_groove_or_side_n"],
+                  _bio["mode_within_the_stack_n"]))
+        c.flow("paper 3.7 mode difficulty",
+               "%s of five programs against %s"
+               % (_bio["mode_end-stacked_diff"], _bio["mode_groove_or_side_diff"]))
+        c.flow("paper 3.7 mode p", "not significant (p = %s)" % _bio["mode_p"])
 
     # 10. The exclusion list, in both documents. Four named instances with a
     # stated reason; the paper's copy was written from memory once.
