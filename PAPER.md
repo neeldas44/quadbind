@@ -1307,3 +1307,10 @@ is cited by DOI.
   §4, "The 2021 conclusion is confirmed in its stronger half".
 - Every number here is reproduced by `verify_doc.py`. Do not hand-edit a figure
   in this file; change the data or the script and re-run.
+- **Two p-values that print the same are how the §3.1 error survived.** The
+  false "separable from all nine" claim stood because 0.7905 and 0.7914 both
+  round to 0.791 and read as one comparison. There is now a second such
+  collision: **p = 0.027** is the Holm-corrected clean-subset claim in §3.5
+  *and*, separately, the sequence-clustered reversal preference in §3.8. They
+  are different quantities and both are correct. The Abstract's 0.027 is
+  §3.8's. Before merging or moving either, check which one you are holding.
