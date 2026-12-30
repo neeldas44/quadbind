@@ -1,0 +1,27 @@
+bio_audit self-test ok
+  136 instances all five programs answered, with coordinates
+
+  Does a ligand property predict how many of five programs solve it?
+  descriptor     median      rho     95% CI (clustered)        p
+  heavy atoms     32.00    -0.42   [-0.59, -0.23]    0.000
+  planarity        0.45    -0.37   [-0.55, -0.15]    0.001
+  rotatable        1.00    -0.40   [-0.59, -0.16]    0.002
+  longest span    13.47    -0.38   [-0.56, -0.17]    0.000
+  radial dist      3.04    -0.10   [-0.34, +0.13]    0.417
+  axial dist      -6.42     0.13   [-0.04, +0.32]    0.139
+
+  Are these four descriptors one factor or several?
+                    heavy  planarity  rotatable       span
+    heavy            1.00       0.65       0.05       0.75
+    planarity        0.65       1.00       0.27       0.54
+    rotatable        0.05       0.27       1.00       0.16
+    span             0.75       0.54       0.16       1.00
+    planarity vs difficulty, size partialled out: rho = -0.12
+    rotatable vs difficulty, size partialled out: rho = -0.41
+    span vs difficulty, size partialled out: rho = -0.07
+
+  Binding mode
+    end-stacked    104 instances, mean difficulty 2.36 of 5, median planarity 0.35 A
+    groove or side  23 instances, mean difficulty 1.26 of 5, median planarity 0.75 A
+    within the stack   9 instances, mean difficulty 1.22 of 5, median planarity 0.31 A
+    end-stacked minus groove or side: +1.09 programs, p = 0.410 (sequences permuted)
