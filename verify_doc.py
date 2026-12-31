@@ -1970,6 +1970,8 @@ def run(c):
         ("the difficulty is a property of the complexes, not the software",
          "too categorical for a shared-contribution result"),
         ("cannot drift from the text", "checks reduce drift, not eliminate it"),
+        ("is the gain from perfect reordering",
+         "12.0 is the margin OVER the spread between programs, not the gain"),
     ]
     _flat_all = " ".join((_paper_src + " " + _supp_src).split()).lower()
     _still = [(ph, why) for ph, why in _RETIRED if ph.lower() in _flat_all

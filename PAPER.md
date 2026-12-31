@@ -1439,8 +1439,9 @@ pose set cannot exceed that set's best-of-10 rate, so on these inputs it is
 bounded by 44.4% for Glide SP's poses and 48.1% for RxDock's. A reranker
 reaching 40% on this benchmark is near the attainable limit rather than
 underperforming, and that distinction is not available from top-1 rates alone.
-The 12.0-point figure of §3.2 is the gain from *perfect* reordering: an oracle,
-not a demonstrated improvement.
+The 12.0-point figure of §3.2 is not that ceiling: it is the margin by which
+perfect reordering beats the whole spread between programs, and it describes
+an oracle rather than a demonstrated improvement.
 
 **A failure mode specific enough to target.** 62 of 152 validated ranking
 failures (40.8%) are the deposited pose end for end, most of them on the
