@@ -48,6 +48,12 @@ if METAL_RULE not in ("strip", "repair"):
     raise SystemExit("METAL_RULE must be 'strip' or 'repair', not %r" % METAL_RULE)
 FIXED_TOPOLOGY = METAL_RULE == "strip"
 OUT = os.environ.get("POSE_RMSD_OUT", "pose_rmsd.tsv")
+# Every per-pose RMSD, not just the first and the best. The values are
+# already computed to derive those two; keeping them costs one more column
+# and is what any analysis of WHICH pose a scoring function picked needs.
+# A sidecar rather than a column in OUT, so pose_rmsd.tsv stays byte for byte
+# what it was and no existing consumer or gate check has to be touched.
+ALL_OUT = os.environ.get("POSE_RMSD_ALL_OUT", "pose_rmsd_all.tsv")
 REF = os.path.join("prep", "ref")
 # where each arm's poses live, and how the file is named
 ARMS = [("glide", "sp", "glide/dock_sp/%s_lib.sdfgz"),
@@ -198,6 +204,9 @@ def main():
     w = csv.writer(out, delimiter="\t", lineterminator="\n")
     w.writerow(["pdb_id", "instance", "program", "arm", "poses",
                 "top1_rmsd", "best_rmsd", "rmsd_cut", "hit_top1", "hit_best"])
+    allout = open(ALL_OUT, "w", encoding="utf-8", newline="")
+    aw = csv.writer(allout, delimiter="\t", lineterminator="\n")
+    aw.writerow(["arm", "instance", "rmsd_cut", "rmsds"])
     # Instances whose receptor is not the deposited structure near the
     # ligand. exclusions.py decides this by one rule applied to all 210,
     # written before the scores were looked at; excluded.tsv records why.
@@ -231,6 +240,8 @@ def main():
             # a scoring error to anyone checking the file. Two rows did.
             w.writerow([r[0], inst, prog, arm, len(vals), "%.3f" % t1,
                         "%.3f" % bst, cut, int(t1 <= cut), int(bst <= cut)])
+            aw.writerow([arm, inst, cut,
+                         ",".join("%.3f" % v for v in vals)])
             k = (prog, arm)
             hits.setdefault(k, {})[inst] = (t1 <= cut, bst <= cut)
             c = counts.setdefault(k, [0, 0, 0])
@@ -238,6 +249,7 @@ def main():
             c[1] += t1 <= cut
             c[2] += bst <= cut
     out.close()
+    allout.close()
     shutil.rmtree(tmp, ignore_errors=True)
     total -= len(dropped)
     if dropped:
