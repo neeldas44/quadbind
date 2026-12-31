@@ -467,3 +467,69 @@ separates top-1 from best-of-10, since RxDock's top-1 goes the other way.
 **On the title and the repository.** We have kept the current title. The
 repository and archive verification is the one item we cannot self-certify and
 will confirm at submission.
+
+---
+
+## Response to the fourth round
+
+All ten corrections are made. We are grateful that none required new
+computation, and we have not added any.
+
+**The Abstract's opening.** Accepted; the inference did not follow. A binding
+mode may equally be proposed from spectroscopy, footprinting, mutagenesis or
+simulation. The sentence now says that for most reported ligands a structural
+account of binding *rests on* computational pose prediction, without claiming
+every such account is a docking pose.
+
+**Reversal counts.** The Discussion quoted 38%, from the superseded 173-row
+population; it now quotes 40.8% of the validated 152. The Abstract states that
+the 52 satisfy both the same-face and the centroid criterion rather than the
+face alone. Figure 7's caption now separates the superseded enrichment
+analysis from the final result instead of running them together as "only
+slightly … and not at all".
+
+**The matched null's denominator.** Stated explicitly in §2.6: within each
+pool the denominator is every incorrect pose and the numerator only those
+incorrect poses satisfying all three conditions, with one draw per pool to
+match the single top-ranked pose the observation counts.
+
+**Topology.** The reviewer is right that our own paragraph refuted its own
+opening sentence. "Four sequences are deposited in more than one fold" is
+withdrawn in favour of inconsistent resolution across depositions, which is
+what the annotation shows. The phrase appeared at **six** sites, including
+§5, two generated supplementary strings and two analysis scripts; all are
+changed, so the supplementary tables regenerate with the corrected wording.
+
+**Receptor versus ligand.** §3.6's categorical sentence is replaced: quadruplex
+identity shows the stronger pairwise association, ligand identity none
+detectable in this design, and the complementary models do not establish a
+robust predominance of receptor-associated variance. The non-zero ligand
+component is named.
+
+**Search versus retained-pose failure.** Corrected in the Discussion. The
+near-third of the benchmark is now a failure of *retained-pose recovery*,
+which this design cannot attribute to search alone, and DOCK 6 is described as
+retained-pose-limited rather than sampling-limited.
+
+**§2.5 against §S1.** A real discrepancy, and worse than the reviewer could
+see from outside: §2.5 named "a charge-assignment path that drops formal
+charges on re-reading", which is **not one of the five defects §S1
+documents**. The nearest real defect is the charge round trip renaming atoms
+it has no parameters for, so DOCK 6 docked six ruthenium-coordinating
+nitrogens as hydrogens. §2.5 also said two of five change published-facing
+results where §S1 says three. Both corrected, and §2.5 now enumerates the same
+five.
+
+**Editorial expressions.** All seven replaced, and the stray `**` in §S2 —
+introduced by our own previous revision — is gone.
+
+**One point worth reporting.** "Published rates are safe to ±1 point" had been
+recorded as removed in an earlier round and was still present. So had several
+others. The cause was mechanical: the documents are hard-wrapped, and a
+line-oriented search does not match a phrase that spans a line break. The
+check suite now holds a list of retired phrases and matches it against
+whitespace-collapsed text; reintroducing one across a line break is caught
+even where `grep` reports no hit, which we verified by doing exactly that.
+
+The verification suite stands at **459 checks, 0 mismatched**, and the
+abstract at **249 words**.

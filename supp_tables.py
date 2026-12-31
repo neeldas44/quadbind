@@ -208,7 +208,8 @@ CLUST_ROWS = [
     ("gee_lig", "\u00a73.6 GEE within-ligand correlation", "%s"),
     ("spread", "\u00a73.9 spread between fold-class means (programs)", "%s"),
     ("spread_p", "\u00a73.9 that spread's permutation p", "%s"),
-    ("split_sequences", "\u00a73.9 sequences deposited in more than one fold",
+    ("split_sequences",
+     "\u00a73.9 sequences with inconsistent topology across depositions",
      "**%s**"),
 ]
 
@@ -435,7 +436,8 @@ def build():
         body.append("3.5 and 3.7 are unchanged arm for arm.")
         body.append("")
         body.append("**The one count that should move, does.** Sequences")
-        body.append("deposited in more than one fold go from %s to %s, because"
+        body.append("with inconsistent topology across depositions go from %s"
+                    " to %s, because"
                     % (kd["split_sequences"][0], kd["split_sequences"][1]))
         body.append("collapsing the stoichiometry puts depositions of different")
         body.append("folds into one cluster. That is the caveat \u00a73.9 already")

@@ -50,7 +50,9 @@ import bio_audit
 OUT = "topology.tsv"
 SUMMARY = "topology_summary.tsv"
 PERM = []               # (spread, p, clusters), for the summary below
-SPLIT = []              # sequences deposited in more than one fold
+SPLIT = []              # sequences whose topology class is not constant
+                        # across depositions: one entry resolves, another does
+                        # not. NOT evidence of two observed folds.
 REPS = 20000
 SEED = 11
 GUA = ("DG", "G", "GUA")
@@ -318,7 +320,8 @@ if __name__ == "__main__":
     SPLIT[:] = sorted(("/".join(sq), "+".join(sorted(ts)))
                       for sq, ts in split.items())
     for sq, ts in SPLIT:
-        print("  NOTE: sequence %s is deposited in more than one fold: %s"
+        print("  NOTE: sequence %s resolves inconsistently across"
+              " depositions: %s"
               % (sq, ts))
     for t in ("parallel", "hybrid", "antiparallel", "unresolved"):
         rr = [r for r in rows if r["topology"] == t]

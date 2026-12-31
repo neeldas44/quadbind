@@ -119,8 +119,9 @@ weakest file-format conversion, and none of these announced itself.
   rather than re-docked. **Vina-family results are not**: over three
   passes with a fixed seed and one CPU, 73 of 800 rows moved and 19 of 200
   instances (9.5%) gave an unstable answer, 57 rows giving a different value
-  every pass. Aggregate rates move by at most 1.0 point, so published rates are
-  safe to ±1 point, but **no single Vina-family pose comparison should be cited
+  every pass. Aggregate rates move by at most 1.0 point, so every
+  rate reported here varied by at most one percentage point across the
+  replicate passes, but **no single Vina-family pose comparison should be cited
   as a fact about a complex from one run** — a point that applies to much of the
   existing literature.
 
@@ -203,7 +204,7 @@ X-ray references against **24.0%** of NMR ones, Vina 6.7% against 16.7% and
 DOCK 6 grid 12.5% against 24.2%, while **RxDock goes the other way** (16.4%
 against 14.6%) and Glide SP is flat (21.1% against 20.5%). At best-of-10 the
 direction is consistent for every arm, RxDock included (41.8% against
-55.2%).** The effect is not the metal chemistry:
+55.2%). The effect is not the metal chemistry:
 restricted to the 164 instances with no metal and no covalent bond, Vinardo
 still runs 3.7% against 20.0%. We report this as an association and nothing
 more. Experimental method travels with almost everything else in this set —
@@ -543,7 +544,7 @@ decimal places. The separability verdicts of §§3.1,
 3.5 and 3.7 are unchanged arm for arm.
 
 **The one count that should move, does.** Sequences
-deposited in more than one fold go from 4 to 7, because
+with inconsistent topology across depositions go from 4 to 7, because
 collapsing the stoichiometry puts depositions of different
 folds into one cluster. That is the caveat §3.9 already
 states — sequence is a proxy for fold and not the same
@@ -594,7 +595,7 @@ afterwards.
 | §3.6 GEE within-ligand correlation | 0.219 | 0.219 |
 | §3.9 spread between fold-class means (programs) | 1.37 | 1.37 |
 | §3.9 that spread's permutation p | 0.134 | 0.134 |
-| §3.9 sequences deposited in more than one fold | **4** | **7** |
+| §3.9 sequences with inconsistent topology across depositions | **4** | **7** |
 
 **Table S8.** Table S2's per-arm clustered intervals
 under both units, as 95% intervals in percentage

@@ -1172,7 +1172,7 @@ def run(c):
            "no more frequent than chance** (p = %s"
            % ("%.2f" % float(round2.read_summary()["rev_valid_p_flip"])))
     c.flow("abstract quotes the matched strict p",
-           "%s under a\nstricter definition and matched baseline"
+           "%s strictly defined, against a matched baseline"
            % ("%.2f" % float(round3.read_summary()["strict_matched_p"])))
     c.flow("abstract leads with the validated population, not the raw one",
            "**152 ranking failures with verified atom correspondence, %s"
@@ -1236,8 +1236,9 @@ def run(c):
              "instead gives **p = %s**" % _tp["spread_p"]),
             ("3.9 how many sequences that clustering used",
              "across the **%s distinct quadruplexes**" % _tp["spread_clusters"]),
-            ("3.9 sequences deposited in more than one fold",
-             "**%s sequences are deposited in more than one fold.**"
+            ("3.9 sequences with inconsistent topology across depositions",
+             "**%s sequences resolve to different topology classes"
+           " across depositions.**"
              % {4: "Four"}.get(int(_tp["split_sequences"]), _tp["split_sequences"])),
             ("3.8 centroid displacement",
              "median of %s \u00c5** (90th percentile %s, maximum %s)"
@@ -1536,7 +1537,7 @@ def run(c):
         c.flow("4 coarse-unit ratio",
                "%s \u2014 %s under a coarser" % (_cs["var_ratio"][0], _cs["var_ratio"][1]))
         c.flow("S6 split sequences under both",
-               "more than one fold go from %s to %s"
+               "inconsistent topology across depositions go from %s to %s"
                % (_cs["split_sequences"][0], _cs["split_sequences"][1]))
         c.flow("S6 cluster counts", "| clusters resampled | %s | %s |"
                % (_cs["clusters"][0], _cs["clusters"][1]))
@@ -1946,6 +1947,37 @@ def run(c):
             c.ok += 1
     else:
         c.bad.append("7 names no version tag to check the archive against")
+
+    # Phrases retired across four review rounds. Each was "removed" at least
+    # once and found still present later, because the documents are
+    # hard-wrapped and a line-oriented search does not see a phrase that
+    # spans a line break. Matched here on whitespace-collapsed text, which is
+    # the only way that cannot go quietly wrong.
+    _RETIRED = [
+        ("rates are safe", "a replicate range is not a safety guarantee"),
+        ("blind to the wrong orientation", "asserts indifference 3.8 disclaims"),
+        ("five independent programs", "four engines, five configurations"),
+        ("laid down backwards", "replaced by 'end for end'"),
+        ("no pose counted as recovered is physically",
+         "the clash screen reads the poses NOT recovered"),
+        ("deposited in more than one fold",
+         "the annotation shows inconsistent resolution, not polymorphism"),
+        ("knowing which ligand you are docking does not",
+         "the model estimates a non-zero ligand component"),
+        ("is a failure of search", "scoring also acts inside the search"),
+        ("drops formal charges on re-reading", "not one of S1's five defects"),
+        ("the difficulty is a property of the complexes, not the software",
+         "too categorical for a shared-contribution result"),
+        ("cannot drift from the text", "checks reduce drift, not eliminate it"),
+    ]
+    _flat_all = " ".join((_paper_src + " " + _supp_src).split()).lower()
+    _still = [(ph, why) for ph, why in _RETIRED if ph.lower() in _flat_all
+              and ("not " + ph.lower()) not in _flat_all]
+    if not _still:
+        c.ok += 1
+    else:
+        for _ph, _why in _still:
+            c.bad.append("retired phrase is back: %r (%s)" % (_ph, _why))
 
     c.skipped = [
         "anything sourced from a run log rather than a scored table: pose counts,"

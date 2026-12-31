@@ -584,7 +584,7 @@ def fig7(path="fig7.svg"):
     s.sub("atoms in the same order, %s (%s%%) are the deposited pose end for"
           " end. Flips are %s%% of all poses"
           % (rv["rev_valid_flips"], rv["rev_valid_flip_pct"], f["pool_pct"]))
-    s.sub("generated, so scoring favours them only")
+    s.sub("generated. An earlier enrichment analysis against that")
     # Two p-values, and they must be told apart: the by-complex one is what
     # flips.py derives, the by-sequence one is the coarser cluster the Abstract
     # quotes. A caption giving only one of them invites the reader to match it
@@ -608,10 +608,12 @@ def fig7(path="fig7.svg"):
     if pool_x is None or obs_x is None or p_x is None:
         raise SystemExit("fig7: round2_summary.tsv lacks the exact-pool "
                          "reversal figures; run round2.py first")
-    s.sub("slightly on that baseline (p = %s resampling the %s complexes), and"
+    s.sub("baseline gave p = %s over the %s complexes; it is superseded,"
                      % (f["cluster_p"], f["complexes"]))
-    s.sub("not at all once every correct pose is taken out of the pool: the"
-                     " baseline rises to %s%% against an observed %s%%, p = %s."
+    s.sub("because that pool contains correct poses the arm could not have"
+                     " picked and still failed. Against")
+    s.sub("the incorrect poses alone the baseline is %s%% against an observed"
+                     " %s%%, p = %s: no preference is detected."
                      % (pool_x, obs_x, p_x))
     s.sub("In the %s reversals the centroid moves a median %s \u00c5, %s \u00c5 of it "
                      "along the" % (f["geom_n"], f["centroid_med"], f["axial_med"]))

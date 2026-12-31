@@ -26,30 +26,29 @@ difference.
 
 ## Abstract
 
-Reported G-quadruplex ligands far outnumber structures of their complexes, so
-a binding mode on record without one comes from docking programs parameterised
-on proteins. The only systematic test of those programs on a quadruplex
-(Dickerhoff et al., 2021) used eight complexes of one quadruplex. We assembled
-**QuadBind**: **206 quadruplex–ligand instances from 123 PDB entries, 62
-quadruplexes and 77 ligands**, re-docked under eleven settings of five
-programs.
+Reported G-quadruplex ligands far outnumber experimentally determined
+structures of their complexes, so for most, binding is described by
+computational pose prediction with programs parameterised on proteins. The
+only systematic test of those on a quadruplex used eight complexes of one
+(Dickerhoff et al., 2021). We assembled **QuadBind**: **206 quadruplex–ligand
+instances from 123 PDB entries, 62 quadruplexes and 77 ligands**, re-docked
+under eleven settings of five programs.
 
 All eleven perform poorly: best top-1 recovery **20.8%** (Glide SP), best
 best-of-10 **48.1%** (RxDock), and at top-1 **eight settings including the
-leader cannot be told apart**. The gap between the two is the result — **no
-setting ranks first more than 58.3% of the correct poses it retained** — so
-perfect ranking would buy more than any change of program, **12.0 points
-more (95% CI 1.5 to 18.6)**. Worse, **64 of 206 (31.1%) are solved by
-none of five representative configurations spanning four engines**. DOCK 6, best in 2021, places
-mid-table.
+leader cannot be told apart**. That gap is the result: **no setting ranks
+first more than 58.3% of the correct poses it retained**, so perfect ranking
+would buy more than any change of program, **12.0 points more (95% CI 1.5 to
+18.6)**. Worse, **64 of 206 (31.1%) are solved by none of five configurations
+over four engines**. DOCK 6, best in 2021, places mid-table.
 
 Across four arms the wrongly ranked pose is often the deposited one end for
-end: of **152 ranking failures with verified atom correspondence, 62 (40.8%) are
-reversals**, 52 also on the deposited face. Against the incorrect poses
-available they are **no more frequent than chance** (p = 0.39; 0.54 under a
-stricter definition and matched baseline), so the orientation recurs without
-being preferred. Difficulty tracks the quadruplex more closely
-than the ligand (gap 0.36 programs, p = 0.027).
+end: of **152 ranking failures with verified atom correspondence, 62 (40.8%)
+are reversals**, 52 also on the deposited face and within 3.0 Å of its
+centroid. Against the incorrect poses available they are **no more frequent
+than chance** (p = 0.39; 0.54 strictly defined, against a matched baseline),
+so the orientation recurs without being preferred. Difficulty tracks the
+quadruplex more closely than the ligand (gap 0.36 programs, p = 0.027).
 Vina-family results are **not reproducible per complex**; Glide, RxDock and
 DOCK 6 are.
 
@@ -406,10 +405,16 @@ Cross-checking the DOCK 6 pipeline against its own outputs uncovered five
 defects — two in DOCK 6 and three in the OpenBabel round trip that prepares
 its input — none of which reports anything. Each returned plausible output in
 the expected place and was detected only by one quantity contradicting
-another. Two of the five change published-facing results: a sphere-selection
-bug that silently truncates the binding site, and a charge-assignment path
-that drops formal charges on re-reading. Both are corrected here, the patch is
-in the repository, and every DOCK 6 figure in this paper is post-correction.
+another. Three of the five would have produced a publishable-looking
+number: a sphere-selection parse that silently truncates the binding site; a
+valueless-parameter fault under which **the GB/SA arm had never produced a
+single pose**; and two conversion faults that discarded DOCK 6's metal
+complexes outright — the element lost in the mol2-to-SDF step, and stale
+zero-order-bond records that made the file unreadable. A fifth, the charge
+round trip renaming atoms it has no parameters for, had DOCK 6 docking six
+ruthenium-coordinating nitrogens as hydrogens. All are corrected here, the
+patch is in the repository, and every DOCK 6 figure in this paper is
+post-correction.
 Because the failures are silent, we cannot say how far they reach into
 existing literature. §S1 gives each defect, how it was found and what it cost.
 
@@ -449,9 +454,13 @@ the pool, since a correct pose is not an alternative the arm could have
 picked and still failed. The baseline is therefore neither a nominal half
 nor the rate over all generated poses, which earlier drafts used and §3.8
 sets aside. For the stricter definition, which also requires the same tetrad
-face and a centroid within 3.0 Å, the pool is narrowed again to the incorrect
-poses meeting those same two conditions, so the observed and expected
-statistics count the same event. The four arms are then
+face and a centroid within 3.0 Å, both sides narrow together: within each pool
+the **denominator is every incorrect pose** and the **numerator only those
+incorrect poses satisfying all three conditions** — reversed by correlation,
+on the deposited face, and within 3.0 Å — so the expected rate is the chance
+that one pose drawn from that pool qualifies. Each pool contributes a single
+draw, matching the single top-ranked pose the observation counts, rather than
+being weighted by how many poses it holds. The four arms are then
 combined by resampling the 110 distinct complexes that lie behind their 173
 ranking failures, 20 000 times, which is what stops a complex docked by several
 arms from counting as several independent observations; the pooled binomial
@@ -557,7 +566,7 @@ which is the controlled comparison between programs.
 | smina Vina | 11.5 / 29.5 | 11.2 / 28.6 | 12.2 / 30.5 |
 | smina Vina, Glide's box | 9.0 / 27.5 | 8.7 / 26.7 | 9.1 / 28.7 |
 
-**The bias runs the other way.** On the common subset Glide SP's top-1 rate
+**Relative performance depends on the evaluation population.** On the common subset Glide SP's top-1 rate
 goes *up*, from 20.8% to 22.6%, while RxDock's barely moves (15.5% to 15.9%)
 because RxDock answered everything already. The instances Glide dropped were
 not ones the other arms solved either, so its top-1 lead is not an artefact of its
@@ -701,7 +710,8 @@ gets no correct pose for, the second the share on which five programs were
 genuinely compared. Figure 3 shows the second. Adding
 DOCK 6 to the four-program comparison rescued 7 of the 71 previously
 unsolved — a measurable contribution, and a small one against the size of the
-residue. The difficulty is a property of the complexes, not the software.
+residue. That the same complexes defeat every configuration points to a
+shared, target-associated contribution rather than to any one program.
 Taking all eleven arms rather than the five representative configurations, **57 of 206
 are solved by no arm here**: seven of the 64 fall to a Glide variant or a
 tight-box arm that the five-program count excludes. We report 64 as the
@@ -840,9 +850,11 @@ representative configurations that recover a correct pose.
 Two instances of the same quadruplex agree on difficulty far more than chance
 allows (permutation test over 10 000 shuffles of difficulty across instances
 with the design held fixed, p = 0.0001). **Two instances of the same ligand do
-not** (p = 0.17). The asymmetry is the result: knowing which quadruplex you are
-docking into predicts whether docking will work; knowing which ligand you are
-docking does not.
+not** (p = 0.17). The asymmetry is the result: quadruplex identity shows the stronger pairwise
+association with difficulty, while ligand identity shows none detectable in
+this design. The complementary models of the next paragraphs do not establish
+a robust predominance of receptor-associated variance, and the ligand
+component they estimate is not zero.
 
 **Those two p-values do not by themselves establish the asymmetry, so it is
 tested directly.** A significant result for one factor beside a
@@ -1167,7 +1179,7 @@ human-telomeric and *MYC* crystal forms and carries their ligand chemotypes
 with it. The annotation is released so that a larger set can answer the
 question; we do not answer it here.
 
-**Four sequences are deposited in more than one fold.** `TAGGGTTAGGGTTAGGG`
+**Four sequences resolve to different topology classes across depositions.** `TAGGGTTAGGGTTAGGG`
 `TTAGGG` (human telomeric) appears as both parallel and unresolved across
 entries, and three others likewise. That is direct evidence for the caveat
 §5 has carried since §2.6 was written — sequence is a proxy for fold, not the
@@ -1211,9 +1223,10 @@ inferred from eight complexes that quadruplex docking is limited by scoring
 rather than sampling. On 206 instances across eleven settings, the scoring
 half holds in the precise sense of §3.2: the loss at final ranking exceeds
 what any available change of program would recover. The sampling half does
-not, and we do not claim it — §3.3's near-third of the benchmark that no
-program finds at all is a failure of search, and DOCK 6 is sampling-limited
-outright. The defensible statement is comparative, and it is the one in our
+not, and we do not claim it — §3.3's near-third of the benchmark for which no
+program retains a correct pose is a failure of retained-pose recovery, which
+this design cannot attribute to search alone, since every program also scores
+during the search; DOCK 6 is retained-pose-limited rather than ranking-limited. The defensible statement is comparative, and it is the one in our
 title. The confirmation is worth as much as a novel claim would have been,
 because the original inference rested on a contrast between two small counts
 that could not be distinguished from chance, and because a conclusion the
@@ -1236,7 +1249,7 @@ If the binding step is ranking rather than search, rescoring an unchanged pose
 set with better physics is the intervention the analysis points to, and the
 2021 study supplied the best existing evidence that it works: GB/SA rescoring
 raised DOCK 6's top-1 rate from 37.5% to 50% on their eight complexes. At this
-scale it produced nothing. Rescoring DOCK 6's grid poses under the Hawkins
+scale no improvement in recovery was detected. Rescoring DOCK 6's grid poses under the Hawkins
 GB/SA model moved top-1 hits from 34 to 33 of 196; 51 poses moved closer to
 the reference and 64 further, the mean change in top-1 RMSD was +0.170 Å, and
 on the 115 pairs that moved an exact binomial test gives p = 0.263. On this
@@ -1282,7 +1295,7 @@ cannot distinguish a program that ranks well from one that searches well,
 because at that size almost everything found is also ranked.
 
 What the mis-ranked pose turns out to *be* narrows the problem further. §3.8
-finds that 38% of ranking failures are the deposited pose reversed end for
+finds that 40.8% of validated ranking failures are the deposited pose reversed end for
 end — the ligand on the correct face, in the correct plane, pointing the wrong
 way — and measures that rather than inferring it. Against a baseline that
 excludes the correct pose, the functions show **no established preference**
@@ -1467,8 +1480,10 @@ receptor-versus-ligand result of §3.6 is observational and unbalanced — 269
 same-quadruplex against 218 same-ligand pairs, from whatever the PDB holds —
 so the ligand-side null is a null from 218 pairs and not evidence of no
 effect. Two entries count as one quadruplex when their chain sequences and
-stoichiometries match, a proxy for the fold that §3.9 shows demonstrably
-fails: four sequences are deposited in more than one fold. §S6 reports every
+stoichiometries match, a proxy for the fold that §3.9 shows is
+imperfect: four sequences resolve to different topology classes across
+depositions, which shows the annotation is not constant rather than that two
+folds were observed. §S6 reports every
 clustered result under the coarser unit that ignores stoichiometry as well. Clustering inherits that imprecision both
 ways, pooling one sequence across two topologies while treating two sequences
 sharing a topology as independent, which leaves the clustered intervals
@@ -1677,15 +1692,16 @@ entries, so no shared experiment explains their agreement. Permutation test,
 **Figure 7.** A ranking failure is often the ligand end for end. Across Glide
 SP, Glide XP, Vina and RxDock, of the 152 ranking failures whose poses carry
 the reference's atoms in the same order, 62 (40.8%) are the deposited pose end
-for end. Flips are 29% of all poses generated, so scoring favours them only
-slightly on that baseline (p = 0.010 resampling the 110 complexes), and not at
-all once every correct pose is taken out of the pool: the baseline rises to
-37.9% against an observed 40.8%, p = 0.388. In the 65 reversals the centroid
-moves a median 1.68 Å, 0.31 Å of it along the channel axis, and 63 of 65 stay
-on the deposited tetrad face. Potassium in purple. Both complexes are
-unflagged, so neither can be dismissed as a broken entry. In A all ten
-generated poses lie on the same face as the deposited ligand; the top-ranked
-one is reversed within it.
+for end. Flips are 29% of all poses generated. An earlier enrichment analysis
+against that baseline gave p = 0.010 over the 110 complexes; it is superseded,
+because that pool contains correct poses the arm could not have picked and
+still failed. Against the incorrect poses alone the baseline is 37.9% against
+an observed 40.8%, p = 0.388: no preference is detected. In the 65 reversals
+the centroid moves a median 1.68 Å, 0.31 Å of it along the channel axis, and
+63 of 65 stay on the deposited tetrad face. Potassium in purple. Both
+complexes are unflagged, so neither can be dismissed as a broken entry. In A
+all ten generated poses lie on the same face as the deposited ligand; the
+top-ranked one is reversed within it.
 
 ---
 
@@ -1711,7 +1727,8 @@ it, records what changed between releases.
 
 All figures are generated from those same tables, and the structural panels
 of Figure 7 from the deposited and docked coordinates, so no figure or caption
-can drift from the text.
+is checked against the text automatically, which reduces
+inconsistency rather than making it impossible.
 
 Publisher PDFs and text extracted from them are not redistributed. The
 measurements read from those papers are in the curated tables and every source
