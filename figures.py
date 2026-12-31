@@ -384,7 +384,13 @@ def fig5(by, flagged, path="fig5.svg"):
     plotw = w - L - 70
     s.title('Flagged complexes cost Glide SP 29 points, most arms nothing')
     s.sub("Best-of-10 recovery on clean complexes (upper) against flagged ones (lower).")
-    s.sub("Flags are metal, no channel cation, ambiguous reference, assembly, multi-position, covalent.")
+    # "multi-position" names the wrong flag: 3.5's six include SPECIAL,
+    # "ligand modelled in more than one position", while MULTI_POSITION is a
+    # separate flag (more than one occupancy) that is NOT in the six. S3
+    # tabulates both, so the shorthand is now ambiguous.
+    s.sub("Flags are metal, no channel cation, ambiguous reference, assembly"
+          " required, ligand modelled in more than one position, covalent"
+          " \u2014 the six of \u00a73.5, defined in \u00a7S3.")
     y = T
     for k in arms:
         cl = [r for r in by[k] if r["instance"] not in flagged]
@@ -585,14 +591,27 @@ def fig7(path="fig7.svg"):
     # against the other.
     st = read_summary("stats_summary.tsv")
     seq, nseq = st.get("flips_sequence_p"), st.get("flips_sequence_clusters")
-    seqadj = st.get("flips_sequence_p_adj")
-    if seq is None or nseq is None or seqadj is None:
+    if seq is None or nseq is None:
         raise SystemExit("fig7: stats_summary.tsv lacks the sequence-clustered "
                          "reversal p; run stats_audit.py first")
+    # 3.8 reports TWO corrections for the padded pool and keeps only the
+    # second. Dropping one correct pose per row (pool_adj, p = 0.153) still
+    # under-corrects, because a pool holds 2.25 correct poses on average;
+    # dropping every one of them is the test 3.8 settles on. The caption used
+    # to quote the under-corrected pair, which made the figure and the text
+    # disagree on the same claim and made a rejected test look like the
+    # answer.
+    r2 = read_summary("round2_summary.tsv")
+    pool_x, obs_x, p_x = (r2.get("rev_all_pool_exact"),
+                          r2.get("rev_all_flip_pct"), r2.get("rev_all_p_flip"))
+    if pool_x is None or obs_x is None or p_x is None:
+        raise SystemExit("fig7: round2_summary.tsv lacks the exact-pool "
+                         "reversal figures; run round2.py first")
     s.sub("slightly on that baseline (p = %s resampling the %s complexes), and"
                      % (f["cluster_p"], f["complexes"]))
-    s.sub("not at all once the correct pose is taken out of the pool: the rate"
-                     " rises to %s%% and p to %s." % (f["pool_adj_pct"], seqadj))
+    s.sub("not at all once every correct pose is taken out of the pool: the"
+                     " baseline rises to %s%% against an observed %s%%, p = %s."
+                     % (pool_x, obs_x, p_x))
     s.sub("In the %s reversals the centroid moves a median %s \u00c5, %s \u00c5 of it "
                      "along the" % (f["geom_n"], f["centroid_med"], f["axial_med"]))
     s.sub("channel axis, and %s of %s stay on the deposited tetrad face."

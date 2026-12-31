@@ -1582,6 +1582,40 @@ def run(c):
     c.flow("3.5 Vina's drop on the flagged subset",
            "its drop is \u2212%.1f" % (_rate(_fg) - _rate(_cl)))
 
+    # Figure 7's caption and 3.8 must report the SAME test. They did not: the
+    # caption quoted the one-correct-pose-removed correction (p = 0.153) that
+    # 3.8 explicitly rejects as under-correcting, so the figure and the text
+    # disagreed on one claim and the rejected test looked like the answer.
+    _cap = ""
+    try:
+        for _ln in io.open("captions.tsv", encoding="utf-8"):
+            if _ln.startswith("fig7\t"):
+                _cap = _ln
+    except FileNotFoundError:
+        pass
+    if _cap:
+        for _lab, _val in (("baseline", _R["rev_all_pool_exact"]),
+                           ("observed", _R["rev_all_flip_pct"]),
+                           ("p", _R["rev_all_p_flip"])):
+            if str(_val) in _cap:
+                c.ok += 1
+            else:
+                c.bad.append("Figure 7's caption does not carry 3.8's %s (%s)"
+                             % (_lab, _val))
+        # and it must NOT carry the rejected one
+        _adj = None
+        try:
+            for _ln in io.open("stats_summary.tsv", encoding="utf-8"):
+                if _ln.startswith("flips_sequence_p_adj\t"):
+                    _adj = _ln.split("\t")[1].strip()
+        except FileNotFoundError:
+            pass
+        if _adj and _adj in _cap:
+            c.bad.append("Figure 7's caption quotes the under-corrected p"
+                         " (%s) that 3.8 rejects" % _adj)
+        else:
+            c.ok += 1
+
     c.skipped = [
         "anything sourced from a run log rather than a scored table: pose counts,"
         " timings, crash diagnoses, the premetal XP test, the 0-pose first run",

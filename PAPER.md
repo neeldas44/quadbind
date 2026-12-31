@@ -1575,11 +1575,7 @@ arms solve them, so the unsolved block is contiguous. 206 instances across 11
 arms. The rule marks the 57 no arm solves. Section 3.3 counts 64: that is the
 five independent programs only, and 7 of those 64 fall to another arm.
 
-**Figure 5.** Flagged complexes cost Glide SP 29 points, most arms nothing.
-Best-of-10 recovery on clean complexes (upper) against flagged ones (lower).
-Flags are metal, no channel cation, ambiguous reference, assembly,
-multi-position, covalent. Left number clean, right flagged. A negative drop means
-the arm did better on flagged complexes.
+**Figure 5.** Flagged complexes cost Glide SP 29 points, most arms nothing. Best-of-10 recovery on clean complexes (upper) against flagged ones (lower). Flags are metal, no channel cation, ambiguous reference, assembly required, ligand modelled in more than one position, covalent — the six of §3.5, defined in §S3. Left number clean, right flagged. A negative drop means the arm did better on flagged complexes.
 
 **Figure 6.** Difficulty follows the quadruplex, not the ligand. Mean
 difference between two instances in how many of five programs solve them.
@@ -1587,7 +1583,7 @@ Lower means the two agree. Same-quadruplex pairs are from different PDB
 entries, so no shared experiment explains their agreement. Permutation test,
 10 000 shuffles of difficulty across instances with the design fixed.
 
-**Figure 7.** A ranking failure is often the ligand laid down backwards. Across Glide SP, Glide XP, Vina and RxDock, 65 of 173 ranking failures (38%) place the ligand on the correct face but end for end. Flips are 29% of all poses generated, so scoring favours them only slightly on that baseline (p = 0.010 resampling the 110 complexes), and not at all once the correct pose is taken out of the pool: the rate rises to 33% and p to 0.153. In the 65 reversals the centroid moves a median 1.68 Å, 0.31 Å of it along the channel axis, and 63 of 65 stay on the deposited tetrad face. Potassium in purple. Both complexes are unflagged, so neither can be dismissed as a broken entry. In A all ten generated poses lie on the same face as the deposited ligand; the top-ranked one is reversed within it.
+**Figure 7.** A ranking failure is often the ligand laid down backwards. Across Glide SP, Glide XP, Vina and RxDock, 65 of 173 ranking failures (38%) place the ligand on the correct face but end for end. Flips are 29% of all poses generated, so scoring favours them only slightly on that baseline (p = 0.010 resampling the 110 complexes), and not at all once every correct pose is taken out of the pool: the baseline rises to 34.6% against an observed 37.6%, p = 0.395. In the 65 reversals the centroid moves a median 1.68 Å, 0.31 Å of it along the channel axis, and 63 of 65 stay on the deposited tetrad face. Potassium in purple. Both complexes are unflagged, so neither can be dismissed as a broken entry. In A all ten generated poses lie on the same face as the deposited ligand; the top-ranked one is reversed within it.
 
 ---
 

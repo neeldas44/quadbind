@@ -277,7 +277,39 @@ reported figures and the comparison cannot drift apart.
 
 ---
 
-## 8. Length and structure
+## 8. A disagreement between a figure and its section
+
+Reading §4 and the figure captions end to end for this revision found one
+substantive inconsistency, which we report rather than quietly correct.
+
+§3.8 tests whether scoring functions prefer the reversed pose, and the test
+needs a baseline for how often a reversal was available to be chosen. Every
+pool contains at least one correct pose, which is in the deposited
+orientation and so pads the denominator. §3.8 corrects for this twice: first
+by dropping one correct pose per row, which it then rejects because a pool
+holds 2.25 correct poses on average and the correction is therefore still too
+small; and then by dropping every correct pose, which is the test it settles
+on and which gives a baseline of 34.6% against an observed 37.6%, p = 0.395.
+
+**Figure 7's caption quoted the first of those, p = 0.153.** The figure and
+the section therefore reported different tests of the same claim, and the
+caption gave the rejected one, where a marginal-looking p could be read as
+near-significance. The caption now carries §3.8's settled figures, and a
+check fails if the caption and the section ever disagree on them again, or if
+the caption quotes the under-corrected value.
+
+Two smaller caption corrections: Figure 5 listed the flagged strata as
+including "multi-position", which names a flag (`MULTI_POSITION`, more than
+one occupancy) that is **not** one of §3.5's six; the stratum meant is
+`SPECIAL`, a ligand modelled in more than one position. Now that §S3
+tabulates both, the shorthand was ambiguous, and the caption spells the six
+out. And §3.5's statement that Vina does better on the flagged subset could
+not be checked against Table 6, which gives one arm per independent program
+and so has no Vina row; the text now gives the figure, −3.8.
+
+---
+
+## 9. Length and structure
 
 The manuscript was too long and in places read as a working record rather
 than a paper. Two sections that document method rather than result have moved
@@ -305,7 +337,7 @@ and the counts in them are checked against the figures the Results quote.
 
 ---
 
-## 9. On the previous letter
+## 10. On the previous letter
 
 The reviewer found it defensive and recommended a rewrite. This is that
 rewrite: the phrases they quoted are gone, and the conditional offers to run
