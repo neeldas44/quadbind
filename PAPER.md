@@ -1,4 +1,4 @@
-# QuadBind: a curated structural benchmark shows that quadruplex docking loses more accuracy to scoring than to any choice of program
+# QuadBind: a curated structural benchmark shows that quadruplex docking loses more accuracy to final pose ranking than to any of eleven program configurations
 
 **Draft 2, 26 December 2026.** Numbers in this draft are generated from
 `pose_rmsd.tsv` and checked by `python3 verify_doc.py`; none is typed by hand.
@@ -7,27 +7,31 @@ Author list, affiliations and acknowledgements are deliberately left blank.
 Target: *Briefings in Bioinformatics*; alternatives JCIM, *Biophysical Journal*,
 JCTC, *Structure*.
 
-**On the title.** An earlier draft used the 2021 framing, "limited by scoring,
-not sampling". The absolute was dropped deliberately and should not be put
-back. The ceiling result supports the comparative claim exactly: RxDock alone
-discards 32.5 points of accuracy by mis-ranking poses it had already found,
-more than the 20.6-point spread between the best and worst search in the whole
-study. It does not support the absolute one. Thirty-one per cent of the set is
-never found by any program even at best-of-10, which is a sampling failure by
-definition, and DOCK 6 is sampling-limited outright — it ranks a larger share
-of its own correct poses first than Glide SP does, and still lands mid-table
-because it finds fewer. The present title claims only what the
-32.5-against-20.6 comparison licenses.
+**On the title.** Two words have been narrowed, each in response to a
+reviewer, and neither should be put back. "Limited by scoring, not sampling"
+was the 2021 framing and the absolute went first: thirty-one per cent of the
+set is never found by any program even at best-of-10, which is a sampling
+failure by definition, and DOCK 6 is sampling-limited outright — it ranks a
+larger share of its own correct poses first than Glide SP does and still lands
+mid-table because it finds fewer. Then "scoring" became **final pose ranking**
+and "any choice of program" became **any of eleven program configurations**,
+because scoring also operates inside the search (§5) and because eleven
+configurations of five programs is what was tested. What remains is exactly
+what §3.2 licenses: RxDock discards 32.5 points of accuracy by mis-ranking
+poses it had already found, against a 20.6-point spread between the best and
+worst search in the study, and §3.10 now puts an interval on that
+difference.
 
 ---
 
 ## Abstract
 
-For most reported G-quadruplex ligands the binding mode on record is a docked
-pose, from programs parameterised on protein–ligand complexes. The one
-systematic test of those programs on a quadruplex [Dickerhoff et al., *Int. J.
-Mol. Sci.* **2021**, 22, 10801] used eight complexes of one quadruplex. We
-assembled **QuadBind**: **206 quadruplex–ligand binding instances from 123 PDB
+Far more G-quadruplex ligands have been reported than there are structures of
+their complexes, so for most of them any binding mode on record comes from
+docking programs parameterised on protein–ligand complexes. The one systematic
+test of those programs on a quadruplex [Dickerhoff et al., *Int. J. Mol. Sci.*
+**2021**, 22, 10801] used eight complexes of one quadruplex. We assembled
+**QuadBind**: **206 quadruplex–ligand binding instances from 123 PDB
 entries, 62 sequences and 77 ligands**, prepared uniformly and re-docked under
 eleven settings of five programs.
 
@@ -36,17 +40,19 @@ SP) and the best best-of-10 recovery **48.1%** (RxDock); at top-1, **eight setti
 the leader cannot be told apart**. The gap between the two metrics is the
 result: **no setting ranks first more than 58.3% of the correct poses it
 retained**, so perfect ranking would buy more than any change of program —
-though for every arm the larger loss is still the instances no correct pose
-was retained for. **64 of 206 (31.1%) are solved by none of the five
-independent programs**, 57 by none of the eleven. This confirms the 2021 inference on a set 26 times
-larger; DOCK 6, the best performer then, places mid-table.
+bootstrapped over whole sequences, **12.0 points more (95% CI 1.5 to 18.6)**.
+For every arm the larger loss is still the instances no correct pose was
+retained for. **64 of 206 (31.1%) are solved by none of the five independent
+programs**, 57 by none of the eleven. DOCK 6, the best performer in 2021,
+places mid-table.
 
-We then ask what the wrongly ranked pose is. Across four arms, **65 of 173
-ranking failures (38%) place the ligand on the correct tetrad face but end for
-end**, a median of 1.68 Å from the deposited centroid. Against a baseline that
-excludes the correct pose the functions show **no preference** for reversals
-(p = 0.15): they do not favour the wrong orientation, they fail to distinguish
-it — a narrower deficiency than general inaccuracy. Difficulty tracks the
+Across four arms, **65 of 173 ranking failures (38%) are the deposited pose
+end for end**, 63 on the correct tetrad face and a median of 1.68 Å from the
+deposited centroid. Against an exact baseline excluding every correct pose,
+and on the 152 rows whose atom correspondence we validated, the functions show
+**no preference** for reversals (p = 0.39): they are blind to the wrong
+orientation rather than drawn to it, a narrower deficiency than general
+inaccuracy. Difficulty tracks the
 quadruplex rather than the ligand, tested as a difference rather than as two
 separate verdicts (gap 0.36 programs, p = 0.027); fold, annotated from
 coordinates, does not account for it at this set's size. Vina-family results are **not reproducible per
@@ -87,6 +93,29 @@ them as part of the receptor, as ions to be placed, or not at all changes the
 electrostatics of the site materially. None of these is a defect peculiar to
 one program; they are a systematic mismatch between the training domain and the
 application domain.
+
+**The same mismatch has been documented for RNA, and found to bite hardest at
+scoring.** The nucleic-acid docking literature is substantially larger on the
+RNA side, and it has converged on a conclusion close to the one this work
+tests. Zhou et al. (2021) review the field and identify scoring accuracy, not
+conformational search, as the principal limitation for RNA targets. The
+responses have been of two kinds. One rebuilds the function on nucleic-acid
+data: AnnapuRNA (Stefaniak & Bujnicki, 2021) is a knowledge-based potential
+parameterised on protein, DNA and RNA complexes, and RmsdXNA (Tan et al.,
+2024) predicts pose RMSD directly rather than scoring an interaction. The
+other leaves the poses alone and re-ranks them, which is the intervention our
+§3.2 ceiling bounds: RNAPosers (Chhabra et al., 2020) classifies poses as
+native-like and separates native from decoy better than the docking scores
+that generated them. How far RNA docking performance depends on the binding
+mode and the chemical class of the ligand has also been measured directly
+(Wang et al., 2026), which is the question §3.7 asks for quadruplexes. Two things make the
+quadruplex case distinct rather than a corollary. The target is DNA, and
+DNA-specific benchmarks remain thin enough that several RNA-trained pose
+scorers exclude DNA altogether; and the quadruplex binding surface is a
+terminal tetrad, an exposed and nearly planar stack, where RNA pockets are
+more often grooves and internal loops that retain some enclosure. Whether the
+RNA conclusion transfers is therefore an empirical question, and §3 answers it
+for this target class.
 
 ### What has already been established
 
@@ -137,9 +166,9 @@ programs on a quadruplex target.
 | replicate runs | triplicate (Vina only) | three passes, all stochastic arms |
 
 ⁱ By PDB entry title, 43 of the 123 entries name a topology — all three
-classes among them — and the remaining 80 name none; the counting rule is in
-Limitations. We did not annotate topology systematically, so we can report
-that all three classes are represented but not a per-topology success rate.
+classes among them — and the remaining 80 name none. Because titles cover so
+few, §3.9 annotates the fold from coordinates instead and reports difficulty by
+class; the counting rule for both is given there.
 
 Our purpose is not to overturn the 2021 conclusion. It is the opposite: we find
 that the central inference **holds**, and we report it as a confirmation. What
@@ -253,7 +282,7 @@ and the per-instance pose count is carried in `pose_rmsd.tsv`.
 | smina / AutoDock Vina 1.1.2 lineage (Trott & Olson, 2010; Koes et al., 2013; Quiroga & Villarreal, 2016) | Vina and Vinardo scoring, in two search volumes |
 | DOCK 6 (6.13.1; Allen et al., 2015) | grid score; Hawkins GB/SA rescore of those poses |
 
-Ten poses per ligand in every arm, so top-1 and best-of-10 are comparable
+Up to ten poses per ligand in every arm, so top-1 and best-of-10 are comparable
 across programs. Grid and cavity definitions are centred on the reference
 ligand. The two Smina volumes test whether a larger search box advantages the
 Vina family: the "tight" arms use Glide's box verbatim. All runs are
@@ -511,7 +540,7 @@ each arm is scored only on those. The best value in each column is in bold.
 | smina | Vina | 200 | 11.5% [7.8–16.7] | 29.5% [23.6–36.2] |
 | smina | Vina, Glide's box | 200 | 9.0% [5.8–13.8] | 27.5% [21.8–34.1] |
 
-**At top-1 the table is barely a ranking at all.** Eight of the eleven settings —
+**At top-1 the table separates almost nothing.** Eight of the eleven settings —
 Glide SP itself and seven others — cannot be told apart at top-1:
 SP+NA (13:12, p = 1.000), XP (19:12,
 p = 0.281), XP+NA (20:17, p = 0.743), RxDock (27:17, p = 0.174), both DOCK 6
@@ -534,9 +563,10 @@ correction across this family of comparisons leaves it at 0.099. So the search
 step does distinguish programs, more securely for RxDock than for Glide SP,
 while the ranking step does not distinguish them at all.
 
-Two negative results follow. Glide's `NUCLEIC_ACID_MODE`, the
-one setting in the study designed for this target class, changes nothing
-(SP vs SP+NA p = 0.791; XP vs XP+NA p = 0.845). And Glide XP, the more
+Two negative results follow. Glide's `NUCLEIC_ACID_MODE`, the one setting in
+the study designed for this target class, produces no detectable change
+(SP vs SP+NA p = 0.791; XP vs XP+NA p = 0.845); with these interval widths an
+effect of a few points would not have been detected either. And Glide XP, the more
 expensive and nominally more accurate mode, is **significantly worse** than SP
 on best-of-10 (31:12, p = 0.005).
 
@@ -578,7 +608,7 @@ which is the controlled comparison between programs.
 **The bias runs the other way.** On the common subset Glide SP's top-1 rate
 goes *up*, from 20.8% to 22.6%, while RxDock's barely moves (15.5% to 15.9%)
 because RxDock answered everything already. The instances Glide dropped were
-not ones it would have solved, so its top-1 lead is not an artefact of its
+not ones the other arms solved either, so its top-1 lead is not an artefact of its
 coverage. On the whole benchmark the picture changes in the other direction:
 counting an unanswered instance as a failure costs Glide SP 2.8 points at
 top-1 and 6.1 at best-of-10, and leaves **RxDock the clear best-of-10
@@ -604,6 +634,19 @@ accuracy on poses it had already generated**, which is more than the entire
 20.6-point spread between the best and worst search in the study. Glide SP
 discards 23.6 points the same way. No change of program recovers as much as a
 better ranking of what one program already finds.
+
+**That difference carries an interval, not just two point estimates.** Setting
+32.5 beside 20.6 compares two numbers each of which has its own uncertainty, so
+the difference between them was bootstrapped directly: inside every replicate,
+whole quadruplex sequences are resampled and *both* terms are recomputed — the
+ranking deficit and the spread between the best and worst best-of-10 rate — and
+their difference retained. Over 20 000 replicates of the 62 sequence clusters
+the difference is **12.0 points, 95% CI 1.5 to 18.6**, and 1.4% of replicates
+put it at or below zero. The interval excludes zero, so the comparison the
+title rests on is not an artefact of reading two independent intervals side by
+side. It is also the weakest form of the claim that survives: the lower bound
+says only that the ranking deficit exceeds the inter-arm spread by at least a
+point and a half.
 
 **That is a comparison between two remedies, not a budget of all failure.**
 Decomposing each arm's instances into the three things that can happen to them
@@ -746,6 +789,41 @@ flagged complexes was significant under the earlier metal-bond rule (17:6,
 p = 0.035) and is not under the current one (16:6, p = 0.052); a single
 instance moved it, and we report it as not a difference.
 
+**The chemical exclusion on its own, and what it does not change.** The
+clean-versus-flagged split pools problems of different kinds: an absent
+channel cation, an ambiguous reference and a coordinated ruthenium are not the
+same difficulty. The chemically defined exclusion is therefore reported
+separately — every metal-containing and covalently bound instance removed, 42
+of 206, leaving **164 instances with no metal and no covalent bond** (Table 6b).
+Every conclusion in this paper survives it, and two sharpen. Glide SP rises
+from 20.8% to **24.1%** at top-1 and RxDock falls from 15.5% to **11.6%**, so
+the top-1 gap between them widens rather than closing; RxDock's ranking deficit
+grows from 32.5 to **34.1 points** and the headline difference of §3.2 remains
+positive at **10.0 points**. The result that moves most is the hard set, and it
+moves the wrong way for the comfortable reading: with the metal complexes gone,
+the share of the benchmark no program solves **rises from 31.1% to 35.4%**, and
+on the subset all five answered from 29.3% to 32.4%. Whatever makes this
+benchmark hard, it is not the metal chemistry; removing the metal complexes
+leaves a set that is harder, not easier.
+
+**Table 6b.** Headline rates with metal-containing and covalent complexes
+excluded, against the full benchmark. *n* is the number of instances each arm
+answered within the stated set.
+
+| arm | n (all) | top-1 | best-10 | n (no metal) | top-1 | best-10 |
+|---|---|---|---|---|---|---|
+| Glide SP | 178 | 20.8% | 44.4% | 145 | **24.1%** | 47.6% |
+| Glide SP+NA | 178 | 20.2% | 43.3% | 145 | 24.8% | 46.9% |
+| Glide XP | 184 | 16.8% | 33.7% | 150 | 15.3% | 32.7% |
+| Glide XP+NA | 184 | 19.0% | 32.6% | 150 | 17.3% | 31.3% |
+| RxDock | 206 | 15.5% | 48.1% | 164 | **11.6%** | 45.7% |
+| DOCK 6 grid | 199 | 18.1% | 34.7% | 158 | 17.1% | 31.6% |
+| DOCK 6 GB/SA | 196 | 16.8% | 34.2% | 158 | 15.2% | 31.6% |
+| Vinardo | 200 | 14.0% | 32.0% | 162 | 11.7% | 27.8% |
+| Vinardo, tight box | 200 | 10.0% | 31.0% | 162 | 8.0% | 27.2% |
+| Vina | 200 | 11.5% | 29.5% | 162 | 9.3% | 25.3% |
+| Vina, tight box | 200 | 9.0% | 27.5% | 162 | 8.0% | 23.5% |
+
 ### 3.6 Difficulty follows the quadruplex more closely than the ligand
 
 §3.5 shows that difficulty tracks pre-specified flags. That leaves the more
@@ -798,12 +876,30 @@ the fold explaining anything; excluding them moves the figure from 1.42 to
 of shared provenance. Pairs from the same entry agree most of all (1.16),
 as expected, since they share everything.
 
+**A model puts the asymmetry in proportion, and cuts it down.** A permutation
+test on pairwise agreement establishes an association; it estimates no share
+of variance, and an earlier draft of this section read one into it. Fitting
+the outcome directly — recovery at best-of-10 for each of the five independent
+programs on each of the 167 instances they all answered, 835 observations,
+with quadruplex sequence, ligand and PDB entry entered together as crossed
+random effects — gives variance components of **0.053 for the sequence and
+0.030 for the ligand**, a ratio of **1.75 to 1**, with the entry contributing
+nothing once the other two are in. The direction agrees with the paired test.
+The magnitude does not support much: those components are **22.1% and 12.6%**
+of the total, and **65.3% is residual** — neither the quadruplex nor the
+ligand. Seen marginally rather than as variance, the two are not separable at
+all: a binomial GEE gives an exchangeable within-sequence correlation of
+**0.201** against a within-ligand correlation of **0.219**, which is the wrong
+way round. We therefore claim the asymmetry as an association in the paired
+design and not as a share of explained variance, and §4 draws no priority
+between receptor representation and ligand-specific scoring from it.
+Statsmodels has no crossed logistic mixed model, so this is a linear mixed
+model on a binary outcome; the components are on the probability scale and are
+read as relative sizes rather than as logit variances.
+
 This sharpens §3.3. The hard set is not a collection of awkward molecules, it
 is a collection of awkward *targets*, and a ligand that defeats every program
-against one quadruplex may be recovered against another. The practical reading
-is that effort spent on representing the receptor — the channel cations, the
-groove geometry, the tetrad surface — should pay better than effort spent on
-scoring particular chemotypes.
+against one quadruplex may be recovered against another.
 
 This is a statement about ligand *identity*, which is the only thing a paired
 design can test. It does not say that nothing about the ligand matters, and
@@ -875,7 +971,7 @@ predict difficulty on these data; two ligand properties do. The receptor
 remains the stronger signal, and §3.6's own limitation already allowed that
 its ligand null rested on 218 pairs.
 
-### 3.8 What the wrongly ranked pose usually is: the ligand laid down backwards
+### 3.8 A recurrent wrongly ranked pose: the ligand laid down backwards
 
 §3.2 established that more
 accuracy is lost when a correct pose is generated and not ranked first than to
@@ -935,18 +1031,40 @@ question.** Every pool counted above includes the correct pose, because every
 row here is a ranking failure and therefore has one. A correct pose is in the
 deposited orientation, so it is counted as *not* reversed; it pads the
 denominator of the baseline and makes the reversal rate in the pool look lower
-than it is. Removing one assumed-correct pose per row — which is certainly an
-over-correction of at most one, and therefore conservative — raises the pool
-rate from **29% to 33%** and moves every p-value with it: the naive binomial
-to 0.096, clustering by complex to **0.098**, clustering by sequence to
-**0.153**.
+than it is. Removing one assumed-correct pose per row raises the pool rate
+from 29% to 33% and moves every p-value with it. But a pool holds **2.25
+correct poses on average**, not one, so removing one still under-corrects. The
+exact baseline is available, because the RMSD of every pose to its reference
+was computed for this purpose: discard *every* correct pose from every pool
+and count reversals among the incorrect ones alone. That raises the pool rate
+to **34.6%** against an observed **37.6%**, an enrichment of 1.09-fold, and
+the sequence-clustered p-value to **0.395**.
+
+**The projection criterion also needs the pose order it assumes.** Correlating
+atom *i* of the pose with atom *i* of the reference is only meaningful if the
+two orders agree. That was confirmed for one exemplar and assumed for the
+rest; checking all 1600 poses finds **21 of the 173 pools, every one of them
+smina**, in which at least one pose carries the reference's atoms in a
+different order. Those pools are excluded. They hold only **3 of the 65**
+reversals, and on the remaining **152 validated rows** the finding is slightly
+stronger rather than weaker: 62 reversals, **40.8%**, against an exact pool
+baseline of **37.9%**, p = **0.388**.
+
+**Under the strict geometric definition the picture is the same.** Requiring a
+reversal to be in place as well as reversed — same tetrad face and centroid
+within 3.0 Å — keeps **52 of the 152**, a rate of **34.2%** against the same
+baseline, p = **0.720**. Neither definition, on either pool, comes near
+significance.
 
 **We therefore report no preference.** On the evidence here these functions do
-not demonstrably favour the reversed orientation; what they do is fail to
-distinguish it. Indifference is sufficient for the effect: a function that
-cannot tell a pose from its reverse will rank the wrong one about half the
-time it holds both, which is what the pool rates and the top-1 rates jointly
-show.
+not demonstrably favour the reversed orientation. What the section establishes
+is what the mis-ranked pose *is*, not that scoring is drawn to it: a function
+indifferent between a pose and its reverse will rank the wrong one about half
+the time it holds both, and that is sufficient for everything observed. We
+have not shown indifference either — that would need the scores of correct and
+reversed poses compared within a pool, which the stored output does not carry
+for every arm. What is established is the absence of a detected preference and
+the recurrence of the orientation, and the second is the finding.
 
 **What a reversal is, geometrically.** The classification correlates each
 atom's position along the ligand's long axis in the two poses, and that
@@ -1013,9 +1131,12 @@ parallel, came out antiparallel on an axis fixed by only two ions with one
 tetrad plane unresolved; it is now unresolved, which is the right answer for a
 structure that will not support the measurement.
 
-**Table 10.** Fold, annotated from coordinates, over the 104 entries behind
-the 167 instances all five independent programs answered. Difficulty is the
-number of those five recovering a correct pose.
+**Table 10.** Fold, annotated from coordinates. The rows cover the 82 entries
+(136 instances) for which a receptor structure carried enough resolved tetrad
+geometry to attempt the annotation; the remaining 22 of the 104 entries behind
+the 167 instances all five independent programs answered have no row, because
+the channel axis or the tetrad planes could not be established at all.
+Difficulty is the number of those five recovering a correct pose.
 
 | fold | entries | instances | mean tetrads | mean difficulty |
 |---|---:|---:|---:|---:|
@@ -1122,6 +1243,44 @@ in Table 3.
 | smina Vinardo, Glide's box | 5.7–14.9 | 23.1–39.3 |
 | smina Vina | 7.0–16.9 | 21.5–38.3 |
 | smina Vina, Glide's box | 5.6–12.9 | 19.3–36.6 |
+
+**Recovery differs sharply by experimental method, and not in the way a
+reader would guess.** The benchmark mixes 110 X-ray and 96 NMR references, and
+every arm but Glide does substantially better against NMR structures
+(Table 13). Vinardo recovers **4.8%** of X-ray references at top-1 against
+**24.0%** of NMR ones; Vina 6.7% against 16.7%; DOCK 6 grid 12.5% against
+24.2%; RxDock's best-of-10 runs 41.8% against 55.2%. Glide SP is the exception
+and is flat (21.1% against 20.5%). The effect is not the metal chemistry:
+restricted to the 164 instances with no metal and no covalent bond, Vinardo
+still runs 3.7% against 20.0%. We report this as an association and nothing
+more. Experimental method travels with almost everything else in this set —
+fold, crystal packing, the era of deposition, how tightly the ligand is
+defined, and whether a single model can represent the pose at all — and §3.9
+has already shown that fold cannot be separated from those at this size. What
+it does establish is that a reader should not transfer a success rate measured
+on one kind of reference to the other.
+
+**Table 13.** Recovery by experimental method, top-1 / best-of-10, on the
+instances each arm answered within each group.
+
+| arm | X-ray n | top-1 / best-10 | NMR n | top-1 / best-10 |
+|---|---:|---:|---:|---:|
+| Glide SP | 90 | 21.1 / 40.0 | 88 | 20.5 / 48.9 |
+| RxDock | 110 | 16.4 / 41.8 | 96 | 14.6 / 55.2 |
+| DOCK 6 grid | 104 | 12.5 / 25.0 | 95 | 24.2 / 45.3 |
+| smina Vinardo | 104 | 4.8 / 22.1 | 96 | 24.0 / 42.7 |
+| smina Vina | 104 | 6.7 / 17.3 | 96 | 16.7 / 42.7 |
+
+**No pose counted as recovered is physically impossible, as far as a clash
+screen can tell.** Every top-ranked pose of the 173 ranking failures was
+measured against its own prepared receptor: the closest heavy-atom to
+heavy-atom contact has a **median of 2.91 Å** and a **minimum of 2.43 Å**, and
+**none of the 173** falls below 2.0 Å. That is the narrowest useful form of a
+physical-validity check and we do not present it as more: it tests
+intermolecular clash only, not internal geometry, bond lengths, planarity or
+stereochemistry in the manner of PoseBusters (Buttenschoen et al., 2024). The
+rates in this paper should still be read as upper bounds for that reason, but
+not because the poses are interpenetrating the receptor.
 
 **No equivalence is claimed anywhere.** Where this paper says two settings
 cannot be told apart it means no statistically significant difference was
@@ -1232,7 +1391,7 @@ reverse is being made badly.
 
 Sixty-four of 206 instances are solved by none of the five independent
 programs even at best-of-10. Whatever is wrong is not a property of any one
-program's search or function, since five independently developed searches and
+program's search or function, since four independently developed searches and
 five independently calibrated functions fail on the same near-third of the
 set. Adding DOCK 6 to the four-program comparison rescued 7 of the 71 that had
 defeated all four — a real contribution, and a small one against what is left.
@@ -1255,16 +1414,30 @@ separate verdicts. §3.7 keeps that from becoming a claim about ligands in
 general — size and flexibility do predict difficulty on their own, so the
 ligand is not irrelevant; what the paired design shows is that knowing *which*
 ligand you hold tells you less than knowing which quadruplex you are docking
-into. Both readings point the same way for effort. A scoring function
-retrained on quadruplex–ligand affinities addresses the half where less of the
-variance lives, while the receptor half — channel cations, groove geometry,
-the electrostatics of a tetrad face — is where more of it does. We state this
-as a result about this benchmark and not a law: the 167 instances all five
-programs answered span 50 sequences and 70 ligands, which is enough to
-separate the two effects here and not enough to say how either behaves outside
-the PDB's sampling of quadruplex folds. §3.9 is a first attempt at the obvious next
-question, which property of the quadruplex carries the effect, and this set
-cannot answer it.
+into.
+
+An earlier version of this paragraph went further and recommended spending
+effort on receptor representation rather than on scoring particular
+chemotypes, on the grounds that more of the variance sits in the receptor
+half. We withdraw that. A permutation test on pairwise agreement establishes
+an association and estimates no variance at all; when the variance *is*
+estimated (§3.6) the receptor component exceeds the ligand component by a
+factor of about 1.75, both together account for about a third of the total,
+and a marginal view of the same data makes the two indistinguishable. The
+asymmetry is real as an association and too small, too uncertain and too
+confounded to license a spending priority. The narrower statement we will
+make is that a benchmark built from one quadruplex cannot see this effect at
+all, and that anything aiming to predict which complexes dock well has to
+represent the receptor as well as the ligand.
+
+We state §3.6 as a result about this benchmark and not a law: the 167
+instances all five programs answered span 50 sequences and 70 ligands, which
+is enough to separate the two effects here and not enough to say how either
+behaves outside the PDB's sampling of quadruplex folds. §3.9 is a first
+attempt at the obvious next question, which property of the quadruplex
+carries the effect, and this set cannot answer it; §3.10 finds the same
+confounding for experimental method, where every arm but Glide recovers NMR
+references far better than X-ray ones.
 
 ### What the disagreement between programs means
 
@@ -1302,10 +1475,17 @@ report replicate runs.
    correct is roughly four to one.
 3. **Re-run stochastic docking and report the spread.** One in eleven
    complexes will not give the same answer twice.
-4. **Expect no benefit from nucleic-acid mode, and none from Glide XP over
-   SP.**
-5. **Work on scoring.** The search is already finding the answer about twice
-   as often as the function recognises it.
+4. **Do not pay for nucleic-acid mode or for Glide XP over SP.** Neither
+   showed a detectable benefit here, and XP was significantly worse at
+   best-of-10; this bounds the benefit rather than excluding it.
+5. **Work on final ranking.** The search is already finding the answer about
+   twice as often as the function recognises it, and §3.2 puts that gap at
+   12.0 points above the whole spread between programs, with a 95% interval
+   from 1.5 to 18.6.
+6. **Say which references you measured on.** Recovery against NMR and X-ray
+   references differs by up to twenty points for the same program (§3.10), so
+   a rate quoted without the composition of its reference set is not
+   comparable with anyone else's.
 
 ### What this work does not show
 
@@ -1313,8 +1493,8 @@ Nothing here concerns affinity prediction or virtual screening enrichment:
 pose recovery and ranking a library are different tasks, and a program may be
 good at one and poor at the other. Nothing here tests machine-learned docking
 or any program version released after those tested. The benchmark is
-self-docking, which is the easier problem and an upper bound on cross-docking
-performance. And a correct RMSD is not a correct binding model: physical
+self-docking, which is the easier problem; cross-docking was not tested here,
+so how much lower it runs on this set is unknown. And a correct RMSD is not a correct binding model: physical
 plausibility was not tested in the manner of PoseBusters (Buttenschoen et al.,
 2024), so a pose counted as recovered here may still be chemically
 unreasonable in ways RMSD does not see. §5 sets out these boundaries in full.
@@ -1357,10 +1537,11 @@ rather than searches; the 2021 evaluation drove its *search* with the
 solvation model, the stronger intervention, so our null result does not
 contradict their positive one and should not be read as doing so. The
 metal-bond rule of §2.4 can only lower an RMSD, so the direction of every
-figure it touches is favourable to us. And no pose was checked for internal
-geometry, clashes or stereochemistry in the manner of PoseBusters
-(Buttenschoen et al., 2024): a pose counted as recovered on RMSD may be
-chemically unreasonable, and the rates should be read as upper bounds.
+figure it touches is favourable to us. And physical validity is only partly
+checked: §3.10 screens every top-ranked pose for intermolecular clash and none
+falls below 2.0 Å, but internal geometry, bond lengths, planarity and
+stereochemistry were not tested in the manner of PoseBusters (Buttenschoen et
+al., 2024), so the rates should still be read as upper bounds.
 
 **What the statistics support.** Pairwise comparisons are reported uncorrected
 except where a Holm-adjusted value is given beside them; the count and the
@@ -1399,21 +1580,28 @@ layers than the rest, so they are not a random fifteen. Molecularity, tetrad
 count and channel cation are recorded in `topology.tsv` but not analysed, and
 syn/anti glycosidic angles are not computed.
 
-**The reversal analysis of §3.8** carries three further limits. It covers the
+**The reversal analysis of §3.8** carries two further limits. It covers the
 four arms whose top-ranked pose could be read from their own output, not all
 eleven, so the reversal rate is a property of those four. The intermediate
 correlation band is a heterogeneous remainder rather than a third class — it
-holds 20 of Vina's 36 failures. And the comparison assumes each program writes
-poses in the input ligand's atom order, confirmed for the exemplar but not row
-by row. The threshold itself is no longer among the limits: −0.9, −0.8 and
-−0.7 give 59, 65 and 68 reversals.
+holds 20 of Vina's 36 failures. Three earlier limits have been removed rather
+than restated: the threshold is not load-bearing (−0.9, −0.8 and −0.7 give 59,
+65 and 68 reversals), the baseline is now exact rather than conservative, and
+atom correspondence is validated for all 1600 poses rather than one exemplar,
+which cost the 21 smina pools that failed it. What remains unestablished is
+indifference itself: no preference for the reversed orientation was detected,
+but equal scoring of a pose and its reverse was not demonstrated, which would
+need within-pool score comparisons the stored output does not carry for every
+arm.
 
-**The references themselves are not certain.** The set mixes X-ray and NMR
-structures and scores against one model. §2.4 raises the cutoff for the 11
+**The references themselves are not certain.** The set mixes 110 X-ray and 96
+NMR structures and scores against one model. §2.4 raises the cutoff for the 11
 instances whose NMR ensemble moves further than 2.0 Å across its own models,
-but crystallographic resolution, ligand occupancy and alternative
-conformations are not recorded, and recovery is not reported by experimental
-method. For the reversal analysis in particular, an orientation scored here as
+and §3.10 now reports recovery separately by method — where the difference
+reaches twenty points for some arms and is confounded with everything else
+that travels with deposition method. Crystallographic resolution (median
+2.10 Å here), ligand occupancy and alternative conformations are recorded but
+not analysed. For the reversal analysis in particular, an orientation scored here as
 wrong may in some cases be compatible with the experimental restraints.
 
 ---
@@ -1437,6 +1625,10 @@ Buttenschoen, M., Morris, G. M., & Deane, C. M. (2024). PoseBusters: AI-based
 docking methods fail to generate physically valid poses or generalise to
 novel sequences. *Chemical Science*, *15*(9), 3130–3139.
 https://doi.org/10.1039/D3SC04185A
+
+Chhabra, S., Xie, J., & Frank, A. T. (2020). RNAPosers: Machine learning
+classifiers for ribonucleic acid–ligand poses. *The Journal of Physical
+Chemistry B*, *124*(22), 4436–4445. https://doi.org/10.1021/acs.jpcb.0c02322
 
 Dickerhoff, J., Warnecke, K. R., Wang, K., Deng, N., & Yang, D. (2021).
 Evaluating molecular docking software for small molecule binding to
@@ -1491,10 +1683,18 @@ small molecule to repress c-MYC transcription. *Proceedings of the National
 Academy of Sciences*, *99*(18), 11593–11598.
 https://doi.org/10.1073/pnas.182256799
 
+Stefaniak, F., & Bujnicki, J. M. (2021). AnnapuRNA: A scoring function for
+predicting RNA-small molecule binding poses. *PLOS Computational Biology*,
+*17*(2), e1008309. https://doi.org/10.1371/journal.pcbi.1008309
+
 Sun, D., Thompson, B., Cathers, B. E., Salazar, M., Kerwin, S. M., Trent,
 J. O., Jenkins, T. C., Neidle, S., & Hurley, L. H. (1997). Inhibition of human
 telomerase by a G-quadruplex-interactive compound. *Journal of Medicinal
 Chemistry*, *40*(14), 2113–2116. https://doi.org/10.1021/jm970199z
+
+Tan, C. W., Kwoh, C. K., & Mu, Y. (2024). RmsdXNA: RMSD prediction of nucleic
+acid-ligand docking poses using machine-learning method. *Briefings in
+Bioinformatics*, *25*(3), bbae166. https://doi.org/10.1093/bib/bbae166
 
 Trott, O., & Olson, A. J. (2010). AutoDock Vina: Improving the speed and
 accuracy of docking with a new scoring function, efficient optimization, and
@@ -1512,6 +1712,16 @@ H.-Y., Chen, H.-D., Cai, K.-C., Li, Q., Yang, S., Tang, Y.-L., & Li, F.
 i-motif ligands. *Nucleic Acids Research*, *50*(D1), D150–D160.
 https://doi.org/10.1093/nar/gkab952
 
+Wang, Z., DeFalco, L., Jaladanki, C. K., Lee, S., & Fan, H. (2026).
+Evaluating molecular docking programs for RNA-targeted ligand screening:
+Influence of binding modes and ligand types. *Journal of Chemical Information
+and Modeling*, *66*(10), 6120–6130. https://doi.org/10.1021/acs.jcim.6c00152
+
+Zhou, Y., Jiang, Y., & Chen, S.-J. (2021). RNA–ligand molecular docking:
+Advances and challenges. *WIREs Computational Molecular Science*, *12*(3),
+e1571. https://doi.org/10.1002/wcms.1571
+
+
 ---
 
 ## Figures
@@ -1525,7 +1735,8 @@ n = 178 to 206 per arm; each arm scored only on the instances it answered.
 poses. Dashed: the pose ranked first. The vertical gap between a pair is that
 program's ranking loss, at any cutoff. The five independent programs, on the
 instances each answered. A single cutoff throughout; the headline rates raise
-it for 11 symmetric ligands, worth about a point.
+it for the 11 instances whose own NMR ensemble spreads past 2.0 A, worth about
+a point.
 
 **Figure 3.** Agreement on the hard cases, five independent programs.
 Instances by how many programs recover a correct pose among ten. Nothing in

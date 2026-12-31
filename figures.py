@@ -468,8 +468,12 @@ def fig2(by, path="fig2.svg"):
     s.text(L + plotw / 2, B + 34, "RMSD cutoff (A)", size=10, anchor="middle", fill="#555")
     s.note("The five independent programs, on the instances each "
                          "answered.")
+    # Was "for 11 symmetric ligands": the raised cutoff is the reference's own
+    # NMR ensemble spread, nothing to do with symmetry (2.4). The wrong version
+    # outlived its correction in the body because nothing compared the two.
     s.note("A single cutoff throughout; the headline rates raise it "
-                         "for 11 symmetric ligands, worth about a point.")
+                         "for the 11 instances whose own NMR ensemble spreads "
+                         "past 2.0 A, worth about a point.")
     return s.save(path)
 
 

@@ -20,6 +20,7 @@ import csv, re, sys, collections
 from math import comb
 
 import flips
+import round2
 
 DOC = "RESULTS.md"
 import re
@@ -644,8 +645,9 @@ def run(c):
     c.text("3.8 distinct complexes", "**%s distinct ones**" % _fs["complexes"])
     c.text("3.8 arms per complex", "%.1f arms apiece"
            % (int(_fs["n"]) / int(_fs["complexes"])))
-    c.text("3.8 naive p once the correct pose is removed",
-           "to %.3f, clustering by complex" % float(_fs["naive_p_adj"]))
+    c.text("3.8 one-correct-removed pool rate",
+           "from %.0f%% to %.0f%% and moves every p-value"
+           % (float(_fs["pool_pct"]), float(_fs["pool_adj_pct"])))
     _ts = {}
     with open("topology_summary.tsv", encoding="utf-8") as fh:
         next(fh)
@@ -697,6 +699,98 @@ def run(c):
     _rx206 = 100.0 * sum(r["hit_best"] == "1" for r in arms["default"]) / len(_n206)
     c.text("3.1 all-206 best-of-10 leaders",
            "performer at %.1f%% against Glide SP's %.1f%%**" % (_rx206, _sp206))
+
+    # ---- second-round analyses, all from round2_summary.tsv ----
+    import round2 as _r2
+    _R = _r2.read_summary()
+    c.text("3.2 headline difference and interval",
+           "**%s points, 95%% CI %s to %s**"
+           % (_R["headline_all_d"], _R["headline_all_lo"], _R["headline_all_hi"]))
+    c.text("3.2 share of replicates at or below zero",
+           "and %.1f%% of replicates" % (100 * float(_R["headline_all_p"])))
+    c.text("3.2 clusters behind the interval",
+           "the %s sequence clusters" % _R["headline_all_clusters"])
+    c.text("3.5 chemical exclusion size",
+           "%s\nof 206, leaving **%s instances with no metal and no covalent bond**"
+           % (_R["chem_dropped"], _R["chem_kept"]))
+    c.text("3.5 SP and RxDock without metals",
+           "from 20.8%% to **%s%%** at top-1 and RxDock falls from 15.5%% to **%s%%**"
+           % (_R["sp_chem_top1"], _R["default_chem_top1"]))
+    c.text("3.5 deficit without metals",
+           "grows from 32.5 to **%s points**" % _R["headline_chem_deficit"])
+    c.text("3.5 headline survives the exclusion",
+           "positive at **%s points**" % _R["headline_chem_d"])
+    c.text("3.5 hard set without metals",
+           "**rises from %s%% to %s%%**"
+           % (_R["hard_all_pct"], _R["hard_chem_pct"]))
+    c.text("3.5 hard common subset without metals",
+           "from %s%% to %s%%." % (_R["hard_all_common_pct"], _R["hard_chem_common_pct"]))
+    c.text("3.8 correct poses per pool",
+           "**%s\ncorrect poses on average**" % _R["rev_all_correct_per_pool"])
+    c.text("3.8 exact baseline, all rows",
+           "to **%s%%** against an observed **%s%%**"
+           % (_R["rev_all_pool_exact"], _R["rev_all_flip_pct"]))
+    c.text("3.8 exact baseline p, all rows",
+           "p-value to **%s**." % _R["rev_all_p_flip"])
+    c.text("3.8 mis-ordered pools",
+           "**%s of the %s pools, every one of them\nsmina**"
+           % (_R["order_bad"], _R["order_checked"]))
+    c.text("3.8 reversals in the mis-ordered pools",
+           "only **%s of the %s**" % (_R["order_bad_flips"], _R["rev_all_flips"]))
+    c.text("3.8 validated subset",
+           "**%s validated rows**" % _R["rev_valid_n"])
+    c.text("3.8 validated subset figures",
+           "%s reversals, **%s%%**, against an exact pool\nbaseline of **%s%%**, p = **%s**"
+           % (_R["rev_valid_flips"], _R["rev_valid_flip_pct"],
+              _R["rev_valid_pool_exact"], _R["rev_valid_p_flip"]))
+    c.text("3.8 strict definition",
+           "keeps **%s of the %s**, a rate of **%s%%**"
+           % (_R["rev_valid_strict"], _R["rev_valid_n"], _R["rev_valid_strict_pct"]))
+    c.text("3.8 strict p", "baseline, p = **%s**." % _R["rev_valid_p_strict"])
+    c.text("3.6 variance components",
+           "**%.3f for the sequence and\n%.3f for the ligand**"
+           % (float(_R["vc_seq"]), float(_R["vc_lig"])))
+    c.text("3.6 variance ratio", "a ratio of **%s to 1**"
+           % _R["vc_ratio"].rstrip("0").rstrip("."))
+    c.text("3.6 variance shares",
+           "**%s%% and %s%%**" % (_R["vc_seq_pct"], _R["vc_lig_pct"]))
+    c.text("3.6 residual share", "**%s%% is residual**" % _R["vc_resid_pct"])
+    c.text("3.6 GEE correlations",
+           "**%s** against a within-ligand correlation of **%s**"
+           % (_R["gee_seq"], _R["gee_lig"]))
+    c.text("3.6 observations in the model",
+           "%s observations" % _R["vc_n_obs"])
+
+    c.text("3.10 clash screen",
+           "**median of %s \u00c5** and a **minimum of %s \u00c5**"
+           % (_R["clash_median"], _R["clash_min"]))
+    c.text("3.10 nothing clashes",
+           "**none of the %s** falls below 2.0" % _R["clash_screened"])
+    # Three tables in 3.10 each carry a "| Glide SP |" row, so the row has to
+    # be found inside Table 13's body rather than document-wide.
+    _m13 = {r.split("|")[1].strip(): nums(r)
+            for r in table_body(paper, "| arm | X-ray n |")}
+    for lbl, arm in (("Glide SP", "sp"), ("RxDock", "default"),
+                     ("DOCK 6 grid", "d6_eem"), ("smina Vinardo", "vinardo"),
+                     ("smina Vina", "vina")):
+        want = [float(_R["meth_%s_Xray_n" % arm]), float(_R["meth_%s_Xray_top1" % arm]),
+                float(_R["meth_%s_Xray_best" % arm]), float(_R["meth_%s_NMR_n" % arm]),
+                float(_R["meth_%s_NMR_top1" % arm]), float(_R["meth_%s_NMR_best" % arm])]
+        # "DOCK 6 grid" puts a literal 6 in the label cell, so require the
+        # expected values as a contiguous subsequence, as Check.row does.
+        got = [round(x, 1) for x in _m13.get(lbl, [])]
+        exp = [round(x, 1) for x in want]
+        if any(got[i:i + len(exp)] == exp for i in range(len(got) - len(exp) + 1)):
+            c.ok += 1
+        else:
+            c.bad.append("3.10 method row %s: table says %s, data says %s"
+                         % (lbl, got, [round(x, 1) for x in want]))
+    c.text("3.10 instances by method",
+           "mixes %s X-ray and %s NMR references"
+           % (_R["method_Xray_instances"], _R["method_NMR_instances"]))
+    c.text("3.10 vinardo by method",
+           "recovers **%s%%** of X-ray references at top-1 against\n**%s%%**"
+           % (_R["meth_vinardo_Xray_top1"], _R["meth_vinardo_NMR_top1"]))
 
     # Count the BODY only: the abstract repeats p-values from the text, and
     # what multiplicity turns on is how many comparisons were made, not how
@@ -1023,9 +1117,11 @@ def run(c):
     # The Abstract quotes the conservative reversal p and 3.6's gap p; both
     # must come from the scripts, and they are different quantities that have
     # printed the same before now.
-    c.flow("abstract quotes the conservative reversal p",
-           "functions show **no preference** for reversals (p = %s)"
-           % _st["flips_sequence_p_adj"][:4])
+    # The abstract now quotes round2's exact-baseline p on the atom-validated
+    # subset, not flips_summary's one-correct-removed figure.
+    c.flow("abstract quotes the validated reversal p",
+           "preference** for reversals (p = %s)"
+           % ("%.2f" % float(round2.read_summary()["rev_valid_p_flip"])))
     c.flow("abstract quotes the receptor-vs-ligand gap",
            "(gap %s programs,\np = %s)" % (_st["pair_gap"], _st["pair_gap_p"][:5]))
     # Arithmetic done by hand in the prose, re-done here so it cannot drift.
@@ -1104,11 +1200,9 @@ def run(c):
             ("3.8 threshold sensitivity",
              "\u22120.9 gives %s reversals and \u22120.7 gives %s, against %s at \u22120.8"
              % (_fl["flips_at_m09"], _fl["flips_at_m07"], _fl["k"])),
-            ("3.8 the corrected pool rate",
-             "rate from **%s%% to %s%%**" % (_fl["pool_pct"], _fl["pool_adj_pct"])),
-            ("3.8 the corrected p-values",
-             "clustering by complex to **%s**, clustering by sequence to\n**%s**"
-             % (_fl["cluster_p_adj"], _st["flips_sequence_p_adj"])),
+            # superseded by round2's exact baseline; the one-correct-removed
+            # figures stay in the text as the step between, and are checked
+            # above from flips_summary.tsv.
             ("3.6 the gap between the pair means",
              "**%s programs**" % _st["pair_gap"]),
             ("3.6 the gap's p-value",

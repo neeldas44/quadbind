@@ -40,6 +40,7 @@ Dickerhoff et al. (*Int. J. Mol. Sci.* **2021**, 22, 10801).
 | `svg2pdf.py` | converts those figures to vector PDF for submission |
 | `structfig.py` | renders the two structural panels of figure 7 with PyMOL |
 | `topology.py` | annotates each quadruplex's fold from coordinates, and tests it |
+| `round2.py` | second-round review analyses: the headline difference as a bootstrapped interval, metal/covalent exclusion, the exact reversal baseline, atom-correspondence validation, recovery by experimental method, the clash screen and crossed variance components | `round2_summary.tsv` |
 | `md2docx.py` | writes both .docx from PAPER.md, figures embedded, stdlib only |
 | `docx_qc.py` | checks both against PAPER.md and against each other |
 | `verify_doc.py` | re-derives every number in the documents and fails on any mismatch |
