@@ -1345,6 +1345,21 @@ def run(c):
            % (_sf("vina_gain_obs"), _sf("vina_gain_lo"), _sf("vina_gain_hi"),
               _sf("vinardo_gain_obs"), _sf("vinardo_gain_lo"),
               _sf("vinardo_gain_hi")))
+    # Table 5b's ten-pose row comes from a separate run of a stochastic search,
+    # so it does NOT reproduce Table 5 exactly. The caption says the gap is at
+    # most a point; if a rerun widens it, the caption becomes wrong.
+    _gap = 0.0
+    for _a in ("vina", "vinardo"):
+        _m = [r for r in rows() if r["arm"] == _a]
+        _mt = 100.0 * sum(r["hit_top1"] == "1" for r in _m) / len(_m)
+        _mb = 100.0 * sum(r["hit_best"] == "1" for r in _m) / len(_m)
+        _gap = max(_gap, abs(_sf("%s_at10_top1" % _a) - _mt),
+                   abs(_sf("%s_at10_best" % _a) - _mb))
+    if _gap <= 1.0:
+        c.ok += 1
+    else:
+        c.bad.append("Table 5b's caption allows at most a point between it and"
+                     " Table 5; the gap is %.1f" % _gap)
     c.flow("3.2 both gains share one cluster count",
            "over %s sequence clusters" % _sv["vina_gain_clusters"])
     if _sv["vina_gain_clusters"] == _sv["vinardo_gain_clusters"]:

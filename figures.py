@@ -430,7 +430,7 @@ def fig2(by, path="fig2.svg"):
     plotw = w - L - R
     h = T + ploth + 76
     s = Svg(w, h)
-    s.title('Recovery at every cutoff, not just 2.0 A')
+    s.title('Recovery at every cutoff, not just 2.0 \u00c5')
     s.sub("Solid: best of ten poses. Dashed: the pose ranked first.")
     s.sub("The vertical gap between a pair is that program's ranking "
                      "loss, at any cutoff.")
@@ -473,7 +473,7 @@ def fig2(by, path="fig2.svg"):
     # outlived its correction in the body because nothing compared the two.
     s.note("A single cutoff throughout; the headline rates raise it "
                          "for the 11 instances whose own NMR ensemble spreads "
-                         "past 2.0 A, worth about a point.")
+                         "past 2.0 \u00c5, worth about a point.")
     return s.save(path)
 
 
@@ -570,7 +570,7 @@ def fig7(path="fig7.svg"):
                      % (f["cluster_p"], f["complexes"]))
     s.sub("not at all once the correct pose is taken out of the pool: the rate"
                      " rises to %s%% and p to %s." % (f["pool_adj_pct"], seqadj))
-    s.sub("In the %s reversals the centroid moves a median %s A, %s A of it "
+    s.sub("In the %s reversals the centroid moves a median %s \u00c5, %s \u00c5 of it "
                      "along the" % (f["geom_n"], f["centroid_med"], f["axial_med"]))
     s.sub("channel axis, and %s of %s stay on the deposited tetrad face."
                      % (f["same_face"], f["geom_n"]))

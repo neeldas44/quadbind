@@ -51,6 +51,7 @@ are blind to the wrong orientation rather than drawn to it. Difficulty tracks
 the quadruplex rather than the ligand (gap 0.36 programs, p = 0.027).
 Vina-family results are **not reproducible per complex**; Glide, RxDock and
 DOCK 6 are.
+
 ---
 
 ## 1. Introduction
@@ -449,6 +450,9 @@ difference in §3.5.
 
 ### 3.1 All eleven settings perform poorly, and most are not separable
 
+Pose recovery under every arm is given in **Table 3**, at top-1 and at
+best-of-10.
+
 **Table 3.** Pose recovery under all eleven settings, with Wilson score
 intervals. *n* is the number of the 206 benchmark instances that arm answered;
 each arm is scored only on those. The best value in each column is in bold.
@@ -600,10 +604,12 @@ correct among the ten to rank. The three sum to 100%.
 | smina Vina, Glide's box | 9.0% | 18.5% | 72.5% |
 
 **Table 5b.** The same decomposition as Table 5, read at four pose counts
-from one search, for the two arms whose retained-pose count can be varied
-directly. Columns as in Table 5. Top-1 cannot move with the pose count — the
-first pose is the same pose at every depth — which is a check on the
-truncation rather than a result.
+from a single re-run, for the two arms whose retained-pose count can be varied
+directly. Columns as in Table 5. Because this is a separate run of a
+stochastic search, its ten-pose row differs from Table 5 by up to a point —
+the reproducibility margin of §S2 — rather than reproducing it exactly. Top-1
+cannot move with the pose count, the first pose being the same pose at every
+depth, which is a check on the truncation rather than a result.
 
 | arm | poses retained | top-1 | ranking | never retained |
 |---|---:|---:|---:|---:|
@@ -923,10 +929,10 @@ The rates of §3.2 do not say what the wrongly ranked pose looks like. This
 section does.
 
 Call an instance a **ranking failure** for an arm when that arm generated a
-pose within 2.0 A and put one beyond 2.0 A first. For each, the top-ranked
+pose within 2.0 Å and put one beyond 2.0 Å first. For each, the top-ranked
 pose was classified by projecting every heavy atom onto the long axis of the
 deposited ligand and correlating an atom's position along that axis in the
-deposited pose with its position in the docked one. A correlation near -1
+deposited pose with its position in the docked one. A correlation near −1
 means the molecule lies in the same place along the same line but **end for
 end**; near +1 means the same way round; in between means neither.
 **Table 9** gives the counts.
@@ -946,7 +952,7 @@ The 65 span 26 distinct ligand codes and 36 distinct PDB entries, and 45
 instances are reversed by at least one arm, so this is not one chemotype
 repeating. Neither is it an artefact of molecular symmetry: the RMSDs that
 define a ranking failure come from `obrms`, which matches a ligand onto itself
-under every automorphism, so a pose counted beyond 2.0 A is beyond it after the
+under every automorphism, so a pose counted beyond 2.0 Å is beyond it after the
 best symmetry mapping that exists.
 
 **Interpreting the table requires a baseline.** A reversal rate of 38% says
@@ -1018,8 +1024,8 @@ reversed pose the ligand is on the correct face, in the correct plane, making
 contact of the correct kind, and only its direction is wrong. The exemplar
 in
 Figure 7A, `7X8O_KPT_X101`, is unflagged and carries no metal: Glide SP
-generated the deposited pose to 0.45 A and ranked a reversal of it first at
-8.00 A, the two differing by 0.29 A along the channel axis and 1.60 A in
+generated the deposited pose to 0.45 Å and ranked a reversal of it first at
+8.00 Å, the two differing by 0.29 Å along the channel axis and 1.60 Å in
 centroid, and all ten of its poses lie on the same tetrad face as the deposited
 ligand. A deficiency of that shape is narrower than "the function is
 inaccurate", and it is the kind a term sensitive to direction within the
@@ -1131,8 +1137,9 @@ What the larger set changes is that the claim becomes a number: **between 32%
 and 58% of the correct poses a program generates are then ranked first**. That
 is more useful than the direction of the effect, because it is a ceiling. Any
 rescoring method applied to an existing pose set is bounded above by the
-best-of-10 rate — 44.4% for Glide SP, 48.1% for RxDock — and cannot reach the
-top-1 rate of a better search. It also
+best-of-10 rate — 44.4% for Glide SP, 48.1% for RxDock — because it can only
+reorder poses the search already produced, and no reordering reaches a pose
+that was never generated. It also
 locates the achievable gain: roughly doubling top-1 accuracy requires no new
 sampling at all, only a function that correctly orders ten poses the program
 has already produced.
@@ -1235,19 +1242,17 @@ ligand is not irrelevant; what the paired design shows is that knowing *which*
 ligand you hold tells you less than knowing which quadruplex you are docking
 into.
 
-An earlier version of this paragraph went further and recommended spending
-effort on receptor representation rather than on scoring particular
-chemotypes, on the grounds that more of the variance sits in the receptor
-half. We withdraw that. A permutation test on pairwise agreement establishes
-an association and estimates no variance at all; when the variance *is*
-estimated (§3.6) the receptor component exceeds the ligand component by a
-factor of about 1.75, both together account for about a third of the total,
-and a marginal view of the same data makes the two indistinguishable. The
-asymmetry is real as an association and too small, too uncertain and too
-confounded to license a spending priority. The narrower statement we will
-make is that a benchmark built from one quadruplex cannot see this effect at
-all, and that anything aiming to predict which complexes dock well has to
-represent the receptor as well as the ligand.
+**It does not license a spending priority between the two, and we draw
+none.** A permutation test on pairwise agreement establishes an association
+and estimates no variance at all; where the variance *is* estimated (§3.6)
+the receptor component exceeds the ligand component by a factor of about
+1.75, both together account for about a third of the total, and a marginal
+view of the same data makes the two indistinguishable. The asymmetry is real
+as an association and too small, too uncertain and too confounded to tell
+anyone where to spend effort. What follows from it is narrower: a benchmark
+built from one quadruplex cannot see this effect at all, and anything aiming
+to predict which complexes dock well has to represent the receptor as well as
+the ligand.
 
 We state §3.6 as a result about this benchmark and not a law: the 167
 instances all five programs answered span 50 sequences and 70 ligands, which
@@ -1320,7 +1325,6 @@ unreasonable in ways RMSD does not see. §5 sets out these boundaries in full.
 
 ## 5. Limitations
 
-
 **What the benchmark measures.** Every ligand is docked into its own cognate
 structure, which is the easier problem; cross-docking would be lower, and
 nothing here estimates by how much. Pose recovery is not affinity, so no rate
@@ -1328,8 +1332,11 @@ here speaks to virtual screening. Receptors are dry, which for water-mediated
 groove binders is a simplification with consequences rather than a formality.
 Everything ran on one machine with one build of each program.
 
-**What the set does not contain.** Three entries (`26JR`, `6PNK`, `7QVQ`) are
-excluded for genuine atom loss. Six instances cannot be typed by AutoDock,
+**What the set does not contain.** Four instances are excluded, three whose
+receptor loses site atoms and one with no channel cation where the fold
+requires one (§2.1); three entries fail an automated preparation check for
+atom loss, and that is reported rather than repaired (§2.2). Six instances
+cannot be typed by AutoDock,
 which has no Sr, Ba or Tl, so the Vina-family arms are blind to them; the
 failure is in the *receptor*, and the six dock normally once the cation is
 deleted — a diagnosis rather than a remedy, since that ion is what the fold is
@@ -1539,12 +1546,7 @@ bar: a correct pose among the ten generated. Dark bar: that pose ranked first.
 The unfilled remainder of each bar is accuracy lost at the ranking step alone.
 n = 178 to 206 per arm; each arm scored only on the instances it answered.
 
-**Figure 2.** Recovery at every cutoff, not just 2.0 A. Solid: best of ten
-poses. Dashed: the pose ranked first. The vertical gap between a pair is that
-program's ranking loss, at any cutoff. The five independent programs, on the
-instances each answered. A single cutoff throughout; the headline rates raise
-it for the 11 instances whose own NMR ensemble spreads past 2.0 A, worth about
-a point.
+**Figure 2.** Recovery at every cutoff, not just 2.0 Å. Solid: best of ten poses. Dashed: the pose ranked first. The vertical gap between a pair is that program's ranking loss, at any cutoff. The five independent programs, on the instances each answered. A single cutoff throughout; the headline rates raise it for the 11 instances whose own NMR ensemble spreads past 2.0 Å, worth about a point.
 
 **Figure 3.** Agreement on the hard cases, five independent programs.
 Instances by how many programs recover a correct pose among ten. Nothing in
@@ -1572,17 +1574,7 @@ Lower means the two agree. Same-quadruplex pairs are from different PDB
 entries, so no shared experiment explains their agreement. Permutation test,
 10 000 shuffles of difficulty across instances with the design fixed.
 
-**Figure 7.** A ranking failure is often the ligand laid down backwards.
-Across Glide SP, Glide XP, Vina and RxDock, 65 of 173 ranking failures (38%)
-place the ligand on the correct face but end for end. Flips are 29% of all
-poses generated, so scoring favours them only slightly on that baseline (p =
-0.010 resampling the 110 complexes), and not at all once the correct pose is
-taken out of the pool: the rate rises to 33% and p to 0.153. In the 65
-reversals the centroid moves a median 1.68 A, 0.31 A of it along the channel
-axis, and 63 of 65 stay on the deposited tetrad face. Potassium in purple.
-Both complexes are unflagged, so neither can be dismissed as a broken entry.
-In A all ten generated poses lie on the same face as the deposited ligand;
-the top-ranked one is reversed within it.
+**Figure 7.** A ranking failure is often the ligand laid down backwards. Across Glide SP, Glide XP, Vina and RxDock, 65 of 173 ranking failures (38%) place the ligand on the correct face but end for end. Flips are 29% of all poses generated, so scoring favours them only slightly on that baseline (p = 0.010 resampling the 110 complexes), and not at all once the correct pose is taken out of the pool: the rate rises to 33% and p to 0.153. In the 65 reversals the centroid moves a median 1.68 Å, 0.31 Å of it along the channel axis, and 63 of 65 stay on the deposited tetrad face. Potassium in purple. Both complexes are unflagged, so neither can be dismissed as a broken entry. In A all ten generated poses lie on the same face as the deposited ligand; the top-ranked one is reversed within it.
 
 ---
 
