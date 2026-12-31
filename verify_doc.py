@@ -844,7 +844,10 @@ def run(c):
     # Captions repeat a p-value the Results already reported, exactly as the
     # Abstract does, and neither is a further comparison. Count the body only.
     body = paper[paper.index("## 1. Introduction"):paper.index("## Figures")]
-    nbody = len(re.findall(r"p = [0-9.]+", body))
+    # Bold matters: 3.8 writes several of its p-values as "p = **0.541**",
+    # and a pattern without the markers counts 38 where the body holds 41.
+    # The check then passes while the sentence it guards is wrong.
+    nbody = len(re.findall(r"p = \*{0,2}[0-9.]+", body))
     c.text("paper comparison count",
            "%s p-values appear in the body" % NUMWORD.get(nbody, str(nbody)))
     # The same count is named again further down the paragraph. It had gone
@@ -1392,7 +1395,7 @@ def run(c):
     _deep = int(_sv["vina_deep_n"]) + int(_sv["vinardo_deep_n"])
     c.flow("3.2 counts the deep poses it clash-screened", "those %d deep poses" % _deep)
     c.flow("5 repeats that deep-pose count",
-           "as does \u00a73.2 for its %d deep poses" % _deep)
+           "and \u00a73.2 its %d deep poses" % _deep)
     c.flow("3.2 closest contact among the deep poses",
            "is %.2f \u00c5" % min(_sf("vina_deep_min_contact"),
                                   _sf("vinardo_deep_min_contact")))
@@ -1915,6 +1918,34 @@ def run(c):
                      " so it cannot establish anything about those")
     else:
         c.ok += 1
+
+    # 7 named a version DOI and said it held "the exact state of the data
+    # behind every number reported here" while that release sat 55 commits
+    # behind HEAD, so the claim was false and no numeric check could see it:
+    # a DOI is not a figure. Compare the named tag against the working tree.
+    _tag = re.search(r"v(\d+\.\d+\.\d+)", _paper_src[_paper_src.index("## 7"):]
+                     if "## 7" in _paper_src else "")
+    if _tag:
+        try:
+            import subprocess
+            _behind = subprocess.run(
+                ["git", "rev-list", "v%s..HEAD" % _tag.group(1), "--count"],
+                capture_output=True, text=True, timeout=20)
+            _n = int((_behind.stdout or "0").strip() or 0)
+        except Exception:
+            _n = None
+        if _n is None:
+            c.bad.append("could not check how far v%s lags HEAD"
+                         % _tag.group(1))
+        elif _n and re.search(r"exact state of the data behind\s+every number",
+                              " ".join(_paper_src.split())):
+            c.bad.append("7 claims v%s holds the state behind every number,"
+                         " but it is %d commits behind HEAD"
+                         % (_tag.group(1), _n))
+        else:
+            c.ok += 1
+    else:
+        c.bad.append("7 names no version tag to check the archive against")
 
     c.skipped = [
         "anything sourced from a run log rather than a scored table: pose counts,"

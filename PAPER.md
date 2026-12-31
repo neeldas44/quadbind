@@ -442,20 +442,27 @@ reported alongside the raw p-value wherever a claim rests on a single test.
 It is not applied to the headline rates, which are descriptive.
 
 The classification in §3.8 uses neither. Each arm's count of reversed
-top-ranked poses is tested against that arm's own rate of reversal among all
-the poses it generated, by an exact binomial test, so the baseline is what was
-available to be chosen rather than a nominal half. The four arms are then
+top-ranked poses is tested against the reversal rate among the poses that
+were actually available to be chosen instead — that is, that arm's own
+**incorrect** poses for the same instance, every correct pose removed from
+the pool, since a correct pose is not an alternative the arm could have
+picked and still failed. The baseline is therefore neither a nominal half
+nor the rate over all generated poses, which earlier drafts used and §3.8
+sets aside. For the stricter definition, which also requires the same tetrad
+face and a centroid within 3.0 Å, the pool is narrowed again to the incorrect
+poses meeting those same two conditions, so the observed and expected
+statistics count the same event. The four arms are then
 combined by resampling the 110 distinct complexes that lie behind their 173
 ranking failures, 20 000 times, which is what stops a complex docked by several
 arms from counting as several independent observations; the pooled binomial
 that ignores this is reported alongside, and rejected, in §3.8.
 
-Thirty-eight p-values appear in the body. They are of three kinds — exact
+Forty-one p-values appear in the body. They are of three kinds — exact
 binomial tests on discordant pairs, permutation tests, and the cluster
 bootstraps described above — and they are reported without multiplicity
 correction except where a Holm-adjusted value is given beside them. The
 Abstract repeats three and one figure caption one more; those repeats are not
-further comparisons and are not counted. One of the thirty-eight, the pooled
+further comparisons and are not counted. One of the forty-one, the pooled
 binomial in §3.8, is reported only in order to be set aside as invalid. P-values near 0.05 are treated as describing the data rather than
 establishing a difference, and one such comparison is reported as not a
 difference in §3.5.
@@ -780,9 +787,12 @@ grows from 32.5 to **34.1 points** and the headline difference of §3.2 remains
 positive at **10.0 points**. The result that moves most is the hard set, and it
 moves the wrong way for the comfortable reading: with the metal complexes gone,
 the share of the benchmark no program solves **rises from 31.1% to 35.4%**, and
-on the subset all five answered from 29.3% to 32.4%. Whatever makes this
-benchmark hard, it is not the metal chemistry; removing the metal complexes
-leaves a set that is harder, not easier.
+on the subset all five answered from 29.3% to 32.4%. So the metal complexes do not explain the
+benchmark's poor recovery: removing them leaves a set that is harder, not
+easier. That is weaker than saying the metal chemistry is irrelevant, and
+deliberately so — removing a chemical class also changes the distribution of
+receptors, ligand sizes and binding modes, so what this comparison licenses
+is that metal chemistry is not the explanation, not that it has no effect.
 
 **Table 6b.** Headline rates with metal-containing and covalent complexes
 excluded, against the full benchmark. *n* is the number of instances each arm
@@ -870,8 +880,8 @@ all: a binomial GEE gives an exchangeable within-quadruplex correlation of
 **0.201** against a within-ligand correlation of **0.219**, which is the wrong
 way round. The ratio is also sensitive to the
 clustering unit: grouping on the sequence alone rather than on sequence and
-stoichiometry takes it from 1.75 to **1.36** (§S6), a defensible change of
-unit that moves it by a quarter. We therefore claim the asymmetry as an
+stoichiometry takes it from 1.77 to **1.38** (§S6), a defensible change of
+unit that moves it by a fifth. We therefore claim the asymmetry as an
 association in the paired design and not as a share of explained variance,
 and §4 draws no priority between receptor representation and
 ligand-specific scoring from it.
@@ -989,7 +999,10 @@ end**; near +1 means the same way round; in between means neither.
 **Table 9** gives the counts.
 
 **Table 9.** Ranking failures classified as the ligand laid down end for end,
-by arm.
+by arm. These are the counts **before** the atom-order check two paragraphs
+below, which removes 21 pools and leaves 62 reversals of 152; the per-arm
+split is given here because the check removes whole pools from one program
+only.
 
 | arm | ranking failures | reversed end for end | share |
 |---|---|---|---|
@@ -1321,7 +1334,7 @@ into.
 none.** A permutation test on pairwise agreement establishes an association
 and estimates no variance at all; where the variance *is* estimated (§3.6)
 the receptor component exceeds the ligand component by a factor of about
-1.75 — 1.36 under a coarser and equally defensible clustering unit (§S6)
+1.77 — 1.38 under a coarser and equally defensible clustering unit (§S6)
 — both together account for about a third of the total, and a marginal view
 of the same data makes the two indistinguishable. The asymmetry is real
 as an association and too small, too uncertain and too confounded to tell
@@ -1439,10 +1452,13 @@ search finding it, which makes §3.3's hard set marginally pessimistic and
 §3.4's ceiling marginally optimistic. The DOCK 6 GB/SA arm rescores rather
 than searches, whereas the 2021 evaluation drove the *search* with solvation,
 so our null does not contradict their positive result. And physical validity
-is only partly checked: §S2 screens every top-ranked pose for clash, as does
-§3.2 for its 67 deep poses, and none falls below 2.0 Å, but internal geometry
-and stereochemistry were not tested in the manner of PoseBusters (Buttenschoen
-et al., 2024), so the rates remain upper bounds. The metal-bond rule of §2.4
+is only partly checked, on a narrower population than it may appear: §S2
+screens the top-ranked pose of each of the 173 ranking failures — poses that
+by definition were *not* recovered — and §3.2 its 67 deep poses, and none
+falls below 2.0 Å. No screen was run over the recovered poses themselves, so
+nothing here establishes their physical validity; internal geometry and
+stereochemistry were not tested in the manner of PoseBusters (Buttenschoen et
+al., 2024) for any pose, and the rates remain upper bounds. The metal-bond rule of §2.4
 can only lower an RMSD, so every figure it touches errs in our favour.
 
 **What the statistics support.** Pairwise comparisons are uncorrected except
@@ -1687,10 +1703,11 @@ used for this manuscript is archived at Zenodo:
 > Das, S. *QuadBind: a curated structural benchmark of G-quadruplex–ligand
 > complexes*, v1.0.0. Zenodo, 2026. DOI: **10.5281/zenodo.25662846**
 
-That is the version DOI and resolves to the exact state of the data behind
-every number reported here. The concept DOI **10.5281/zenodo.25662845** always
-resolves to the most recent version and is the one to cite for the benchmark in
-general.
+The concept DOI **10.5281/zenodo.25662845** always resolves to the most recent
+version and is the one to cite for the benchmark in general. The version DOI
+above names a specific release; the release archived for this manuscript is
+the one tagged at submission, and the repository's `MASTERLOG.md` records what
+changed between releases.
 
 All figures are generated from those same tables, and the structural panels
 of Figure 7 from the deposited and docked coordinates, so no figure or caption

@@ -523,9 +523,9 @@ intervals. Table S7 runs every clustered result in the paper
 under both.
 
 **One quantity moves.** The §3.6 receptor-to-ligand
-variance ratio falls from **1.75 to 1.36**, the receptor
-component from 22.1% to 20.5% of the total and the ligand
-component rising from 12.6% to 15.1%. The direction survives
+variance ratio falls from **1.77 to 1.38**, the receptor
+component from 22.4% to 20.8% of the total and the ligand
+component rising from 12.6% to 15.0%. The direction survives
 and the GEE view stays the wrong way round under both, so
 the conclusion §3.6 draws is unchanged — an
 association, not a share of variance, and no priority
@@ -586,10 +586,10 @@ afterwards.
 | §3.2 Vina pose-count gain, interval high | 28.7 | 29.6 |
 | §3.2 Vinardo pose-count gain, interval low | 8.3 | 8.0 |
 | §3.2 Vinardo pose-count gain, interval high | 17.5 | 18.0 |
-| §3.6 receptor : ligand variance ratio | **1.75** | **1.36** |
-| §3.6 receptor component (% of total) | 22.1 | 20.5 |
-| §3.6 ligand component (% of total) | 12.6 | 15.1 |
-| §3.6 residual (% of total) | 65.3 | 64.4 |
+| §3.6 receptor : ligand variance ratio | **1.77** | **1.38** |
+| §3.6 receptor component (% of total) | 22.4 | 20.8 |
+| §3.6 ligand component (% of total) | 12.6 | 15.0 |
+| §3.6 residual (% of total) | 65.0 | 64.1 |
 | §3.6 GEE within-receptor correlation | 0.201 | 0.193 |
 | §3.6 GEE within-ligand correlation | 0.219 | 0.219 |
 | §3.9 spread between fold-class means (programs) | 1.37 | 1.37 |
