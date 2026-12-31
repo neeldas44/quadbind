@@ -307,6 +307,15 @@ number that exists elsewhere in the paper and confirming it also fails, and by
 renaming a mapped section and confirming the check reports that rather than
 passing silently.
 
+The twenty table captions are checked the same way, with one deliberate
+difference: a table caption may introduce its own table's coverage, as Table
+10's does, so its numbers are matched against the whole manuscript rather
+than against one section. Tables are also checked for ragged rows, which
+render as a broken table rather than a wrong one, and every table must be
+referred to somewhere and every reference must resolve. That last check found
+three tables — 10, S5 and S6 — that no sentence pointed a reader to, and they
+now have their pointers.
+
 Two smaller caption corrections: Figure 5 listed the flagged strata as
 including "multi-position", which names a flag (`MULTI_POSITION`, more than
 one occupancy) that is **not** one of §3.5's six; the stratum meant is

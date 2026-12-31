@@ -1076,6 +1076,8 @@ parallel, came out antiparallel on an axis fixed by only two ions with one
 tetrad plane unresolved; it is now unresolved, which is the right answer for a
 structure that will not support the measurement.
 
+**Table 10** gives the annotation and the difficulty of each class.
+
 **Table 10.** Fold, annotated from coordinates. The rows cover the 82 entries
 (136 instances) for which a receptor structure carried enough resolved tetrad
 geometry to attempt the annotation; the remaining 22 of the 104 entries behind

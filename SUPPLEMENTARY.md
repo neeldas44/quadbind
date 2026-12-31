@@ -279,8 +279,8 @@ The **64 instances** that none of the five independent programs
 recovers at best-of-10 (§3.3). An instance a program never
 answered counts as unsolved, which is the denominator §3.3
 quotes. This is the list the paper refers to as a reusable hard
-set; it is given here so that it can be used without rerunning
-anything.
+set; **Table S5** gives it in full, so that it can be used
+without rerunning anything.
 
 **Table S5.** The hard set. Flags are those of Table S4.
 
@@ -369,7 +369,7 @@ why there are 62 clustering keys over 55 distinct sequences.
 An instance is one ligand copy in one chain at one
 residue number (§2.1), so an entry with several symmetry-related
 copies contributes several rows to the benchmark and one row
-here.
+in **Table S6**.
 
 **Table S6.** Every entry in the scored benchmark.
 

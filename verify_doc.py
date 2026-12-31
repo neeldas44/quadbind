@@ -1651,8 +1651,20 @@ def run(c):
                 out.append(_x)
             return out
 
-        # prove the check can fail before trusting that it passes
-        assert _absent("a rate of 99.731%", _body, _flat) == ["99.731"]
+        # Prove the check can fail before trusting that it passes. The canary
+        # has to be a number the manuscript does not contain, so it is chosen
+        # by looking rather than hardcoded: a fixed one silently stops being a
+        # canary the day the paper legitimately uses it.
+        _canary = None
+        for _i in range(1000):
+            _try = "%d.%03d" % (900 + _i // 1000, _i)
+            if _try not in _body and _try not in _flat:
+                _canary = _try
+                break
+        if _canary is None:
+            c.bad.append("no canary available to test the caption check")
+        else:
+            assert _absent("a rate of %s%%" % _canary, _body, _flat) == [_canary]
         assert _absent("p = 0.395", _body, _flat) == []
 
         # Each caption is checked against the section it illustrates, not
@@ -1699,6 +1711,95 @@ def run(c):
                 c.bad.append("Figure %s's caption states %s, which \u00a7%s"
                              " never states" % (_n, ", ".join(_miss),
                                                 " or \u00a7".join(_want)))
+
+    # The same three faults, for tables. A table caption can state a figure
+    # its own table and section never state; a table can go ragged, which
+    # renders as a broken table in Word and which no per-number check sees;
+    # and a table can be orphaned or referenced into thin air. References
+    # resolve across both files, because an unprefixed "Table 6" in the
+    # supplementary points at the main text by design.
+    def _doc_minus_caption(cap):
+        """The whole manuscript with this one caption removed.
+
+        Removing it matters: left in, the caption satisfies itself and the
+        check can never fail.
+        """
+        return manuscript().replace(cap, "")
+
+    _TCAP = re.compile(r"\*\*Table (S?\d+[a-z]?)\.\*\*(.*?)(?=\n\n)", re.S)
+    _numre2 = re.compile(r"\d+(?:\s?\d{3})*(?:\.\d+)?")
+    _present, _cited = set(), set()
+    for _path in (PAPER, SUPP):
+        try:
+            _src = io.open(_path, encoding="utf-8").read()
+        except FileNotFoundError:
+            continue
+        _present |= set(re.findall(r"\*\*Table (S?\d+[a-z]?)\.\*\*", _src))
+        # strip the captions first: "**Table 9.**" matches the citation
+        # pattern, so a table would otherwise always cite itself
+        _prose = _TCAP.sub(" ", _src)
+        _cited |= {x for x in re.findall(r"[Tt]able (S?\d+[a-z]?)\b", _prose)
+                   if x}
+        _heads = list(re.finditer(r"^#{2,3} [^\n]*", _src, re.M))
+        for _m in _TCAP.finditer(_src):
+            _name = _m.group(1)
+            _after = _src[_m.end():]
+            _t = re.match(r"\s*((?:\|[^\n]*\n)+)", _after)
+            if not _t:
+                c.bad.append("Table %s has a caption but no table under it"
+                             % _name)
+                continue
+            _rows = _t.group(1).strip().split("\n")
+            _w = {_r.count("|") for _r in _rows}
+            if len(_w) == 1:
+                c.ok += 1
+            else:
+                c.bad.append("Table %s is ragged: %s cells across %d rows"
+                             % (_name, sorted(_w), len(_rows)))
+            # the caption, against its own table and its own section
+            _before = [h for h in _heads if h.start() < _m.start()]
+            _start = _before[-1].start() if _before else 0
+            _nxt = re.search(r"^#{2,3} ", _src[_m.end():], re.M)
+            _sec = _src[_start:_m.end() + (_nxt.start() if _nxt
+                                           else len(_src) - _m.end())]
+            # the slice above spans the caption, so remove it: left in, every
+            # caption number is found in its own section and the check is
+            # vacuous
+            # A table caption may legitimately introduce the table's own
+            # coverage -- Table 10's "82 entries (136 instances)" is stated
+            # nowhere else in 3.9 and belongs in the caption. So the test for
+            # a table is the weaker one: the figure must be supported
+            # somewhere in the manuscript, not necessarily in this section.
+            # It still catches a caption stating a number the work never
+            # produced, which is the fault being guarded against.
+            _home = _t.group(1) + _doc_minus_caption(_m.group(0))
+            _flat = _home.replace(",", "").replace(" ", "")
+            _miss = []
+            for _x in _numre2.findall(" ".join(_m.group(2).split())):
+                if _x in _miss or _x in _home or _x.replace(" ", "") in _flat:
+                    continue
+                _miss.append(_x)
+            if not _miss:
+                c.ok += 1
+            else:
+                c.bad.append("Table %s's caption states %s, which neither"
+                             " the table nor anywhere else in the manuscript"
+                             " states" % (_name, ", ".join(_miss)))
+    if _present:
+        _orphan = sorted(_present - _cited)
+        _ghost = sorted(_cited - _present)
+        if not _orphan:
+            c.ok += 1
+        else:
+            c.bad.append("tables never referenced in prose: %s"
+                         % ", ".join(_orphan))
+        if not _ghost:
+            c.ok += 1
+        else:
+            c.bad.append("prose refers to tables that do not exist: %s"
+                         % ", ".join(_ghost))
+    else:
+        c.bad.append("no table captions found to check")
 
     c.skipped = [
         "anything sourced from a run log rather than a scored table: pose counts,"
