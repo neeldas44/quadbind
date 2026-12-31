@@ -2081,7 +2081,10 @@ def run(c):
     _n_inst = len(_per)
     _n_entry = len({i.split("_")[0] for i in _per})
     _n_lig = len({i.split("_")[1] for i in _per})
-    _n_quad = len(set(__import__("figures").sequences().values()))
+    # sequences() covers all 320 candidate entries, not the scored set, so it
+    # must be restricted to the benchmark's own entries or it counts 207.
+    _sq = __import__("figures").sequences()
+    _n_quad = len({_sq[k] for k in {i.split("_")[0] for i in _per} if k in _sq})
     _n_hard = sum(1 for _d in _per.values()
                   if any(a in _d for a in _FIVE)
                   and not any(_d[a]["hit_best"] == "1"
