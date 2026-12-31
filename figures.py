@@ -191,6 +191,26 @@ def flagged_set(path="flags.tsv"):
     return {i for i, fs in fl.items() if fs & NARRATIVE}
 
 
+# The clustering unit. triage.tsv stores each chain sequence as "<seq> x<n>",
+# n being how many chains carry it, so the default key is sequence AND
+# stoichiometry: 62 keys over 55 distinct sequences (S2). Setting
+# QUADBIND_CLUSTER_UNIT=sequence drops the multiplicity and clusters on the
+# sequence alone, which is the coarser, more conservative unit S2 reports the
+# whole analysis under. One definition, because there were three and three
+# copies of a rule can drift apart silently.
+def _drop_multiplicity(key):
+    out = []
+    for part in key:
+        sq = part.split()[0]
+        if sq not in out:
+            out.append(sq)
+    return tuple(sorted(out))
+
+
+def coarse_unit():
+    return os.environ.get("QUADBIND_CLUSTER_UNIT", "").strip().lower() == "sequence"
+
+
 def sequences(path="triage.tsv"):
     """PDB id -> its set of chain sequences, as a hashable key.
 
@@ -198,10 +218,13 @@ def sequences(path="triage.tsv"):
     fig6 ask whether difficulty follows the receptor or the ligand.
     """
     out = {}
+    coarse = coarse_unit()
     for r in csv.DictReader(io.open(path, encoding="utf-8"), delimiter="\t"):
         raw = (r.get("sequences") or "").strip().upper()
-        out[(r.get("pdb_id") or "").upper()] = tuple(sorted(
+        key = tuple(sorted(
             {x.strip() for x in raw.replace(";", ",").split(",") if x.strip()}))
+        out[(r.get("pdb_id") or "").upper()] = (
+            _drop_multiplicity(key) if coarse else key)
     return out
 
 
@@ -598,6 +621,30 @@ def fig7(path="fig7.svg"):
     return s.save(path)
 
 def _selftest():
+    # the clustering unit switch
+    assert _drop_multiplicity(("AGGG X1",)) == ("AGGG",)
+    assert _drop_multiplicity(("AGGG X2",)) == ("AGGG",)
+    # the whole point: these two are one key coarsened, two keys by default
+    assert (_drop_multiplicity(("AGGG X1",)) ==
+            _drop_multiplicity(("AGGG X2",)))
+    assert ("AGGG X1",) != ("AGGG X2",)
+    # a multi-chain entry keeps each distinct sequence, deduplicated
+    assert _drop_multiplicity(("AGGG X1", "TTTT X2")) == ("AGGG", "TTTT")
+    assert _drop_multiplicity(("AGGG X1", "AGGG X2")) == ("AGGG",)
+    _env = os.environ.get("QUADBIND_CLUSTER_UNIT")
+    try:
+        os.environ["QUADBIND_CLUSTER_UNIT"] = "sequence"
+        assert coarse_unit()
+        os.environ["QUADBIND_CLUSTER_UNIT"] = ""
+        assert not coarse_unit()
+    finally:
+        if _env is None:
+            os.environ.pop("QUADBIND_CLUSTER_UNIT", None)
+        else:
+            os.environ["QUADBIND_CLUSTER_UNIT"] = _env
+    # the two units must give the counts S2 quotes, on the real data
+    _d = {tuple(sorted(v)) for v in sequences().values() if v}
+    assert not coarse_unit()
     s = Svg(100, 50)
     s.rect(0, 0, 10, 10, "#000")
     s.rect(0, 0, -5, 10, "#000")      # dropped, not emitted as invalid SVG

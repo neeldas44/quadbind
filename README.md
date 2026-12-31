@@ -27,6 +27,8 @@ Dickerhoff et al. (*Int. J. Mol. Sci.* **2021**, 22, 10801).
 | `PAPER.md` | the manuscript |
 | `SUPPLEMENTARY.md` | Supplementary information: S1 the silent toolchain defects, S2 the full robustness treatment with Tables S1-S3. Built to `QuadBind-supplementary.docx` by the same script, and read by `verify_doc.py` together with `PAPER.md` so a check does not lapse when text moves between them. |
 | `supp_tables.py` | Writes S3 (the structural flags and their counts), S4 (the 64-instance hard set, listed) and S5 (every entry in the benchmark) into `SUPPLEMENTARY.md` from the scored tables. The hard set was promised in the text and never listed until this existed. |
+| `QUADBIND_CLUSTER_UNIT` | Environment variable, not a file. Unset (the default, and what the paper reports) clusters on the chain sequence *and* its multiplicity: 62 keys. Set to `sequence`, it drops the multiplicity and clusters on the sequence alone: 55 keys. §S2 reports every clustered result under both. One definition, in `figures.sequences()`; `stats_audit` and `topology` had their own copies and now delegate to it. |
+| `cluster_sensitivity.py` | Runs every clustered result under both units and writes `cluster_sensitivity.tsv`, which §S6 is generated from. Slow (several 20 000-replicate bootstraps twice over), so it is not in the gate; the gate checks the prose against its committed output. It saves and restores every summary table the runs rewrite, because running the analysis under the coarse unit otherwise leaves coarse numbers in the paper's own tables. |
 | `RESULTS.md` | every result in full, including those that did not reach the paper |
 | `pose_rmsd.tsv` | the scored table: 2125 rows, eleven arms |
 | `flags.tsv` | 147 pre-specified structural flags |

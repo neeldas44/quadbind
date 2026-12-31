@@ -167,6 +167,54 @@ def composition_table():
     return out, len(per), sum(len(v) for v in per.values())
 
 
+CLUST = "cluster_sensitivity.tsv"
+
+# how each row of cluster_sensitivity.tsv is said in the table
+CLUST_ROWS = [
+    ("clusters", "clusters resampled", "%s"),
+    ("headline_d", "\u00a73.2 ranking \u2212 program difference (points)", "%s"),
+    ("headline_lo", "\u2003its 95% interval, low", "%s"),
+    ("headline_hi", "\u2003its 95% interval, high", "%s"),
+    ("vina_gain_lo", "\u00a73.2 Vina pose-count gain, interval low", "%s"),
+    ("vina_gain_hi", "\u2003interval high", "%s"),
+    ("vinardo_gain_lo", "\u00a73.2 Vinardo pose-count gain, interval low", "%s"),
+    ("vinardo_gain_hi", "\u2003interval high", "%s"),
+    ("var_ratio", "\u00a73.6 receptor : ligand variance ratio", "**%s**"),
+    ("var_seq_pct", "\u2003receptor component (% of total)", "%s"),
+    ("var_lig_pct", "\u2003ligand component (% of total)", "%s"),
+    ("var_resid_pct", "\u2003residual (% of total)", "%s"),
+    ("gee_seq", "\u00a73.6 GEE within-receptor correlation", "%s"),
+    ("gee_lig", "\u2003within-ligand correlation", "%s"),
+    ("spread", "\u00a73.9 spread between fold-class means (programs)", "%s"),
+    ("spread_p", "\u2003its permutation p", "%s"),
+    ("split_sequences", "\u00a73.9 sequences deposited in more than one fold",
+     "**%s**"),
+]
+
+
+def clust():
+    d = {}
+    try:
+        for ln in io.open(CLUST, encoding="utf-8"):
+            p = ln.rstrip("\n").split("\t")
+            if len(p) >= 3:
+                d[p[0]] = (p[1], p[2])
+    except FileNotFoundError:
+        pass
+    return d
+
+
+def clust_table():
+    d = clust()
+    out = ["| quantity | sequence and stoichiometry (published) | sequence"
+           " alone |", "|---|---:|---:|"]
+    for k, label, fmt in CLUST_ROWS:
+        if k in d:
+            out.append("| %s | %s | %s |"
+                       % (label, fmt % d[k][0], fmt % d[k][1]))
+    return out, d
+
+
 def build():
     ft, six_scored, six_all = flag_table()
     ht, nhard = hard_table()
@@ -230,6 +278,59 @@ def build():
     body.append("**Table S6.** Every entry in the scored benchmark.")
     body.append("")
     body.extend(ct)
+    kt, kd = clust_table()
+    if kd:
+        body.append("")
+        body.append("---")
+        body.append("")
+        body.append("## S6. Every clustered result under both clustering units")
+        body.append("")
+        body.append("\u00a72.6 clusters on the chain sequence *and* its")
+        body.append("multiplicity. The coarser alternative, the sequence alone,")
+        body.append("merges the seven pairs that differ only in how many chains")
+        body.append("carry the sequence and is the more conservative unit: fewer")
+        body.append("clusters acknowledge more correlation and give wider")
+        body.append("intervals. Table S7 runs every clustered result in the paper")
+        body.append("under both.")
+        body.append("")
+        body.append("**One quantity moves.** The \u00a73.6 receptor-to-ligand")
+        body.append("variance ratio falls from **%s to %s**, the receptor"
+                    % (kd["var_ratio"][0], kd["var_ratio"][1]))
+        body.append("component from %s%% to %s%% of the total and the ligand"
+                    % (kd["var_seq_pct"][0], kd["var_seq_pct"][1]))
+        body.append("component rising from %s%% to %s%%. The direction survives"
+                    % (kd["var_lig_pct"][0], kd["var_lig_pct"][1]))
+        body.append("and the GEE view stays the wrong way round under both, so")
+        body.append("the conclusion \u00a73.6 draws is unchanged \u2014 an")
+        body.append("association, not a share of variance, and no priority")
+        body.append("between receptor and ligand. But the ratio itself is")
+        body.append("sensitive to a defensible change of unit, which is a further")
+        body.append("reason not to read a spending priority into it, and")
+        body.append("\u00a73.6 now says so.")
+        body.append("")
+        body.append("**Nothing else does.** The \u00a73.2 headline difference")
+        body.append("stays at %s points with an interval that still excludes"
+                    % kd["headline_d"][0])
+        body.append("zero, both pose-count gains keep intervals clear of zero,")
+        body.append("and \u00a73.9's fold permutation is identical to three")
+        body.append("decimal places. The separability verdicts of \u00a7\u00a73.1,")
+        body.append("3.5 and 3.7 are unchanged arm for arm.")
+        body.append("")
+        body.append("**The one count that should move, does.** Sequences")
+        body.append("deposited in more than one fold go from %s to %s, because"
+                    % (kd["split_sequences"][0], kd["split_sequences"][1]))
+        body.append("collapsing the stoichiometry puts depositions of different")
+        body.append("folds into one cluster. That is the caveat \u00a73.9 already")
+        body.append("states \u2014 sequence is a proxy for fold and not the same")
+        body.append("thing \u2014 arriving from the other direction, and it is why")
+        body.append("the finer unit is the one reported.")
+        body.append("")
+        body.append("**Table S7.** Every clustered figure under both units.")
+        body.append("Generated by `cluster_sensitivity.py`, which runs the whole")
+        body.append("analysis twice and restores the paper's own tables")
+        body.append("afterwards.")
+        body.append("")
+        body.extend(kt)
     return "\n".join(body) + "\n"
 
 

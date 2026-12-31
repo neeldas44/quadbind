@@ -17,6 +17,7 @@ Run:  python3 stats_audit.py
 """
 import collections
 import csv
+import figures
 import io
 import sys
 from math import comb
@@ -44,12 +45,8 @@ def rows(path=TABLE):
 
 
 def seq_of(path="triage.tsv"):
-    out = {}
-    for r in csv.DictReader(io.open(path, encoding="utf-8"), delimiter="\t"):
-        raw = (r.get("sequences") or "").strip().upper()
-        out[(r.get("pdb_id") or "").upper()] = tuple(sorted(
-            {x.strip() for x in raw.replace(";", ",").split(",") if x.strip()}))
-    return out
+    """The clustering unit, from the one definition in figures."""
+    return figures.sequences(path)
 
 
 def exact_mcnemar(b, c):

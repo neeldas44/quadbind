@@ -38,6 +38,7 @@ is worth adding if a referee asks for one.
 """
 import collections
 import csv
+import figures
 import io
 import os
 import sys
@@ -297,11 +298,7 @@ if __name__ == "__main__":
           % ("topology", "entries", "instances", "tetrads", "difficulty"))
     # Cluster by quadruplex sequence, the unit 2.6 uses elsewhere: two entries
     # of one sequence fold the same way, so they are one observation of a fold.
-    seqs = {}
-    for r in csv.DictReader(io.open("triage.tsv", encoding="utf-8"), delimiter="\t"):
-        raw = (r.get("sequences") or "").strip().upper()
-        seqs[(r.get("pdb_id") or "").upper()] = tuple(sorted(
-            {x.strip() for x in raw.replace(";", ",").split(",") if x.strip()}))
+    seqs = figures.sequences()
     topo_of = {r["pdb"]: r["topology"] for r in rows}
     groups = collections.defaultdict(list)
     cells = collections.defaultdict(lambda: collections.defaultdict(list))

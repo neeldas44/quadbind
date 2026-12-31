@@ -846,9 +846,13 @@ of the total, and **65.3% is residual** — neither the quadruplex nor the
 ligand. Seen marginally rather than as variance, the two are not separable at
 all: a binomial GEE gives an exchangeable within-sequence correlation of
 **0.201** against a within-ligand correlation of **0.219**, which is the wrong
-way round. We therefore claim the asymmetry as an association in the paired
-design and not as a share of explained variance, and §4 draws no priority
-between receptor representation and ligand-specific scoring from it.
+way round. The ratio is also sensitive to the
+clustering unit: grouping on the sequence alone rather than on sequence and
+stoichiometry takes it from 1.75 to **1.36** (§S6), a defensible change of
+unit that moves it by a quarter. We therefore claim the asymmetry as an
+association in the paired design and not as a share of explained variance,
+and §4 draws no priority between receptor representation and
+ligand-specific scoring from it.
 Statsmodels has no crossed logistic mixed model, so this is a linear mixed
 model on a binary outcome; the components are on the probability scale and are
 read as relative sizes rather than as logit variances.
@@ -1250,8 +1254,9 @@ into.
 none.** A permutation test on pairwise agreement establishes an association
 and estimates no variance at all; where the variance *is* estimated (§3.6)
 the receptor component exceeds the ligand component by a factor of about
-1.75, both together account for about a third of the total, and a marginal
-view of the same data makes the two indistinguishable. The asymmetry is real
+1.75 — 1.36 under a coarser and equally defensible clustering unit (§S6)
+— both together account for about a third of the total, and a marginal view
+of the same data makes the two indistinguishable. The asymmetry is real
 as an association and too small, too uncertain and too confounded to tell
 anyone where to spend effort. What follows from it is narrower: a benchmark
 built from one quadruplex cannot see this effect at all, and anything aiming

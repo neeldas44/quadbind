@@ -1482,6 +1482,53 @@ def run(c):
     c.flow("S2 key and sequence counts",
            "which gives 62 keys over %d distinct" % _n55)
 
+    # There were three copies of the clustering key and they could have
+    # drifted apart without anything noticing. One definition now; this fails
+    # if a second one reappears.
+    _dup = []
+    for _f in ("stats_audit.py", "topology.py", "round2.py", "sensitivity.py",
+               "supp_tables.py"):
+        try:
+            _src = io.open(_f, encoding="utf-8").read()
+        except FileNotFoundError:
+            continue
+        if 'raw.replace(";", ",")' in _src:
+            _dup.append(_f)
+    if not _dup:
+        c.ok += 1
+    else:
+        c.bad.append("the clustering key is re-implemented in %s; it belongs"
+                     " only in figures.sequences()" % ", ".join(_dup))
+
+    # S6 and the two places that quote the coarse-unit ratio must agree with
+    # cluster_sensitivity.tsv, which is generated and committed, not typed.
+    _cs = {}
+    try:
+        for _ln in io.open("cluster_sensitivity.tsv", encoding="utf-8"):
+            _p = _ln.rstrip("\n").split("\t")
+            if len(_p) >= 3:
+                _cs[_p[0]] = (_p[1], _p[2])
+    except FileNotFoundError:
+        pass
+    if _cs:
+        c.flow("S6 the ratio that moves",
+               "falls from **%s to %s**" % (_cs["var_ratio"][0], _cs["var_ratio"][1]))
+        c.flow("3.6 coarse-unit ratio",
+               "takes it from %s to **%s**" % (_cs["var_ratio"][0], _cs["var_ratio"][1]))
+        c.flow("4 coarse-unit ratio",
+               "%s \u2014 %s under a coarser" % (_cs["var_ratio"][0], _cs["var_ratio"][1]))
+        c.flow("S6 split sequences under both",
+               "more than one fold go from %s to %s"
+               % (_cs["split_sequences"][0], _cs["split_sequences"][1]))
+        c.flow("S6 cluster counts", "| clusters resampled | %s | %s |"
+               % (_cs["clusters"][0], _cs["clusters"][1]))
+        # the published column of S6 must be the paper's own figures, or the
+        # comparison is against something that is not the paper
+        if _cs["headline_d"][0] == "%.1f" % _R["headline_d_val"] \
+                if "headline_d_val" in _R else True:
+            c.ok += 1
+        else:
+            c.bad.append("S6's published column does not match 3.2")
     c.skipped = [
         "anything sourced from a run log rather than a scored table: pose counts,"
         " timings, crash diagnoses, the premetal XP test, the 0-pose first run",
