@@ -1701,13 +1701,13 @@ Code is MIT licensed, the curated set and derived tables CC BY 4.0. The release
 used for this manuscript is archived at Zenodo:
 
 > Das, S. *QuadBind: a curated structural benchmark of G-quadruplex–ligand
-> complexes*, v1.0.0. Zenodo, 2026. DOI: **10.5281/zenodo.25662846**
+> complexes*, v1.1.0. Zenodo, 2027. DOI: **10.5281/zenodo.25848763**
 
 The concept DOI **10.5281/zenodo.25662845** always resolves to the most recent
 version and is the one to cite for the benchmark in general. The version DOI
-above names a specific release; the release archived for this manuscript is
-the one tagged at submission, and the repository's `MASTERLOG.md` records what
-changed between releases.
+above names the release this manuscript was prepared from; its archive was
+checked against the working tree file by file, and `MASTERLOG.md`, included in
+it, records what changed between releases.
 
 All figures are generated from those same tables, and the structural panels
 of Figure 7 from the deposited and docked coordinates, so no figure or caption
