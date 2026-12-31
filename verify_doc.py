@@ -2159,6 +2159,27 @@ def run(c):
     c.flow("4 Glide SP ranking failures as a training set",
            "%d of them for Glide SP alone" % _rf)
 
+    # The author block is the last thing blocking submission, and a
+    # placeholder in it is exactly the kind of text that ships unnoticed
+    # because no number depends on it.
+    _ab = re.search(r"<!-- authors -->\n(.*?)\n<!-- end authors -->",
+                    _paper_src, re.S)
+    if not _ab:
+        c.bad.append("PAPER.md has no delimited author block, so the built"
+                     " documents will carry no authors")
+    else:
+        _at = _ab.group(1)
+        if "TO_BE_SUPPLIED" in _at or "@" not in _at:
+            c.bad.append("the corresponding author's email is still a"
+                         " placeholder; the manuscript cannot be submitted"
+                         " until it is supplied")
+        else:
+            c.ok += 1
+        if "Corresponding author" not in _at:
+            c.bad.append("the author block names no corresponding author")
+        else:
+            c.ok += 1
+
     c.skipped = [
         "anything sourced from a run log rather than a scored table: pose counts,"
         " timings, crash diagnoses, the premetal XP test, the 0-pose first run",

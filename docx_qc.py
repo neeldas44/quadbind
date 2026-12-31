@@ -74,6 +74,10 @@ def visible(md):
             if all(re.fullmatch(r":?-{2,}:?", c or "-") for c in cells):
                 continue
             ln = " ".join(cells)
+        # ^1^ becomes a superscript run butted against the word before it,
+        # so the docx reads "das1" where a naive strip gives "das 1". Drop the
+        # carets without introducing a break, to match what Word shows.
+        ln = re.sub(r"\^([^\^\n]+?)\^", lambda m: m.group(1), ln)
         ln = re.sub(r"\*\*|\*|`", "", ln)
         out += words(ln)
     return out
@@ -106,7 +110,35 @@ def main():
         print("     only in %s: %r" % (READING, dict(gained)))
         rc = 1
     print()
-    print("all five checks pass" if not rc else "SOME CHECKS FAILED")
+    # The build strips everything between the title and the Abstract, so a
+    # regression there drops the authors silently and the file still looks
+    # complete. Check the artifact that is actually submitted.
+    import re as _re
+    import zipfile as _zip
+    _need = ("Suhotra Das", "Kushi Anand", "Department of Life Sciences",
+             "Kristu Jayanti", "Kothanur Post", "560077",
+             "Corresponding author")
+    _miss = {}
+    for _f in (DOCX, READING):
+        try:
+            _x = _zip.ZipFile(_f).read("word/document.xml").decode("utf-8")
+        except Exception as _e:
+            _miss[_f] = ["unreadable: %s" % _e]
+            continue
+        _t = _re.sub(r"<[^>]+>", "", _x)
+        _gone = [_n for _n in _need if _n not in _t]
+        if "superscript" not in _x:
+            _gone.append("no superscript run (affiliation markers)")
+        if _gone:
+            _miss[_f] = _gone
+    print("  6. authors   : %s"
+          % ("author block, affiliation and corresponding author in both files"
+             if not _miss else "INCOMPLETE"))
+    for _f, _g in _miss.items():
+        print("     %s is missing: %s" % (_f, ", ".join(_g)))
+        rc = 1
+    print()
+    print("all six checks pass" if not rc else "SOME CHECKS FAILED")
     return rc
 
 

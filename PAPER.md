@@ -1,8 +1,18 @@
 # QuadBind: a curated structural benchmark shows that quadruplex docking loses more accuracy to final pose ranking than to any of eleven program configurations
 
+<!-- authors -->
+Suhotra Das^1^ and Kushi Anand^1,*^
+
+^1^Department of Life Sciences, School of Biological and Forensic Sciences,
+Kristu Jayanti (Deemed to be University), K. Narayanapura, Kothanur Post,
+Bengaluru 560077, Karnataka, India
+
+*Corresponding author. Email: CORRESPONDING_EMAIL_TO_BE_SUPPLIED
+<!-- end authors -->
+
 **Draft 2, 26 December 2026.** Numbers in this draft are generated from
 `pose_rmsd.tsv` and checked by `python3 verify_doc.py`; none is typed by hand.
-Author list, affiliations and acknowledgements are deliberately left blank.
+Acknowledgements are deliberately left blank.
 
 Target: *Briefings in Bioinformatics*; alternatives JCIM, *Biophysical Journal*,
 JCTC, *Structure*.

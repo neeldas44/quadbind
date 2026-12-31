@@ -138,16 +138,30 @@ def strip_editorial(md):
     i = md.index("\n## Abstract")
     head, body = md[:i], md[i:]
     title = head.split("\n", 1)[0]
-    if len(head.split("\n", 1)) > 1 and head.split("\n", 1)[1].strip():
+    # The author block is the one part of the front matter that belongs in the
+    # submission, so it is delimited and kept while the draft notes go. Without
+    # this, everything between the title and the Abstract was dropped and the
+    # built documents carried no authors at all.
+    rest = head.split("\n", 1)[1] if len(head.split("\n", 1)) > 1 else ""
+    authors = ""
+    a = re.search(r"<!-- authors -->\n(.*?)\n<!-- end authors -->",
+                  rest, re.S)
+    if a:
+        authors = "\n" + a.group(1).strip() + "\n"
+        rest = rest[:a.start()] + rest[a.end():]
+    if rest.strip():
         dropped.append("front matter before the Abstract (draft header, note on the title)")
     m = re.search(r"\n## Writing notes[^\n]*\n", body)
     if m:
         dropped.append("the section 'Writing notes, not for the manuscript'")
         body = body[:m.start()]
-    return title + "\n" + body, dropped
+    return title + "\n" + authors + body, dropped
 
 
-_INLINE = re.compile(r"\*\*(.+?)\*\*|(?<!\*)\*([^*\n]+?)\*(?!\*)|`([^`\n]+?)`", re.S)
+# ^1^ is superscript, for affiliation markers in the author block. The
+# documents use no other caret, so the pattern cannot collide with body text.
+_INLINE = re.compile(r"\*\*(.+?)\*\*|(?<!\*)\*([^*\n]+?)\*(?!\*)|`([^`\n]+?)`"
+                     r"|\^([^\^\n]+?)\^", re.S)
 
 
 def inline(t, style=""):
@@ -166,8 +180,10 @@ def inline(t, style=""):
             out.extend(inline(m.group(1), style + "b"))
         elif m.group(2) is not None:
             out.extend(inline(m.group(2), style + "i"))
-        else:
+        elif m.group(3) is not None:
             out.append((m.group(3), style + "c"))
+        else:
+            out.extend(inline(m.group(4), style + "s"))
         i = m.end()
     if i < len(t):
         out.append((t[i:], style))
@@ -185,6 +201,8 @@ def runs_xml(t):
             rpr += "<w:b/>"
         if "i" in kind:
             rpr += "<w:i/>"
+        if "s" in kind:
+            rpr += '<w:vertAlign w:val="superscript"/>'
         out.append('<w:r><w:rPr>%s</w:rPr><w:t xml:space="preserve">%s</w:t></w:r>'
                    % (rpr, esc(s)))
     return "".join(out) or '<w:r><w:t/></w:r>'
@@ -438,6 +456,23 @@ def _selftest():
     b, d = strip_editorial("# T\n\nnote\n\n## Abstract\n\nreal\n\n## Writing notes, x\n\nz\n")
     assert "note" not in b and "z" not in b and "real" in b and "# T" in b, b
     assert len(d) == 2, d
+    # the author block survives; the draft note beside it still goes
+    _au = ("# T\n\n<!-- authors -->\nA. Author^1^\n<!-- end authors -->\n"
+           "\nnote\n\n## Abstract\n\nreal\n")
+    b, d = strip_editorial(_au)
+    assert "A. Author" in b and "note" not in b, b
+    assert d == ["front matter before the Abstract (draft header, note on the"
+                 " title)"], d
+    # a document whose only front matter IS the author block drops nothing
+    b, d = strip_editorial("# T\n\n<!-- authors -->\nA^1^\n"
+                           "<!-- end authors -->\n\n## Abstract\n\nreal\n")
+    assert "A^1^" in b and d == [], (b, d)
+    # superscript, for the affiliation markers
+    assert inline("A^1^") == [("A", ""), ("1", "s")], inline("A^1^")
+    assert 'w:vertAlign w:val="superscript"' in runs_xml("A^1^")
+    assert "vertAlign" not in runs_xml("plain text")
+    # a lone asterisk on a line is not italic: the pattern cannot span lines
+    assert inline("*Corresponding author.") == [("*Corresponding author.", "")]
     # a table caption is a caption, not body text, and keeps its table with it
     tc = convert("**Table 3.** Pose recovery.")
     assert 'w:val="TblCaption"' in tc[0], tc[0]

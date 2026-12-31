@@ -4,6 +4,14 @@
 more accuracy to final pose ranking than to any of eleven program
 configurations*
 
+Suhotra Das^1^ and Kushi Anand^1,*^
+
+^1^Department of Life Sciences, School of Biological and Forensic Sciences,
+Kristu Jayanti (Deemed to be University), K. Narayanapura, Kothanur Post,
+Bengaluru 560077, Karnataka, India
+
+*Corresponding author. Email: CORRESPONDING_EMAIL_TO_BE_SUPPLIED
+
 Section and table numbers prefixed **S** are this file's own; unprefixed
 references point to the main text. Sections and tables are numbered
 independently of each other, so §S3 contains Table S4.
