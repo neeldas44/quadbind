@@ -599,7 +599,13 @@ def run(c):
     c.text("3.6 sequence effect is the stronger",
            "the sequence effect itself is far stronger (p = %.4f)" % _pseq)
     c.text("3.6 ligand pair count", "its ligand null rested on %d pairs." % _m["ligand"][1])
-    c.text("3.6 same-quadruplex pairs", "%d same-quadruplex pairs" % _m["sequence"][1])
+    # 3.6 reports this count only in its table; the prose phrasing this check
+    # used to match lived in 5, so cutting 5 silently removed its only guard.
+    c.row("3.6 same-quadruplex row", "| the same quadruplex, a different entry |",
+          [_m["sequence"][0], _m["sequence"][1]], places=2)
+    c.flow("5 restates both pair counts",
+           "%d same-quadruplex against %d same-ligand pairs"
+           % (_m["sequence"][1], _m["ligand"][1]))
     c.text("3.6 same-ligand pairs", "against %d same-ligand pairs" % _m["ligand"][1])
 
     # 3.10 reproducibility and the uniform-threshold bound, from replicates/
@@ -1320,7 +1326,7 @@ def run(c):
     _deep = int(_sv["vina_deep_n"]) + int(_sv["vinardo_deep_n"])
     c.flow("3.2 counts the deep poses it clash-screened", "those %d deep poses" % _deep)
     c.flow("5 repeats that deep-pose count",
-           "nor does any of the %d deep poses" % _deep)
+           "as does \u00a73.2 for its %d deep poses" % _deep)
     c.flow("3.2 closest contact among the deep poses",
            "is %.2f \u00c5" % min(_sf("vina_deep_min_contact"),
                                   _sf("vinardo_deep_min_contact")))

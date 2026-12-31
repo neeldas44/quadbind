@@ -1560,116 +1560,100 @@ unreasonable in ways RMSD does not see. §5 sets out these boundaries in full.
 
 ## 5. Limitations
 
-**What the benchmark measures, and what it does not.** Every ligand is docked
-into its own cognate structure. That is the easier problem, and cross-docking
-performance would be lower; nothing here estimates by how much. Pose recovery
-is not affinity either — a program that places ligands well may rank a library
-badly, and the reverse — so none of these rates speaks to virtual screening.
-Receptors are dry, all waters having been deleted, and since quadruplex
-grooves are water-mediated binders that is a simplification with consequences
-rather than a formality. Everything ran on one machine with one build of each
-program.
 
-**What the set does not contain.** Three entries (`26JR`, `6PNK`, `7QVQ`) fail
-the preparation check for genuine atom loss and are excluded. Six instances
-cannot be typed by AutoDock at all, which has no Sr, Ba or Tl, so the
-Vina-family arms are blind to them; the failure is in the *receptor*, and
-those six dock normally once the offending cation is deleted, which is a
-diagnosis rather than a remedy, since deleting it removes the ion the fold is
-built around. Two covalent complexes were docked
-non-covalently. Fourteen instances carry no channel cation and are kept but
-reported apart. The 206 are what the PDB holds rather than a designed sample,
-and the fold classes fall very unevenly within them.
+**What the benchmark measures.** Every ligand is docked into its own cognate
+structure, which is the easier problem; cross-docking would be lower, and
+nothing here estimates by how much. Pose recovery is not affinity, so no rate
+here speaks to virtual screening. Receptors are dry, which for water-mediated
+groove binders is a simplification with consequences rather than a formality.
+Everything ran on one machine with one build of each program.
+
+**What the set does not contain.** Three entries (`26JR`, `6PNK`, `7QVQ`) are
+excluded for genuine atom loss. Six instances cannot be typed by AutoDock,
+which has no Sr, Ba or Tl, so the Vina-family arms are blind to them; the
+failure is in the *receptor*, and the six dock normally once the cation is
+deleted — a diagnosis rather than a remedy, since that ion is what the fold is
+built around. Two covalent complexes were docked non-covalently, and fourteen
+instances carrying no channel cation are kept but reported apart. The 206 are
+what the PDB holds rather than a designed sample, and the fold classes fall
+very unevenly within them.
 
 **What the measurements cannot separate.** Every program uses its scoring
-function inside the search as well as after it — to steer optimisation, prune
-conformers, cluster, and decide which ten poses are written out — so a correct
-pose may have been built and discarded on score before it reached us. §3.2
-therefore measures the loss at the *final ranking of retained poses*, and its
-"never retained" column is not a clean measure of search failure; we cannot
-say how much of that column scoring caused. Reading one search at four pose
-counts bounds it for the two smina arms (§3.2): the column falls by 21.0 and
-12.5 points between ten retained poses and a hundred, and still ends as the
-largest component. That bound does not transfer to Glide, RxDock or DOCK 6,
-whose retained-pose counts we did not vary, so for nine of the eleven arms the
-separation remains untested. For the same reason the paper reserves *sampling*
-and *scoring* for mechanisms and uses *retained-pose recovery* and *final
-ranking* for what it measures.
-Relatedly, the five programs run on four engines: Vina and Vinardo are
-distinct functions sharing smina's search, so a pose both retain is one search
-finding it, not two, which makes §3.3's hard set marginally pessimistic and
-§3.4's consensus ceiling marginally optimistic. The DOCK 6 GB/SA arm rescores
-rather than searches; the 2021 evaluation drove its *search* with the
-solvation model, the stronger intervention, so our null result does not
-contradict their positive one and should not be read as doing so. The
-metal-bond rule of §2.4 can only lower an RMSD, so the direction of every
-figure it touches is favourable to us. And physical validity is only partly
-checked: §3.10 screens every top-ranked pose for intermolecular clash and none
-falls below 2.0 Å — nor does any of the 67 deep poses of §3.2 — but internal
-geometry, bond lengths, planarity and
-stereochemistry were not tested in the manner of PoseBusters (Buttenschoen et
-al., 2024), so the rates should still be read as upper bounds.
+function inside the search as well as after it, so a correct pose may have
+been built and discarded on score before it reached us. §3.2 therefore
+measures the loss at the *final ranking of retained poses*, and its "never
+retained" column is not a clean measure of search failure. Reading one search
+at four pose counts bounds the confusion for the two smina arms: the column
+falls by 21.0 and 12.5 points between ten retained poses and a hundred, and
+still ends as the largest component. That bound does not transfer to the other
+nine arms, whose retained-pose counts we did not vary. The paper accordingly
+reserves *sampling* and *scoring* for mechanisms and uses *retained-pose
+recovery* and *final ranking* for what it measures.
 
-**What the statistics support.** Pairwise comparisons are reported uncorrected
-except where a Holm-adjusted value is given beside them; the count and the
-reasoning are in §2.6. The receptor-versus-ligand result of §3.6 is
-observational: the design is crossed but unbalanced, 269 same-quadruplex pairs
-against 218 same-ligand pairs drawn from whatever the PDB happens to hold, and
-the null for the ligand half is a null from 218 pairs rather than evidence of
-no effect. Two entries count as the same quadruplex when their chain sequences
-match, which is a proxy for the fold and not the fold; §3.9 finds four
-sequences deposited in more than one fold, so the proxy demonstrably fails
-somewhere. Clustering inherits the same imprecision in both directions: two
-different sequences can adopt one topology and are treated as independent,
-which leaves the clustered intervals narrower than a fold-level analysis
-would, while one sequence adopting two topologies has its instances pooled.
-The ligand descriptors of §3.7 are correlational. Size and flexibility are
-measured on the deposited ligand and correlated with how many programs recover
-it; neither is shown to cause the failure, and both could stand for something
-unmeasured, such as the kind of quadruplex that binds large flexible ligands.
-Binding mode is worse placed still — it barely varies within a quadruplex, so
-it cannot be separated from §3.6's receptor effect on any set built this way,
-and its p-value of 0.410 reflects that confound rather than an absence of
-effect. The descriptors come from the crystallographic conformer, so the
-rotatable-bond count is a property of the molecule while the planarity is a
-property of the bound pose; and the analysis runs on 136 of the 167 instances
-all five programs answered, the other 31 being those whose tetrad stack the
-script declines to guess at. A structure whose stack resolves poorly is
-plausibly an unusual one, so those correlations are properties of the 136.
-Fold is annotated in §3.9 but the set cannot test it: the 1.37-program spread
-between classes does not survive clustering by sequence (p = 0.13), and with
-three classes over 31 sequences, 38 of 67 classified entries parallel, and
-that class dominated by human-telomeric and *MYC* crystal forms, fold is
-confounded with crystal form and ligand chemotype. PDB titles name
-a topology for only 43 of the 123 entries, which is why the annotation had to
-come from coordinates; 15 entries still do not resolve, and they average more tetrad
-layers than the rest, so they are not a random fifteen. Molecularity, tetrad
-count and channel cation are recorded in `topology.tsv` but not analysed, and
-syn/anti glycosidic angles are not computed.
+Three narrower confusions sit alongside it. The five programs run on four
+engines — Vina and Vinardo share smina's search — so a pose both retain is one
+search finding it, which makes §3.3's hard set marginally pessimistic and
+§3.4's ceiling marginally optimistic. The DOCK 6 GB/SA arm rescores rather
+than searches, whereas the 2021 evaluation drove the *search* with solvation,
+so our null does not contradict their positive result. And physical validity
+is only partly checked: §3.10 screens every top-ranked pose for clash, as does
+§3.2 for its 67 deep poses, and none falls below 2.0 Å, but internal geometry
+and stereochemistry were not tested in the manner of PoseBusters (Buttenschoen
+et al., 2024), so the rates remain upper bounds. The metal-bond rule of §2.4
+can only lower an RMSD, so every figure it touches errs in our favour.
 
-**The reversal analysis of §3.8** carries two further limits. It covers the
-four arms whose top-ranked pose could be read from their own output, not all
-eleven, so the reversal rate is a property of those four. The intermediate
-correlation band is a heterogeneous remainder rather than a third class — it
-holds 20 of Vina's 36 failures. Three earlier limits have been removed rather
-than restated: the threshold is not load-bearing (−0.9, −0.8 and −0.7 give 59,
-65 and 68 reversals), the baseline is now exact rather than conservative, and
-atom correspondence is validated for all 1600 poses rather than one exemplar,
-which cost the 21 smina pools that failed it. What remains unestablished is
-indifference itself: no preference for the reversed orientation was detected,
-but equal scoring of a pose and its reverse was not demonstrated, which would
-need within-pool score comparisons the stored output does not carry for every
-arm.
+**What the statistics support.** Pairwise comparisons are uncorrected except
+where a Holm-adjusted value is given beside them (§2.6). The
+receptor-versus-ligand result of §3.6 is observational and unbalanced — 269
+same-quadruplex against 218 same-ligand pairs, from whatever the PDB holds —
+so the ligand-side null is a null from 218 pairs and not evidence of no
+effect. Two entries count as one quadruplex when their chain sequences match,
+a proxy for the fold that §3.9 shows demonstrably fails: four sequences are
+deposited in more than one fold. Clustering inherits that imprecision both
+ways, pooling one sequence across two topologies while treating two sequences
+sharing a topology as independent, which leaves the clustered intervals
+narrower than a fold-level analysis would.
+
+§3.7's descriptors are correlational. Size and flexibility are measured on the
+deposited ligand and could stand for something unmeasured, such as the kind of
+quadruplex that binds large flexible ligands; the rotatable-bond count is a
+property of the molecule while planarity is a property of the bound pose.
+Binding mode is worse placed still, barely varying within a quadruplex, so it
+cannot be separated from §3.6's receptor effect on any set built this way and
+its p-value of 0.410 reflects that confound rather than an absence of effect.
+The analysis runs on the 136 of 167 instances whose tetrad stack the script
+will commit to, and a structure that resolves poorly is plausibly an unusual
+one, so those correlations are properties of the 136. Fold is annotated in
+§3.9 but the set cannot test it: the 1.37-program spread between classes does
+not survive clustering (p = 0.13), and with three classes over 31 sequences
+and 38 of 67 classified entries parallel — that class dominated by human
+telomeric and *MYC* crystal forms — fold is confounded with crystal form and
+chemotype. PDB titles name a topology for only 43 of 123 entries, which is why
+the annotation came from coordinates; the 15 that still do not resolve average
+more tetrad layers than the rest, so they are not a random fifteen.
+Molecularity, tetrad count and channel cation are recorded in `topology.tsv`
+but not analysed, and glycosidic angles are not computed.
+
+**The reversal analysis of §3.8** covers the four arms whose top-ranked pose
+could be read from their own output, so the reversal rate is a property of
+those four, and its intermediate correlation band is a heterogeneous remainder
+rather than a third class, holding 20 of Vina's 36 failures. The threshold is
+not load-bearing (−0.9, −0.8 and −0.7 give 59, 65 and 68 reversals) and atom
+correspondence is validated across all 1600 poses, at the cost of the 21 smina
+pools that failed it. What remains unestablished is indifference itself: no
+preference for the reversed orientation was detected, but equal scoring of a
+pose and its reverse was not demonstrated, which needs within-pool score
+comparisons the stored output does not carry for every arm.
 
 **The references themselves are not certain.** The set mixes 110 X-ray and 96
 NMR structures and scores against one model. §2.4 raises the cutoff for the 11
 instances whose NMR ensemble moves further than 2.0 Å across its own models,
-and §3.10 now reports recovery separately by method — where the difference
-reaches twenty points for some arms and is confounded with everything else
-that travels with deposition method. Crystallographic resolution (median
-2.10 Å here), ligand occupancy and alternative conformations are recorded but
-not analysed. For the reversal analysis in particular, an orientation scored here as
-wrong may in some cases be compatible with the experimental restraints.
+and §3.10 reports recovery separately by method, where the difference reaches
+twenty points for some arms and is confounded with everything else that
+travels with deposition method. Crystallographic resolution (median 2.10 Å),
+ligand occupancy and alternative conformations are recorded but not analysed.
+For the reversal analysis in particular, an orientation scored here as wrong
+may in some cases be compatible with the experimental restraints.
 
 ---
 
