@@ -211,7 +211,7 @@ in advance and applied to all 210: an instance is excluded when its receptor is
 not the deposited structure near the ligand. Three lose site atoms (`7OTB`,
 `7QVQ`, `8G2N`, 5–34 atoms each) and one has no channel cation where one is
 required (`26JR`). The scored benchmark is therefore **206 instances / 123
-entries / 77 distinct ligands**. Sensitivity to this exclusion is reported in
+entries / 77 distinct ligands**, listed entry by entry in §S5. Sensitivity to this exclusion is reported in
 §S2.
 
 Four further instances are flagged but **kept**: their deposited pose does not
@@ -678,8 +678,8 @@ tight-box arm that the five-program count excludes. We report 64 as the
 headline because five independent programs is the defensible unit, and 57 as
 the floor.
 
-These are a defined, reusable hard set. **Figure 3** gives the full
-distribution, and **Figure 4** shows every instance against every arm: the
+These are a defined, reusable hard set, listed instance by instance in
+§S4. **Figure 3** gives the full distribution, and **Figure 4** shows every instance against every arm: the
 hard set is the contiguous block at the left edge, and the vertical striping
 to its right is the disagreement §3.4 quantifies.
 
@@ -702,7 +702,8 @@ consensus.
 65 of 210 instances carry at least one pre-specified flag (metal complex, no
 channel cation, ambiguous reference, assembly required, ligand modelled in more
 than one position, covalent); 63 of these survive into the 206-instance scored
-benchmark. Best-of-10 on the two subsets (**Table 6**):
+benchmark. §S3 defines every flag and gives its count, including the five
+recorded but not used in this split. Best-of-10 on the two subsets (**Table 6**):
 
 **Table 6.** Best-of-10 recovery on the structurally clean and the flagged
 instances, five independent programs. *Drop* is the difference between the
@@ -1227,7 +1228,7 @@ could be greater with more complex non-parallel G4 structures".
 
 We would put it more strongly: a benchmark whose hard cases are shared across
 programs is measuring the target class, and is therefore reusable in a way a
-program comparison is not. The 64 are released as a defined hard set. §3.5
+program comparison is not. The 64 are released as a defined hard set and listed in §S4. §3.5
 gives a partial account of what makes them hard — metal-containing ligands,
 absent channel cations and ambiguous references are costly — but that is an
 association measured on pre-specified flags, not a mechanism, and the decision

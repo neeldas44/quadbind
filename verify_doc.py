@@ -22,11 +22,18 @@ from math import comb
 import flips
 import round2
 import sensitivity
+import supp_tables
 
 DOC = "RESULTS.md"
 import re
 PAPER = "PAPER.md"
 SUPP = "SUPPLEMENTARY.md"
+
+
+def flags_kinds(path="flags.tsv"):
+    """Every flag kind flags.tsv actually holds."""
+    return {r["flag"] for r in
+            csv.DictReader(io.open(path, encoding="utf-8"), delimiter="\t")}
 
 
 def manuscript():
@@ -1401,6 +1408,49 @@ def run(c):
            "Vinardo by +%.1f and \u2212%.1f"
            % (_sf("vinardo_noion_paired_var_top1") - _sf("vinardo_noion_paired_main_top1"),
               _sf("vinardo_noion_paired_main_best") - _sf("vinardo_noion_paired_var_best")))
+
+    # ---- the generated supplementary tables (supp_tables.py) -------------
+    # These are written from the data, but the sentences around them are not,
+    # and a hand-edited table would not be caught by anything else.
+    _ht, _nhard = supp_tables.hard_table()
+    _ft, _six_scored, _six_all = supp_tables.flag_table()
+    _ct, _nent, _ninst = supp_tables.composition_table()
+    _supp = ""
+    try:
+        _supp = io.open(SUPP, encoding="utf-8").read()
+    except FileNotFoundError:
+        pass
+    # the hard set must be the same 64 the Results claim, and be listed
+    c.flow("S4 hard-set size", "The **%d instances** that none of the five"
+           % _nhard)
+    c.flow("3.3 hard-set count matches the listing",
+           "**%d of 206 instances (%.1f%%) are not" % (_nhard, 100.0 * _nhard / 206))
+    _listed = sum(1 for ln in _supp.split("\n")
+                  if ln.startswith("| `") and ln.count("|") == 6)
+    if _listed == _nhard:
+        c.ok += 1
+    else:
+        c.bad.append("S4 lists %d instances; the hard set has %d"
+                     % (_listed, _nhard))
+    # the flag table must cover every flag kind the data holds
+    _kinds = {k for k, _ in supp_tables.SIX} | {k for k, _ in supp_tables.OTHER}
+    _have = set(flags_kinds())
+    if _kinds == _have:
+        c.ok += 1
+    else:
+        c.bad.append("S3 describes %s; flags.tsv holds %s"
+                     % (sorted(_kinds), sorted(_have)))
+    c.flow("S3 flagged count on the six",
+           "**%d of the %d instances carrying one of those six" % (_six_scored, _six_all))
+    c.flow("3.5 flagged count matches S3", "%d of these survive" % _six_scored)
+    # the composition table must hold every scored entry, once
+    c.flow("S5 entry and instance counts",
+           "All **%d entries** and **%d instances**" % (_nent, _ninst))
+    if _nent == len({r["pdb_id"].upper() for r in rs}):
+        c.ok += 1
+    else:
+        c.bad.append("S5 covers %d entries; the scored table holds %d"
+                     % (_nent, len({r["pdb_id"].upper() for r in rs})))
 
     c.skipped = [
         "anything sourced from a run log rather than a scored table: pose counts,"

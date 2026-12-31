@@ -8,6 +8,9 @@
 # the check to run before any commit that touches a number.
 cd "$(dirname "$0")/.." || exit 2
 
+echo "=== supplementary tables ==="
+# regenerated from the data before anything checks them
+python3 supp_tables.py | sed 's/^/  /'
 echo "=== verify_doc ==="
 python3 verify_doc.py 2>&1 | grep -E 'figures|MISMATCH'
 echo "=== gate audit ==="
@@ -44,7 +47,7 @@ for m in pose_bonds d6_names frame_audit; do
   if python3 "$m.py" >/dev/null 2>&1; then echo "  $m ok"; else echo "  $m FAILED"; fi
 done
 for m in d6_rescore d6_clustercmp mksurf dock6_mol2 figures flips svg2pdf \
-          sensitivity gate_audit \
+          sensitivity gate_audit supp_tables \
          structfig stats_audit bio_audit topology round2 refs_check refs_verify \
          md2docx; do
   if python3 "$m.py" --self-test >/dev/null 2>&1; then echo "  $m ok"; else echo "  $m FAILED"; fi

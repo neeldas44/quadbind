@@ -126,8 +126,8 @@ weakest file-format conversion, and none of these announced itself.
 **The 2.0 Å threshold, uniformly applied.** The headline rates use each
 instance's own cutoff, which is 2.0 Å for 195 of 206 and that entry's NMR
 ensemble spread for the other 11 (§2.4). Table S1 reports every arm again at
-four uniform thresholds with those raised cuts set aside, so the headline
-definition carries the result. It does not: at a uniform 2.0 Å no arm's top-1
+four uniform thresholds with those raised cuts set aside, to test whether the
+headline definition is carrying the result. It is not: at a uniform 2.0 Å no arm's top-1
 rate moves by more than 0.5 points and no best-of-10 rate by more than 1.0
 (RxDock 15.0 / 47.1 against its headline 15.5 / 48.1). The **2.5 Å column is
 the one to read against the 2021 study**, whose rates were at that threshold:
@@ -227,3 +227,255 @@ design provides.
 
 ---
 
+---
+
+<!-- supp_tables: generated, do not edit by hand -->
+
+## S3. Structural flags
+
+Every flag is assigned from the deposited structure before any
+docking was run. §3.5 analyses the first six, which are the
+ones that describe the complex rather than the measurement;
+**63 of the 65 instances carrying one of those six are in the
+scored benchmark**, and they are the "flagged" column of
+Table 6. The remaining five are recorded and reported but are
+not part of that split.
+
+**Table S4.** The structural flags, with the number of instances
+carrying each. An instance may carry more than one, so the
+column sums past the number of flagged instances.
+
+| flag | what it marks | instances |
+|---|---|---:|
+| `METAL` | metal complex | 43 |
+| `NO_CHANNEL_ION` | no channel cation | 14 |
+| `AMBIGUOUS_REF` | ambiguous reference | 8 |
+| `ASSEMBLY_NEEDED` | assembly required | 7 |
+| `SPECIAL` | ligand modelled in more than one position | 25 |
+| `COVALENT` | covalent | 2 |
+| `OVERSIZE` | ligand longer than the default search box | 21 |
+| `RAISED_CUT` | reference NMR ensemble spreads past 2.0 Å | 11 |
+| `WEAK_CONTACT` | deposited pose does not contact its own receptor | 4 |
+| `MULTI_POSITION` | ligand deposited at more than one occupancy | 4 |
+| `EXCLUDED` | excluded before scoring (2.1) | 4 |
+
+---
+
+## S4. The hard set
+
+The **64 instances** that none of the five independent programs
+recovers at best-of-10 (§3.3). An instance a program never
+answered counts as unsolved, which is the denominator §3.3
+quotes. This is the list the paper refers to as a reusable hard
+set; it is given here so that it can be used without rerunning
+anything.
+
+**Table S5.** The hard set. Flags are those of Table S4.
+
+| instance | entry | ligand | method | flags |
+|---|---|---|---|---|
+| `1O0K_DM1_C27` | 1O0K | DM1 | X-RAY | none |
+| `26JT_A1EOB_A101` | 26JT | A1EOB | SOLUTION | none |
+| `2HRI_POH_A27` | 2HRI | POH | X-RAY | none |
+| `2JT7_DMY_B7` | 2JT7 | DMY | SOLUTION | `OVERSIZE` |
+| `2JT7_DMY_E7` | 2JT7 | DMY | SOLUTION | `OVERSIZE` |
+| `2JT7_DMY_F7` | 2JT7 | DMY | SOLUTION | `OVERSIZE` |
+| `2KVY_KVY_B28` | 2KVY | KVY | SOLUTION | `NO_CHANNEL_ION`, `SPECIAL` |
+| `2KVY_KVY_C25` | 2KVY | KVY | SOLUTION | `NO_CHANNEL_ION`, `SPECIAL` |
+| `2L7V_QUL_A1` | 2L7V | QUL | SOLUTION | none |
+| `2MS6_QUE_D101` | 2MS6 | QUE | SOLUTION | none |
+| `2N6C_QUE_A101` | 2N6C | QUE | SOLUTION | none |
+| `3CCO_NII_A1` | 3CCO | NII | X-RAY | `ASSEMBLY_NEEDED`, `SPECIAL` |
+| `3CCO_NII_A2` | 3CCO | NII | X-RAY | `ASSEMBLY_NEEDED`, `SPECIAL` |
+| `3CCO_NII_A3` | 3CCO | NII | X-RAY | `ASSEMBLY_NEEDED`, `SPECIAL`, `WEAK_CONTACT` |
+| `3CDM_NII_A26` | 3CDM | NII | X-RAY | none |
+| `3CDM_NII_A27` | 3CDM | NII | X-RAY | none |
+| `3CDM_NII_B26` | 3CDM | NII | X-RAY | none |
+| `3CDM_NII_B27` | 3CDM | NII | X-RAY | none |
+| `3CDM_NII_B28` | 3CDM | NII | X-RAY | none |
+| `3CDM_NII_B29` | 3CDM | NII | X-RAY | none |
+| `3EUI_NC5_A57` | 3EUI | NC5 | X-RAY | `OVERSIZE` |
+| `3EUI_NCI_C58` | 3EUI | NCI | X-RAY | `OVERSIZE` |
+| `3QCR_R14_A15` | 3QCR | R14 | X-RAY | `NO_CHANNEL_ION`, `SPECIAL` |
+| `3QSC_CUF_X3016` | 3QSC | CUF | X-RAY | `METAL` |
+| `3QSF_NUF_X3016` | 3QSF | NUF | X-RAY | `METAL` |
+| `3R6R_BER_A25` | 3R6R | BER | X-RAY | none |
+| `3R6R_BER_A26` | 3R6R | BER | X-RAY | none |
+| `3SC8_R8G_A23` | 3SC8 | R8G | X-RAY | `OVERSIZE` |
+| `3TVB_DM1_A10` | 3TVB | DM1 | X-RAY | `ASSEMBLY_NEEDED`, `NO_CHANNEL_ION`, `SPECIAL`, `WEAK_CONTACT` |
+| `3TVB_DM1_A9` | 3TVB | DM1 | X-RAY | `ASSEMBLY_NEEDED`, `NO_CHANNEL_ION`, `SPECIAL` |
+| `3TVB_DM1_B11` | 3TVB | DM1 | X-RAY | `ASSEMBLY_NEEDED`, `NO_CHANNEL_ION`, `SPECIAL`, `WEAK_CONTACT` |
+| `3TVB_DM1_B12` | 3TVB | DM1 | X-RAY | `ASSEMBLY_NEEDED`, `NO_CHANNEL_ION`, `SPECIAL`, `WEAK_CONTACT` |
+| `3UYH_0DX_A104` | 3UYH | 0DX | X-RAY | `OVERSIZE` |
+| `4DA3_0DX_A104` | 4DA3 | 0DX | X-RAY | `OVERSIZE` |
+| `4DAQ_R8G_A104` | 4DAQ | R8G | X-RAY | `OVERSIZE` |
+| `4G0F_MMP_A104` | 4G0F | MMP | X-RAY | none |
+| `5CDB_50B_A102` | 5CDB | 50B | X-RAY | none |
+| `5HIX_61Q_A105` | 5HIX | 61Q | X-RAY | none |
+| `5LS8_QHL_A102` | 5LS8 | QHL | X-RAY | `METAL` |
+| `5W77_9WP_A103` | 5W77 | 9WP | SOLUTION | none |
+| `6H5R_FTQ_A104` | 6H5R | FTQ | X-RAY | `METAL` |
+| `6JWD_BER_A101` | 6JWD | BER | SOLUTION | none |
+| `6JWE_LOC_A101` | 6JWE | LOC | SOLUTION | none |
+| `6KN4_DM2_A101` | 6KN4 | DM2 | SOLUTION | `AMBIGUOUS_REF`, `RAISED_CUT` |
+| `6KN4_DM2_A102` | 6KN4 | DM2 | SOLUTION | `AMBIGUOUS_REF`, `RAISED_CUT` |
+| `6KXZ_DM6_A101` | 6KXZ | DM6 | SOLUTION | `AMBIGUOUS_REF`, `NO_CHANNEL_ION`, `RAISED_CUT`, `SPECIAL` |
+| `6P45_MMP_A104` | 6P45 | MMP | X-RAY | none |
+| `6P45_MMP_B103` | 6P45 | MMP | X-RAY | none |
+| `7CPS_DM6_A101` | 7CPS | DM6 | SOLUTION | `AMBIGUOUS_REF`, `RAISED_CUT` |
+| `7CSK_DM2_A102` | 7CSK | DM2 | SOLUTION | `AMBIGUOUS_REF`, `NO_CHANNEL_ION`, `RAISED_CUT`, `SPECIAL` |
+| `7MSV_BER_X102` | 7MSV | BER | SOLUTION | none |
+| `7PNL_7VE_A104` | 7PNL | 7VE | X-RAY | none |
+| `7V3T_5L1_A101` | 7V3T | 5L1 | SOLUTION | `METAL` |
+| `7W9N_97U_A101` | 7W9N | 97U | SOLUTION | none |
+| `7ZUR_K0F_A103` | 7ZUR | K0F | X-RAY | none |
+| `8AAD_LKO_A103` | 8AAD | LKO | X-RAY | none |
+| `8EBO_MMP_A101` | 8EBO | MMP | X-RAY | none |
+| `8EDP_MMP_A106` | 8EDP | MMP | X-RAY | none |
+| `8GP7_JOC_A101` | 8GP7 | JOC | SOLUTION | `COVALENT`, `SPECIAL` |
+| `8TAA_MMP_A103` | 8TAA | MMP | X-RAY | none |
+| `8TWH_LG1_F103` | 8TWH | LG1 | X-RAY | none |
+| `8TWH_LG1_J104` | 8TWH | LG1 | X-RAY | none |
+| `9JX5_7V8_A101` | 9JX5 | 7V8 | SOLUTION | none |
+| `9P3A_MMP_A101` | 9P3A | MMP | X-RAY | none |
+
+---
+
+## S5. Composition of the benchmark
+
+All **123 entries** and **206 instances** of the scored benchmark.
+Resolution is given for X-ray entries only; an NMR entry has
+none. An instance is one ligand copy in one chain at one
+residue number (§2.1), so an entry with several symmetry-related
+copies contributes several rows to the benchmark and one row
+here.
+
+**Table S6.** Every entry in the scored benchmark.
+
+| entry | method | resolution (Å) | instances | ligands |
+|---|---|---:|---:|---|
+| 1L1H | X-RAY | 1.75 | 1 | PYN |
+| 1NZM | SOLUTION | — | 2 | LG1 |
+| 1O0K | X-RAY | 1.17 | 3 | DM1 |
+| 26JT | SOLUTION | — | 1 | A1EOB |
+| 2A5R | SOLUTION | — | 1 | POH |
+| 2HRI | X-RAY | 2.09 | 2 | POH |
+| 2JT7 | SOLUTION | — | 4 | DMY |
+| 2JWQ | SOLUTION | — | 2 | MM0 |
+| 2KVY | SOLUTION | — | 4 | KVY |
+| 2L7V | SOLUTION | — | 2 | QUL |
+| 2MB3 | SOLUTION | — | 1 | L2H |
+| 2MCC | SOLUTION | — | 1 | RUL |
+| 2MCO | SOLUTION | — | 1 | 2FJ |
+| 2MGN | SOLUTION | — | 1 | PQ3 |
+| 2MS6 | SOLUTION | — | 2 | QUE |
+| 2N6C | SOLUTION | — | 2 | QUE |
+| 3CCO | X-RAY | 2.20 | 3 | NII |
+| 3CDM | X-RAY | 2.10 | 6 | NII |
+| 3CE5 | X-RAY | 2.50 | 1 | BRA |
+| 3EM2 | X-RAY | 2.30 | 1 | NCE |
+| 3EQW | X-RAY | 2.20 | 1 | NCI |
+| 3ERU | X-RAY | 2.00 | 1 | NCJ |
+| 3ES0 | X-RAY | 2.20 | 1 | NCK |
+| 3ET8 | X-RAY | 2.45 | 1 | NCL |
+| 3EUI | X-RAY | 2.20 | 2 | NC5, NCI |
+| 3EUM | X-RAY | 1.78 | 1 | NCQ |
+| 3NYP | X-RAY | 1.18 | 1 | RNR |
+| 3NZ7 | X-RAY | 1.10 | 1 | SNS |
+| 3QCR | X-RAY | 3.20 | 1 | R14 |
+| 3QSC | X-RAY | 2.40 | 1 | CUF |
+| 3QSF | X-RAY | 2.40 | 1 | NUF |
+| 3R6R | X-RAY | 2.40 | 4 | BER |
+| 3SC8 | X-RAY | 2.30 | 1 | R8G |
+| 3T5E | X-RAY | 2.10 | 1 | T5E |
+| 3TVB | X-RAY | 1.08 | 4 | DM1 |
+| 3UYH | X-RAY | 1.95 | 1 | 0DX |
+| 4DA3 | X-RAY | 2.40 | 1 | 0DX |
+| 4DAQ | X-RAY | 2.75 | 1 | R8G |
+| 4FXM | X-RAY | 1.65 | 1 | MMP |
+| 4G0F | X-RAY | 2.15 | 1 | MMP |
+| 4P1D | X-RAY | 1.55 | 1 | KPT |
+| 5CCW | X-RAY | 1.89 | 3 | 51O |
+| 5CDB | X-RAY | 1.70 | 1 | 50B |
+| 5HIX | X-RAY | 2.48 | 1 | 61Q |
+| 5LIG | SOLUTION | — | 2 | 6XM |
+| 5LS8 | X-RAY | 1.78 | 6 | KSB, QHL |
+| 5MVB | SOLUTION | — | 1 | AUZ |
+| 5W77 | SOLUTION | — | 2 | 9WP |
+| 5Z80 | SOLUTION | — | 1 | 9F0 |
+| 5Z8F | SOLUTION | — | 4 | 9F0 |
+| 6CCW | SOLUTION | — | 1 | EWV |
+| 6H5R | X-RAY | 2.00 | 4 | FTQ |
+| 6JJ0 | SOLUTION | — | 1 | BO6 |
+| 6JWD | SOLUTION | — | 1 | BER |
+| 6JWE | SOLUTION | — | 1 | LOC |
+| 6KFI | SOLUTION | — | 1 | D6F |
+| 6KFJ | SOLUTION | — | 1 | D6F |
+| 6KFL | X-RAY | 1.92 | 1 | POH |
+| 6KN4 | SOLUTION | — | 2 | DM2 |
+| 6KXZ | SOLUTION | — | 2 | DM6 |
+| 6LNZ | SOLUTION | — | 1 | EL9 |
+| 6O2L | SOLUTION | — | 2 | BO6 |
+| 6P45 | X-RAY | 2.34 | 2 | MMP |
+| 6PNK | X-RAY | 2.39 | 2 | MMP |
+| 6RNL | X-RAY | 1.88 | 4 | RKL |
+| 6S15 | X-RAY | 1.70 | 1 | KQT |
+| 6SX3 | SOLUTION | — | 1 | LWQ |
+| 6XCL | X-RAY | 2.70 | 3 | V4A |
+| 7CPS | SOLUTION | — | 2 | DM6 |
+| 7CSK | SOLUTION | — | 2 | DM2 |
+| 7EL7 | SOLUTION | — | 1 | J70 |
+| 7KBW | SOLUTION | — | 2 | WAM |
+| 7KBX | SOLUTION | — | 2 | WAM |
+| 7MSV | SOLUTION | — | 2 | BER |
+| 7N7D | SOLUTION | — | 2 | BER |
+| 7N7E | SOLUTION | — | 2 | BER |
+| 7PNG | SOLUTION | — | 1 | 7V5 |
+| 7PNL | X-RAY | 1.83 | 2 | 7VE |
+| 7QVQ | X-RAY | 2.40 | 3 | I6K |
+| 7V3T | SOLUTION | — | 1 | 5L1 |
+| 7W9N | SOLUTION | — | 1 | 97U |
+| 7X2Z | SOLUTION | — | 1 | 7U0 |
+| 7X3A | SOLUTION | — | 1 | 7V8 |
+| 7X8M | SOLUTION | — | 2 | BER |
+| 7X8O | SOLUTION | — | 2 | KPT |
+| 7Z9L | SOLUTION | — | 1 | PQ3 |
+| 7ZUR | X-RAY | 1.60 | 1 | K0F |
+| 8AAD | X-RAY | 2.04 | 1 | LKO |
+| 8ABD | SOLUTION | — | 1 | PQ3 |
+| 8ABN | SOLUTION | — | 1 | LNF |
+| 8D78 | X-RAY | 2.12 | 1 | MMP |
+| 8D79 | X-RAY | 1.99 | 1 | MMP |
+| 8EBO | X-RAY | 1.98 | 1 | MMP |
+| 8EDP | X-RAY | 2.01 | 1 | MMP |
+| 8FHV | X-RAY | 2.50 | 1 | 2ZY |
+| 8FHX | X-RAY | 2.50 | 1 | 2ZY |
+| 8FHZ | X-RAY | 2.60 | 1 | 747 |
+| 8FI0 | X-RAY | 3.00 | 1 | X5R |
+| 8FI1 | X-RAY | 2.60 | 1 | 747 |
+| 8FI2 | X-RAY | 3.00 | 1 | 2ZY |
+| 8FI7 | X-RAY | 2.90 | 1 | 747 |
+| 8FI8 | X-RAY | 2.80 | 1 | X5R |
+| 8GP7 | SOLUTION | — | 1 | JOC |
+| 8IJC | SOLUTION | — | 1 | Q3Z |
+| 8P6B | X-RAY | 2.50 | 1 | 0K8 |
+| 8R6H | SOLUTION | — | 1 | PQ3 |
+| 8T8T | X-RAY | 1.62 | 2 | YSQ |
+| 8TAA | X-RAY | 1.45 | 1 | MMP |
+| 8TWH | X-RAY | 2.47 | 10 | LG1 |
+| 8Y2R | SOLUTION | — | 2 | KPT |
+| 8YU3 | SOLUTION | — | 2 | H9C |
+| 8ZW3 | SOLUTION | — | 2 | BER |
+| 9B6Z | SOLUTION | — | 1 | H9C |
+| 9C73 | X-RAY | 1.66 | 1 | A1AVT |
+| 9DQE | SOLUTION | — | 2 | KPT |
+| 9E8E | X-RAY | 1.65 | 1 | A1AVT |
+| 9GVI | SOLUTION | — | 1 | PQ3 |
+| 9GVV | SOLUTION | — | 1 | LWQ |
+| 9JO1 | SOLUTION | — | 2 | BER |
+| 9JX5 | SOLUTION | — | 1 | 7V8 |
+| 9KG8 | SOLUTION | — | 2 | BER |
+| 9L4E | SOLUTION | — | 2 | A1EIH |
+| 9P3A | X-RAY | 2.34 | 2 | MMP |
+
+<!-- end supp_tables -->

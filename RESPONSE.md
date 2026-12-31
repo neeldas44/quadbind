@@ -243,7 +243,18 @@ checked by diffing the two versions rather than by assertion. Process
 description has been removed throughout, including the note under the
 reference list recording how the DOIs were checked, the provenance line under
 §3.9, and the tour of the repository in §7. The body is 19,241 words down to
-17,047, with the supplementary carrying 2,376.
+16,500, with the supplementary carrying 4,872.
+
+Reading the supplementary through afterwards showed it was thinner than it
+should be. Three things the manuscript refers to were not in either file.
+§3.3 and §4 both say the 64 instances no program solves are released as a
+reusable hard set; they were never listed. §3.5 names six structural flags
+inside a parenthesis and the data hold eleven kinds, with nothing defining
+them or giving their counts. And a benchmark paper carried no table of its
+own contents. §S3, §S4 and §S5 now give the flags with counts, the hard set
+instance by instance, and every entry with its method, resolution and
+ligands. All three are generated from the scored tables rather than typed,
+and the counts in them are checked against the figures the Results quote.
 
 ---
 
