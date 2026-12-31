@@ -5,7 +5,8 @@ more accuracy to final pose ranking than to any of eleven program
 configurations*
 
 Section and table numbers prefixed **S** are this file's own; unprefixed
-references point to the main text.
+references point to the main text. Sections and tables are numbered
+independently of each other, so §S3 contains Table S4.
 
 ---
 
@@ -249,8 +250,8 @@ docking was run. §3.5 analyses the first six, which are the
 ones that describe the complex rather than the measurement;
 **63 of the 65 instances carrying one of those six are in the
 scored benchmark**, and they are the "flagged" column of
-Table 6. The remaining five are recorded and reported but are
-not part of that split.
+Table 6. The other five flag types below are recorded and
+reported, but are not part of that split.
 
 **Table S4.** The structural flags, with the number of instances
 carrying each. An instance may carry more than one, so the
@@ -268,7 +269,7 @@ column sums past the number of flagged instances.
 | `RAISED_CUT` | reference NMR ensemble spreads past 2.0 Å | 11 |
 | `WEAK_CONTACT` | deposited pose does not contact its own receptor | 4 |
 | `MULTI_POSITION` | ligand deposited at more than one occupancy | 4 |
-| `EXCLUDED` | excluded before scoring (2.1) | 4 |
+| `EXCLUDED` | excluded before scoring (§2.1) | 4 |
 
 ---
 
@@ -285,70 +286,70 @@ anything.
 
 | instance | entry | ligand | method | flags |
 |---|---|---|---|---|
-| `1O0K_DM1_C27` | 1O0K | DM1 | X-RAY | none |
-| `26JT_A1EOB_A101` | 26JT | A1EOB | SOLUTION | none |
-| `2HRI_POH_A27` | 2HRI | POH | X-RAY | none |
-| `2JT7_DMY_B7` | 2JT7 | DMY | SOLUTION | `OVERSIZE` |
-| `2JT7_DMY_E7` | 2JT7 | DMY | SOLUTION | `OVERSIZE` |
-| `2JT7_DMY_F7` | 2JT7 | DMY | SOLUTION | `OVERSIZE` |
-| `2KVY_KVY_B28` | 2KVY | KVY | SOLUTION | `NO_CHANNEL_ION`, `SPECIAL` |
-| `2KVY_KVY_C25` | 2KVY | KVY | SOLUTION | `NO_CHANNEL_ION`, `SPECIAL` |
-| `2L7V_QUL_A1` | 2L7V | QUL | SOLUTION | none |
-| `2MS6_QUE_D101` | 2MS6 | QUE | SOLUTION | none |
-| `2N6C_QUE_A101` | 2N6C | QUE | SOLUTION | none |
-| `3CCO_NII_A1` | 3CCO | NII | X-RAY | `ASSEMBLY_NEEDED`, `SPECIAL` |
-| `3CCO_NII_A2` | 3CCO | NII | X-RAY | `ASSEMBLY_NEEDED`, `SPECIAL` |
-| `3CCO_NII_A3` | 3CCO | NII | X-RAY | `ASSEMBLY_NEEDED`, `SPECIAL`, `WEAK_CONTACT` |
-| `3CDM_NII_A26` | 3CDM | NII | X-RAY | none |
-| `3CDM_NII_A27` | 3CDM | NII | X-RAY | none |
-| `3CDM_NII_B26` | 3CDM | NII | X-RAY | none |
-| `3CDM_NII_B27` | 3CDM | NII | X-RAY | none |
-| `3CDM_NII_B28` | 3CDM | NII | X-RAY | none |
-| `3CDM_NII_B29` | 3CDM | NII | X-RAY | none |
-| `3EUI_NC5_A57` | 3EUI | NC5 | X-RAY | `OVERSIZE` |
-| `3EUI_NCI_C58` | 3EUI | NCI | X-RAY | `OVERSIZE` |
-| `3QCR_R14_A15` | 3QCR | R14 | X-RAY | `NO_CHANNEL_ION`, `SPECIAL` |
-| `3QSC_CUF_X3016` | 3QSC | CUF | X-RAY | `METAL` |
-| `3QSF_NUF_X3016` | 3QSF | NUF | X-RAY | `METAL` |
-| `3R6R_BER_A25` | 3R6R | BER | X-RAY | none |
-| `3R6R_BER_A26` | 3R6R | BER | X-RAY | none |
-| `3SC8_R8G_A23` | 3SC8 | R8G | X-RAY | `OVERSIZE` |
-| `3TVB_DM1_A10` | 3TVB | DM1 | X-RAY | `ASSEMBLY_NEEDED`, `NO_CHANNEL_ION`, `SPECIAL`, `WEAK_CONTACT` |
-| `3TVB_DM1_A9` | 3TVB | DM1 | X-RAY | `ASSEMBLY_NEEDED`, `NO_CHANNEL_ION`, `SPECIAL` |
-| `3TVB_DM1_B11` | 3TVB | DM1 | X-RAY | `ASSEMBLY_NEEDED`, `NO_CHANNEL_ION`, `SPECIAL`, `WEAK_CONTACT` |
-| `3TVB_DM1_B12` | 3TVB | DM1 | X-RAY | `ASSEMBLY_NEEDED`, `NO_CHANNEL_ION`, `SPECIAL`, `WEAK_CONTACT` |
-| `3UYH_0DX_A104` | 3UYH | 0DX | X-RAY | `OVERSIZE` |
-| `4DA3_0DX_A104` | 4DA3 | 0DX | X-RAY | `OVERSIZE` |
-| `4DAQ_R8G_A104` | 4DAQ | R8G | X-RAY | `OVERSIZE` |
-| `4G0F_MMP_A104` | 4G0F | MMP | X-RAY | none |
-| `5CDB_50B_A102` | 5CDB | 50B | X-RAY | none |
-| `5HIX_61Q_A105` | 5HIX | 61Q | X-RAY | none |
-| `5LS8_QHL_A102` | 5LS8 | QHL | X-RAY | `METAL` |
-| `5W77_9WP_A103` | 5W77 | 9WP | SOLUTION | none |
-| `6H5R_FTQ_A104` | 6H5R | FTQ | X-RAY | `METAL` |
-| `6JWD_BER_A101` | 6JWD | BER | SOLUTION | none |
-| `6JWE_LOC_A101` | 6JWE | LOC | SOLUTION | none |
-| `6KN4_DM2_A101` | 6KN4 | DM2 | SOLUTION | `AMBIGUOUS_REF`, `RAISED_CUT` |
-| `6KN4_DM2_A102` | 6KN4 | DM2 | SOLUTION | `AMBIGUOUS_REF`, `RAISED_CUT` |
-| `6KXZ_DM6_A101` | 6KXZ | DM6 | SOLUTION | `AMBIGUOUS_REF`, `NO_CHANNEL_ION`, `RAISED_CUT`, `SPECIAL` |
-| `6P45_MMP_A104` | 6P45 | MMP | X-RAY | none |
-| `6P45_MMP_B103` | 6P45 | MMP | X-RAY | none |
-| `7CPS_DM6_A101` | 7CPS | DM6 | SOLUTION | `AMBIGUOUS_REF`, `RAISED_CUT` |
-| `7CSK_DM2_A102` | 7CSK | DM2 | SOLUTION | `AMBIGUOUS_REF`, `NO_CHANNEL_ION`, `RAISED_CUT`, `SPECIAL` |
-| `7MSV_BER_X102` | 7MSV | BER | SOLUTION | none |
-| `7PNL_7VE_A104` | 7PNL | 7VE | X-RAY | none |
-| `7V3T_5L1_A101` | 7V3T | 5L1 | SOLUTION | `METAL` |
-| `7W9N_97U_A101` | 7W9N | 97U | SOLUTION | none |
-| `7ZUR_K0F_A103` | 7ZUR | K0F | X-RAY | none |
-| `8AAD_LKO_A103` | 8AAD | LKO | X-RAY | none |
-| `8EBO_MMP_A101` | 8EBO | MMP | X-RAY | none |
-| `8EDP_MMP_A106` | 8EDP | MMP | X-RAY | none |
-| `8GP7_JOC_A101` | 8GP7 | JOC | SOLUTION | `COVALENT`, `SPECIAL` |
-| `8TAA_MMP_A103` | 8TAA | MMP | X-RAY | none |
-| `8TWH_LG1_F103` | 8TWH | LG1 | X-RAY | none |
-| `8TWH_LG1_J104` | 8TWH | LG1 | X-RAY | none |
-| `9JX5_7V8_A101` | 9JX5 | 7V8 | SOLUTION | none |
-| `9P3A_MMP_A101` | 9P3A | MMP | X-RAY | none |
+| `1O0K_DM1_C27` | 1O0K | DM1 | X-ray | none |
+| `26JT_A1EOB_A101` | 26JT | A1EOB | NMR | none |
+| `2HRI_POH_A27` | 2HRI | POH | X-ray | none |
+| `2JT7_DMY_B7` | 2JT7 | DMY | NMR | `OVERSIZE` |
+| `2JT7_DMY_E7` | 2JT7 | DMY | NMR | `OVERSIZE` |
+| `2JT7_DMY_F7` | 2JT7 | DMY | NMR | `OVERSIZE` |
+| `2KVY_KVY_B28` | 2KVY | KVY | NMR | `NO_CHANNEL_ION`, `SPECIAL` |
+| `2KVY_KVY_C25` | 2KVY | KVY | NMR | `NO_CHANNEL_ION`, `SPECIAL` |
+| `2L7V_QUL_A1` | 2L7V | QUL | NMR | none |
+| `2MS6_QUE_D101` | 2MS6 | QUE | NMR | none |
+| `2N6C_QUE_A101` | 2N6C | QUE | NMR | none |
+| `3CCO_NII_A1` | 3CCO | NII | X-ray | `ASSEMBLY_NEEDED`, `SPECIAL` |
+| `3CCO_NII_A2` | 3CCO | NII | X-ray | `ASSEMBLY_NEEDED`, `SPECIAL` |
+| `3CCO_NII_A3` | 3CCO | NII | X-ray | `ASSEMBLY_NEEDED`, `SPECIAL`, `WEAK_CONTACT` |
+| `3CDM_NII_A26` | 3CDM | NII | X-ray | none |
+| `3CDM_NII_A27` | 3CDM | NII | X-ray | none |
+| `3CDM_NII_B26` | 3CDM | NII | X-ray | none |
+| `3CDM_NII_B27` | 3CDM | NII | X-ray | none |
+| `3CDM_NII_B28` | 3CDM | NII | X-ray | none |
+| `3CDM_NII_B29` | 3CDM | NII | X-ray | none |
+| `3EUI_NC5_A57` | 3EUI | NC5 | X-ray | `OVERSIZE` |
+| `3EUI_NCI_C58` | 3EUI | NCI | X-ray | `OVERSIZE` |
+| `3QCR_R14_A15` | 3QCR | R14 | X-ray | `NO_CHANNEL_ION`, `SPECIAL` |
+| `3QSC_CUF_X3016` | 3QSC | CUF | X-ray | `METAL` |
+| `3QSF_NUF_X3016` | 3QSF | NUF | X-ray | `METAL` |
+| `3R6R_BER_A25` | 3R6R | BER | X-ray | none |
+| `3R6R_BER_A26` | 3R6R | BER | X-ray | none |
+| `3SC8_R8G_A23` | 3SC8 | R8G | X-ray | `OVERSIZE` |
+| `3TVB_DM1_A10` | 3TVB | DM1 | X-ray | `ASSEMBLY_NEEDED`, `NO_CHANNEL_ION`, `SPECIAL`, `WEAK_CONTACT` |
+| `3TVB_DM1_A9` | 3TVB | DM1 | X-ray | `ASSEMBLY_NEEDED`, `NO_CHANNEL_ION`, `SPECIAL` |
+| `3TVB_DM1_B11` | 3TVB | DM1 | X-ray | `ASSEMBLY_NEEDED`, `NO_CHANNEL_ION`, `SPECIAL`, `WEAK_CONTACT` |
+| `3TVB_DM1_B12` | 3TVB | DM1 | X-ray | `ASSEMBLY_NEEDED`, `NO_CHANNEL_ION`, `SPECIAL`, `WEAK_CONTACT` |
+| `3UYH_0DX_A104` | 3UYH | 0DX | X-ray | `OVERSIZE` |
+| `4DA3_0DX_A104` | 4DA3 | 0DX | X-ray | `OVERSIZE` |
+| `4DAQ_R8G_A104` | 4DAQ | R8G | X-ray | `OVERSIZE` |
+| `4G0F_MMP_A104` | 4G0F | MMP | X-ray | none |
+| `5CDB_50B_A102` | 5CDB | 50B | X-ray | none |
+| `5HIX_61Q_A105` | 5HIX | 61Q | X-ray | none |
+| `5LS8_QHL_A102` | 5LS8 | QHL | X-ray | `METAL` |
+| `5W77_9WP_A103` | 5W77 | 9WP | NMR | none |
+| `6H5R_FTQ_A104` | 6H5R | FTQ | X-ray | `METAL` |
+| `6JWD_BER_A101` | 6JWD | BER | NMR | none |
+| `6JWE_LOC_A101` | 6JWE | LOC | NMR | none |
+| `6KN4_DM2_A101` | 6KN4 | DM2 | NMR | `AMBIGUOUS_REF`, `RAISED_CUT` |
+| `6KN4_DM2_A102` | 6KN4 | DM2 | NMR | `AMBIGUOUS_REF`, `RAISED_CUT` |
+| `6KXZ_DM6_A101` | 6KXZ | DM6 | NMR | `AMBIGUOUS_REF`, `NO_CHANNEL_ION`, `RAISED_CUT`, `SPECIAL` |
+| `6P45_MMP_A104` | 6P45 | MMP | X-ray | none |
+| `6P45_MMP_B103` | 6P45 | MMP | X-ray | none |
+| `7CPS_DM6_A101` | 7CPS | DM6 | NMR | `AMBIGUOUS_REF`, `RAISED_CUT` |
+| `7CSK_DM2_A102` | 7CSK | DM2 | NMR | `AMBIGUOUS_REF`, `NO_CHANNEL_ION`, `RAISED_CUT`, `SPECIAL` |
+| `7MSV_BER_X102` | 7MSV | BER | NMR | none |
+| `7PNL_7VE_A104` | 7PNL | 7VE | X-ray | none |
+| `7V3T_5L1_A101` | 7V3T | 5L1 | NMR | `METAL` |
+| `7W9N_97U_A101` | 7W9N | 97U | NMR | none |
+| `7ZUR_K0F_A103` | 7ZUR | K0F | X-ray | none |
+| `8AAD_LKO_A103` | 8AAD | LKO | X-ray | none |
+| `8EBO_MMP_A101` | 8EBO | MMP | X-ray | none |
+| `8EDP_MMP_A106` | 8EDP | MMP | X-ray | none |
+| `8GP7_JOC_A101` | 8GP7 | JOC | NMR | `COVALENT`, `SPECIAL` |
+| `8TAA_MMP_A103` | 8TAA | MMP | X-ray | none |
+| `8TWH_LG1_F103` | 8TWH | LG1 | X-ray | none |
+| `8TWH_LG1_J104` | 8TWH | LG1 | X-ray | none |
+| `9JX5_7V8_A101` | 9JX5 | 7V8 | NMR | none |
+| `9P3A_MMP_A101` | 9P3A | MMP | X-ray | none |
 
 ---
 
@@ -374,129 +375,129 @@ here.
 
 | entry | method | resolution (Å) | fold | tetrads | cation | instances | ligands | sequence |
 |---|---|---:|---|---:|---|---:|---|---|
-| 1L1H | X-RAY | 1.75 | antiparallel | 4 | K | 1 | PYN | `GGGGTTTTGGGG` |
-| 1NZM | SOLUTION | — | parallel | 3 | K | 2 | LG1 | `TTAGGGT` |
-| 1O0K | X-RAY | 1.17 | parallel | 4 | NA | 3 | DM1 | `TGGGGT` |
-| 26JT | SOLUTION | — | not annotated | — | — | 1 | A1EOB | `AGGGAGAGGAGAGCTCTGGGTTGGGTGGG` |
-| 2A5R | SOLUTION | — | unresolved | 3 | K | 1 | POH | `TGAGGGTGGIGAGGGTGGGGAAGG` |
-| 2HRI | X-RAY | 2.09 | parallel | 3 | K | 2 | POH | `TAGGGTTAGGG` |
-| 2JT7 | SOLUTION | — | parallel | 4 | K | 4 | DMY | `TGGGGT` |
-| 2JWQ | SOLUTION | — | not annotated | — | — | 2 | MM0 | `TTAGGGT` |
-| 2KVY | SOLUTION | — | not annotated | — | — | 4 | KVY | `TGGGGT` |
-| 2L7V | SOLUTION | — | parallel | 3 | K | 2 | QUL | `TGAGGGTGGGTAGGGTGGGTAA` |
-| 2MB3 | SOLUTION | — | hybrid | 3 | K | 1 | L2H | `TTGGGTTAGGGTTAGGGTTAGGGA` |
-| 2MCC | SOLUTION | — | not annotated | — | — | 1 | RUL | `AGGGTTAGGGTTAGGGTTAGGG` |
-| 2MCO | SOLUTION | — | not annotated | — | — | 1 | 2FJ | `AGGGTTAGGGTTAGGGTTAGGG` |
-| 2MGN | SOLUTION | — | not annotated | — | — | 1 | PQ3 | `TGAGGGTGGTGAGGGTGGGGAAGG` |
-| 2MS6 | SOLUTION | — | not annotated | — | — | 2 | QUE | `TTAGGGT` |
-| 2N6C | SOLUTION | — | not annotated | — | — | 2 | QUE | `TGAGGGTGGTGAGGGTGGGGAAGG` |
-| 3CCO | X-RAY | 2.20 | not annotated | — | — | 3 | NII | `TAGGGTTAGGGT` |
-| 3CDM | X-RAY | 2.10 | unresolved | 6 | K | 6 | NII | `TAGGGTTAGGGTTAGGGTTAGGG` |
-| 3CE5 | X-RAY | 2.50 | parallel | 3 | K | 1 | BRA | `TAGGGTTAGGGT` |
-| 3EM2 | X-RAY | 2.30 | antiparallel | 4 | K | 1 | NCE | `GGGGTTTTGGGG` |
-| 3EQW | X-RAY | 2.20 | antiparallel | 4 | K | 1 | NCI | `GGGGTTTTGGGG` |
-| 3ERU | X-RAY | 2.00 | antiparallel | 4 | K | 1 | NCJ | `GGGGTTTTGGGG` |
-| 3ES0 | X-RAY | 2.20 | antiparallel | 4 | K | 1 | NCK | `GGGGTTTTGGGG` |
-| 3ET8 | X-RAY | 2.45 | antiparallel | 4 | K | 1 | NCL | `GGGGTTTTGGGG` |
-| 3EUI | X-RAY | 2.20 | unresolved | 5 | K | 2 | NC5, NCI | `GGGGTTTTGGGG` |
-| 3EUM | X-RAY | 1.78 | antiparallel | 4 | K | 1 | NCQ | `GGGGTTTTGGGG` |
-| 3NYP | X-RAY | 1.18 | antiparallel | 4 | K | 1 | RNR | `GGGGTTTTGGGG` |
-| 3NZ7 | X-RAY | 1.10 | antiparallel | 4 | K | 1 | SNS | `GGGGTTTTGGGG` |
-| 3QCR | X-RAY | 3.20 | not annotated | — | — | 1 | R14 | `TAGGGTTAGGGT` |
-| 3QSC | X-RAY | 2.40 | not annotated | — | — | 1 | CUF | `AGGGTUAGGGTT` |
-| 3QSF | X-RAY | 2.40 | not annotated | — | — | 1 | NUF | `AGGGTTAGGGTT` |
-| 3R6R | X-RAY | 2.40 | parallel | 3 | K | 4 | BER | `AGGGTTAGGGTTAGGGTTAGGG` |
-| 3SC8 | X-RAY | 2.30 | parallel | 3 | K | 1 | R8G | `AGGGTTAGGGTTAGGGTTAGGG` |
-| 3T5E | X-RAY | 2.10 | parallel | 3 | K | 1 | T5E | `AGGGTTAGGGTTAGGGTTAGGG` |
-| 3TVB | X-RAY | 1.08 | not annotated | — | — | 4 | DM1 | `GGGG` |
-| 3UYH | X-RAY | 1.95 | parallel | 3 | K | 1 | 0DX | `AGGGTTAGGGTTAGGGTTAGGG` |
-| 4DA3 | X-RAY | 2.40 | parallel | 3 | K | 1 | 0DX | `GGGTTAGGGTTAGGGTTAGGG` |
-| 4DAQ | X-RAY | 2.75 | parallel | 3 | K | 1 | R8G | `GGGTTAGGGTTAGGGTTAGGG` |
-| 4FXM | X-RAY | 1.65 | parallel | 3 | K | 1 | MMP | `AGGGTTAGGGTTAGGGTTAGGG` |
-| 4G0F | X-RAY | 2.15 | parallel | 3 | K | 1 | MMP | `AGGGTTAGGGTTAGGGTTAGGG` |
-| 4P1D | X-RAY | 1.55 | not annotated | — | — | 1 | KPT | `TAGGGTTAGGGT` |
-| 5CCW | X-RAY | 1.89 | parallel | 3 | K | 3 | 51O | `TAGGGTTAGGGTTAGGGTTAGGG` |
-| 5CDB | X-RAY | 1.70 | parallel | 3 | K | 1 | 50B | `TAGGGTTAGGGT` |
-| 5HIX | X-RAY | 2.48 | antiparallel | 4 | K | 1 | 61Q | `GGGGTTTTGGGG` |
-| 5LIG | SOLUTION | — | parallel | 3 | K | 2 | 6XM | `TAGGGAGGGTAGGGAGGGT` |
-| 5LS8 | X-RAY | 1.78 | antiparallel | 3 | K | 6 | KSB, QHL | `TAGGGTTA` |
-| 5MVB | SOLUTION | — | hybrid | 3 | K | 1 | AUZ | `TTAGGGTTAGGGTTAGGGTTAGGGTT` |
-| 5W77 | SOLUTION | — | parallel | 3 | K | 2 | 9WP | `TGAGGGTGGGTAGGGTGGGTAA` |
-| 5Z80 | SOLUTION | — | not annotated | — | — | 1 | 9F0 | `AAAGGGTTAGGGTTAGGGTTAGGGAA` |
-| 5Z8F | SOLUTION | — | not annotated | — | — | 4 | 9F0 | `AAAGGGTTAGGGTTAGGGTTAGGGAA` |
-| 6CCW | SOLUTION | — | hybrid | 3 | K | 1 | EWV | `TTAGGGTTAGGGTTAGGGTTAGGGTT` |
-| 6H5R | X-RAY | 2.00 | not annotated | — | — | 4 | FTQ | `TAGGGTTAGGGTTAGGGTTAGGGT` |
-| 6JJ0 | SOLUTION | — | parallel | 3 | K | 1 | BO6 | `TGAGGGTGGGTAGGGTGGGTAA` |
-| 6JWD | SOLUTION | — | parallel | 3 | K | 1 | BER | `GGGGCGGGGCGGGGCGGGGT` |
-| 6JWE | SOLUTION | — | not annotated | — | — | 1 | LOC | `GGGGCGGGGCGGGGCGGGGT` |
-| 6KFI | SOLUTION | — | not annotated | — | — | 1 | D6F | `AAAGGGTTAGGGTTAGGGTTAGGGAA` |
-| 6KFJ | SOLUTION | — | not annotated | — | — | 1 | D6F | `TTAGGGTTAGGGTTAGGGTTAGGGTT` |
-| 6KFL | X-RAY | 1.92 | unresolved | 4 | K | 1 | POH | `GGCTCGGCGGCGGA` |
-| 6KN4 | SOLUTION | — | parallel | 3 | K | 2 | DM2 | `TTAGGGT` |
-| 6KXZ | SOLUTION | — | unresolved | 2 | — | 2 | DM6 | `TTAGGGT` |
-| 6LNZ | SOLUTION | — | parallel | 3 | K | 1 | EL9 | `CGGGGCGGGCCTTGGGCGGGGT` |
-| 6O2L | SOLUTION | — | parallel | 3 | K | 2 | BO6 | `TGAGGGTGGGTAGGGTGGGTAA` |
-| 6P45 | X-RAY | 2.34 | not annotated | — | — | 2 | MMP | `TGGGTTGGGTTGGGTTGGGT` |
-| 6PNK | X-RAY | 2.39 | not annotated | — | — | 2 | MMP | `GGGTTGGGTTGGGTTGGG` |
-| 6RNL | X-RAY | 1.88 | parallel | 3 | K | 4 | RKL | `TAGGGTT` |
-| 6S15 | X-RAY | 1.70 | not annotated | — | — | 1 | KQT | `TAGGGTTAGGGT` |
-| 6SX3 | SOLUTION | — | not annotated | — | — | 1 | LWQ | `GGGAGCGAGGGAGCGAGGGAGCGAGGGAGCG` |
-| 6XCL | X-RAY | 2.70 | unresolved | 6 | K | 3 | V4A | `AGGGTTAGGGTTAGGGTTAGGG` |
-| 7CPS | SOLUTION | — | parallel | 4 | K | 2 | DM6 | `TTGGGGT` |
-| 7CSK | SOLUTION | — | not annotated | — | — | 2 | DM2 | `TTGGGGT` |
-| 7EL7 | SOLUTION | — | hybrid | 3 | K | 1 | J70 | `AGGGAGAGGAGAGCTCTGGGTTGGGTGGG` |
-| 7KBW | SOLUTION | — | parallel | 3 | K | 2 | WAM | `TGAGGGTGGGTAGGGTGGGGAA` |
-| 7KBX | SOLUTION | — | parallel | 3 | K | 2 | WAM | `TGAGGGTGGGTAGGGTGGGTAA` |
-| 7MSV | SOLUTION | — | not annotated | — | — | 2 | BER | `AAGGGAGGGCGGCGGGACA` |
-| 7N7D | SOLUTION | — | parallel | 3 | K | 2 | BER | `TGAGGGTGGGTAGGGTGGGGAA` |
-| 7N7E | SOLUTION | — | parallel | 3 | K | 2 | BER | `TGAGGGTGGGTAGGGTGGGGAA` |
-| 7PNG | SOLUTION | — | unresolved | 3 | K | 1 | 7V5 | `XTAGGTGGGTAGGGTGGGCTAGTCATTTTGACTAGG` |
-| 7PNL | X-RAY | 1.83 | parallel | 3 | K | 2 | 7VE | `AGGGTTAGGGTTAGGGTTAGGGT` |
-| 7QVQ | X-RAY | 2.40 | parallel | 3 | K | 3 | I6K | `TAGGGTTAGGGTTAGGGTTAGGGT` |
-| 7V3T | SOLUTION | — | not annotated | — | — | 1 | 5L1 | `GGTTGGTGTGGTTGG` |
-| 7W9N | SOLUTION | — | not annotated | — | — | 1 | 97U | `CGATCGGGTGTGGGTGGCGTAAAGGGAGCATCG` |
-| 7X2Z | SOLUTION | — | hybrid | 3 | K | 1 | 7U0 | `AGGGAGAGGAGAGCTCTGGGTTGGGTGGG` |
-| 7X3A | SOLUTION | — | hybrid | 3 | K | 1 | 7V8 | `AGGGAGAGGAGAGCTCTGGGTTGGGTGGG` |
-| 7X8M | SOLUTION | — | unresolved | 3 | K | 2 | BER | `XGAGGGCGGTGTGGGAATAGGGAA` |
-| 7X8O | SOLUTION | — | unresolved | 3 | K | 2 | KPT | `XGAGGGCGGTGTGGGAATAGGGAA` |
-| 7Z9L | SOLUTION | — | unresolved | 2 | K | 1 | PQ3 | `TAGGGTTAGGGTTAGGGTTAGGG` |
-| 7ZUR | X-RAY | 1.60 | not annotated | — | — | 1 | K0F | `TAGGGTTAGGGT` |
-| 8AAD | X-RAY | 2.04 | not annotated | — | — | 1 | LKO | `TAGGGTTAGGGT` |
-| 8ABD | SOLUTION | — | unresolved | 3 | K | 1 | PQ3 | `XTAGGTGGGTAGGGTGGGCTAGTCATTTTGACTAGG` |
-| 8ABN | SOLUTION | — | not annotated | — | — | 1 | LNF | `GGTTGGCGCGAAGCATTCGCGGGTTGG` |
-| 8D78 | X-RAY | 2.12 | not annotated | — | — | 1 | MMP | `GGGGTTGGGGTTGGGGTTGGGG` |
-| 8D79 | X-RAY | 1.99 | not annotated | — | — | 1 | MMP | `TGGGGTTGGGGTTGGGGTTGGGGT` |
-| 8EBO | X-RAY | 1.98 | not annotated | — | — | 1 | MMP | `GAGGGAGGGAGGGAAAAGGGGA` |
-| 8EDP | X-RAY | 2.01 | not annotated | — | — | 1 | MMP | `AGGGAAAAGGGGAGGGAAAAGGGGA` |
-| 8FHV | X-RAY | 2.50 | not annotated | — | — | 1 | 2ZY | `CTTAGTAGGGATGATGCGGCAGTGGGCTTCGCAGTTCCTGCGAGGGGACTAAG` |
-| 8FHX | X-RAY | 2.50 | antiparallel | 2 | K | 1 | 2ZY | `CTTAGTAGGGATGATGCGGCAGTGGGCTTCGCAGTTCCTGCGAGGGGACTAAG` |
-| 8FHZ | X-RAY | 2.60 | antiparallel | 2 | K | 1 | 747 | `CTTAGTAGGGATGATGCGGCAGTGGGCTTCGCAGTTCCTGCGAGGGGACTAAG` |
-| 8FI0 | X-RAY | 3.00 | antiparallel | 2 | K | 1 | X5R | `CTTAGTAGGGATGATGCGGCAGTGGGCTTCGCAGTTCCTGCGAGGGGACTAAG` |
-| 8FI1 | X-RAY | 2.60 | antiparallel | 2 | K | 1 | 747 | `CTTAGTAGGGATGATGCGGGAGTGGGCTTCGCAGTTCCTGCGAGGGGACTAAG` |
-| 8FI2 | X-RAY | 3.00 | antiparallel | 2 | K | 1 | 2ZY | `CTTAGTAGGGATGATGCGGTAGTGGGCTTCGCAGTTCCTGCGAGGGGACTAAG` |
-| 8FI7 | X-RAY | 2.90 | antiparallel | 2 | K | 1 | 747 | `CTTAGTAGGGATGATGCGGTAGTGGGCTTCGCAGTTCCTGCGAGGGGACTAAG` |
-| 8FI8 | X-RAY | 2.80 | antiparallel | 2 | K | 1 | X5R | `CTTAGTAGGGATGATGCGGTAGTGGGCTTCGCAGTTCCTGCGAGGGGACTAAG` |
-| 8GP7 | SOLUTION | — | parallel | 3 | K | 1 | JOC | `GGGGCGGGGCGGGGCGGGGT` |
-| 8IJC | SOLUTION | — | unresolved | 2 | K | 1 | Q3Z | `AGGGAGAGGAGAGCTCTGGGTTGGGTGGG` |
-| 8P6B | X-RAY | 2.50 | not annotated | — | — | 1 | 0K8 | `GGGTTTGGGTTAGGGTTAGGG` |
-| 8R6H | SOLUTION | — | hybrid | 3 | K | 1 | PQ3 | `GGGCGCGAAGCATTCGCGGGGTTAGGGTTAGGG` |
-| 8T8T | X-RAY | 1.62 | unresolved | 3 | K | 2 | YSQ | `GTTGGGGTTGGGGTTGGGGTTGGGG` |
-| 8TAA | X-RAY | 1.45 | not annotated | — | — | 1 | MMP | `GTGGTGGTGGTGATGGTGGTGGTGG` |
-| 8TWH | X-RAY | 2.47 | unresolved | 6 | K | 10 | LG1 | `GGGTTGGGTTGGGTTGGG` |
-| 8Y2R | SOLUTION | — | parallel | 3 | K | 2 | KPT | `TAAGGGAGGGAGGGAAGGGAGC` |
-| 8YU3 | SOLUTION | — | hybrid | 3 | K | 2 | H9C | `TAGGGAGGGTAGGGAGGGT` |
-| 8ZW3 | SOLUTION | — | parallel | 3 | K | 2 | BER | `TCTGGGCGGGCGAGGGCGGGAGC` |
-| 9B6Z | SOLUTION | — | hybrid | 3 | K | 1 | H9C | `TAGGGAGGGTAGGGAGGGT` |
-| 9C73 | X-RAY | 1.66 | hybrid | 4 | K | 1 | A1AVT | `GTTGGGGTTGGGGTTGGGGTTGGGG` |
-| 9DQE | SOLUTION | — | parallel | 3 | K | 2 | KPT | `TGAGGGAGGGCGGGAGGGAAT` |
-| 9E8E | X-RAY | 1.65 | hybrid | 4 | K | 1 | A1AVT | `GTTGGGGTTGGGGTTGGGGTTGGGG` |
-| 9GVI | SOLUTION | — | not annotated | — | — | 1 | PQ3 | `GCGGGAGGGCGCGCCAGCGGGGTCGGG` |
-| 9GVV | SOLUTION | — | not annotated | — | — | 1 | LWQ | `GCGGGAGGGCGCGCCAGCGGGGTCGGG` |
-| 9JO1 | SOLUTION | — | parallel | 3 | K | 2 | BER | `TGAGGGAGGGCGGGAGGGAAT` |
-| 9JX5 | SOLUTION | — | not annotated | — | — | 1 | 7V8 | `GGGCCTGGGCCTGGGCCTGGG` |
-| 9KG8 | SOLUTION | — | parallel | 3 | K | 2 | BER | `AAAGGGTCGGGACTGGGCGGGGTT` |
-| 9L4E | SOLUTION | — | parallel | 3 | K | 2 | A1EIH | `TGAGGGTGGGTAGGGTGGGTAA` |
-| 9P3A | X-RAY | 2.34 | unresolved | 4 | K | 2 | MMP | `TGTGGTGGTGGTGTTGGTGGTGGTGTG` |
+| 1L1H | X-ray | 1.75 | antiparallel | 4 | K | 1 | PYN | `GGGGTTTTGGGG` |
+| 1NZM | NMR | — | parallel | 3 | K | 2 | LG1 | `TTAGGGT` |
+| 1O0K | X-ray | 1.17 | parallel | 4 | Na | 3 | DM1 | `TGGGGT` |
+| 26JT | NMR | — | not annotated | — | — | 1 | A1EOB | `AGGGAGAGGAGAGCTCTGGGTTGGGTGGG` |
+| 2A5R | NMR | — | unresolved | 3 | K | 1 | POH | `TGAGGGTGGIGAGGGTGGGGAAGG` |
+| 2HRI | X-ray | 2.09 | parallel | 3 | K | 2 | POH | `TAGGGTTAGGG` |
+| 2JT7 | NMR | — | parallel | 4 | K | 4 | DMY | `TGGGGT` |
+| 2JWQ | NMR | — | not annotated | — | — | 2 | MM0 | `TTAGGGT` |
+| 2KVY | NMR | — | not annotated | — | — | 4 | KVY | `TGGGGT` |
+| 2L7V | NMR | — | parallel | 3 | K | 2 | QUL | `TGAGGGTGGGTAGGGTGGGTAA` |
+| 2MB3 | NMR | — | hybrid | 3 | K | 1 | L2H | `TTGGGTTAGGGTTAGGGTTAGGGA` |
+| 2MCC | NMR | — | not annotated | — | — | 1 | RUL | `AGGGTTAGGGTTAGGGTTAGGG` |
+| 2MCO | NMR | — | not annotated | — | — | 1 | 2FJ | `AGGGTTAGGGTTAGGGTTAGGG` |
+| 2MGN | NMR | — | not annotated | — | — | 1 | PQ3 | `TGAGGGTGGTGAGGGTGGGGAAGG` |
+| 2MS6 | NMR | — | not annotated | — | — | 2 | QUE | `TTAGGGT` |
+| 2N6C | NMR | — | not annotated | — | — | 2 | QUE | `TGAGGGTGGTGAGGGTGGGGAAGG` |
+| 3CCO | X-ray | 2.20 | not annotated | — | — | 3 | NII | `TAGGGTTAGGGT` |
+| 3CDM | X-ray | 2.10 | unresolved | 6 | K | 6 | NII | `TAGGGTTAGGGTTAGGGTTAGGG` |
+| 3CE5 | X-ray | 2.50 | parallel | 3 | K | 1 | BRA | `TAGGGTTAGGGT` |
+| 3EM2 | X-ray | 2.30 | antiparallel | 4 | K | 1 | NCE | `GGGGTTTTGGGG` |
+| 3EQW | X-ray | 2.20 | antiparallel | 4 | K | 1 | NCI | `GGGGTTTTGGGG` |
+| 3ERU | X-ray | 2.00 | antiparallel | 4 | K | 1 | NCJ | `GGGGTTTTGGGG` |
+| 3ES0 | X-ray | 2.20 | antiparallel | 4 | K | 1 | NCK | `GGGGTTTTGGGG` |
+| 3ET8 | X-ray | 2.45 | antiparallel | 4 | K | 1 | NCL | `GGGGTTTTGGGG` |
+| 3EUI | X-ray | 2.20 | unresolved | 5 | K | 2 | NC5, NCI | `GGGGTTTTGGGG` |
+| 3EUM | X-ray | 1.78 | antiparallel | 4 | K | 1 | NCQ | `GGGGTTTTGGGG` |
+| 3NYP | X-ray | 1.18 | antiparallel | 4 | K | 1 | RNR | `GGGGTTTTGGGG` |
+| 3NZ7 | X-ray | 1.10 | antiparallel | 4 | K | 1 | SNS | `GGGGTTTTGGGG` |
+| 3QCR | X-ray | 3.20 | not annotated | — | — | 1 | R14 | `TAGGGTTAGGGT` |
+| 3QSC | X-ray | 2.40 | not annotated | — | — | 1 | CUF | `AGGGTUAGGGTT` |
+| 3QSF | X-ray | 2.40 | not annotated | — | — | 1 | NUF | `AGGGTTAGGGTT` |
+| 3R6R | X-ray | 2.40 | parallel | 3 | K | 4 | BER | `AGGGTTAGGGTTAGGGTTAGGG` |
+| 3SC8 | X-ray | 2.30 | parallel | 3 | K | 1 | R8G | `AGGGTTAGGGTTAGGGTTAGGG` |
+| 3T5E | X-ray | 2.10 | parallel | 3 | K | 1 | T5E | `AGGGTTAGGGTTAGGGTTAGGG` |
+| 3TVB | X-ray | 1.08 | not annotated | — | — | 4 | DM1 | `GGGG` |
+| 3UYH | X-ray | 1.95 | parallel | 3 | K | 1 | 0DX | `AGGGTTAGGGTTAGGGTTAGGG` |
+| 4DA3 | X-ray | 2.40 | parallel | 3 | K | 1 | 0DX | `GGGTTAGGGTTAGGGTTAGGG` |
+| 4DAQ | X-ray | 2.75 | parallel | 3 | K | 1 | R8G | `GGGTTAGGGTTAGGGTTAGGG` |
+| 4FXM | X-ray | 1.65 | parallel | 3 | K | 1 | MMP | `AGGGTTAGGGTTAGGGTTAGGG` |
+| 4G0F | X-ray | 2.15 | parallel | 3 | K | 1 | MMP | `AGGGTTAGGGTTAGGGTTAGGG` |
+| 4P1D | X-ray | 1.55 | not annotated | — | — | 1 | KPT | `TAGGGTTAGGGT` |
+| 5CCW | X-ray | 1.89 | parallel | 3 | K | 3 | 51O | `TAGGGTTAGGGTTAGGGTTAGGG` |
+| 5CDB | X-ray | 1.70 | parallel | 3 | K | 1 | 50B | `TAGGGTTAGGGT` |
+| 5HIX | X-ray | 2.48 | antiparallel | 4 | K | 1 | 61Q | `GGGGTTTTGGGG` |
+| 5LIG | NMR | — | parallel | 3 | K | 2 | 6XM | `TAGGGAGGGTAGGGAGGGT` |
+| 5LS8 | X-ray | 1.78 | antiparallel | 3 | K | 6 | KSB, QHL | `TAGGGTTA` |
+| 5MVB | NMR | — | hybrid | 3 | K | 1 | AUZ | `TTAGGGTTAGGGTTAGGGTTAGGGTT` |
+| 5W77 | NMR | — | parallel | 3 | K | 2 | 9WP | `TGAGGGTGGGTAGGGTGGGTAA` |
+| 5Z80 | NMR | — | not annotated | — | — | 1 | 9F0 | `AAAGGGTTAGGGTTAGGGTTAGGGAA` |
+| 5Z8F | NMR | — | not annotated | — | — | 4 | 9F0 | `AAAGGGTTAGGGTTAGGGTTAGGGAA` |
+| 6CCW | NMR | — | hybrid | 3 | K | 1 | EWV | `TTAGGGTTAGGGTTAGGGTTAGGGTT` |
+| 6H5R | X-ray | 2.00 | not annotated | — | — | 4 | FTQ | `TAGGGTTAGGGTTAGGGTTAGGGT` |
+| 6JJ0 | NMR | — | parallel | 3 | K | 1 | BO6 | `TGAGGGTGGGTAGGGTGGGTAA` |
+| 6JWD | NMR | — | parallel | 3 | K | 1 | BER | `GGGGCGGGGCGGGGCGGGGT` |
+| 6JWE | NMR | — | not annotated | — | — | 1 | LOC | `GGGGCGGGGCGGGGCGGGGT` |
+| 6KFI | NMR | — | not annotated | — | — | 1 | D6F | `AAAGGGTTAGGGTTAGGGTTAGGGAA` |
+| 6KFJ | NMR | — | not annotated | — | — | 1 | D6F | `TTAGGGTTAGGGTTAGGGTTAGGGTT` |
+| 6KFL | X-ray | 1.92 | unresolved | 4 | K | 1 | POH | `GGCTCGGCGGCGGA` |
+| 6KN4 | NMR | — | parallel | 3 | K | 2 | DM2 | `TTAGGGT` |
+| 6KXZ | NMR | — | unresolved | 2 | — | 2 | DM6 | `TTAGGGT` |
+| 6LNZ | NMR | — | parallel | 3 | K | 1 | EL9 | `CGGGGCGGGCCTTGGGCGGGGT` |
+| 6O2L | NMR | — | parallel | 3 | K | 2 | BO6 | `TGAGGGTGGGTAGGGTGGGTAA` |
+| 6P45 | X-ray | 2.34 | not annotated | — | — | 2 | MMP | `TGGGTTGGGTTGGGTTGGGT` |
+| 6PNK | X-ray | 2.39 | not annotated | — | — | 2 | MMP | `GGGTTGGGTTGGGTTGGG` |
+| 6RNL | X-ray | 1.88 | parallel | 3 | K | 4 | RKL | `TAGGGTT` |
+| 6S15 | X-ray | 1.70 | not annotated | — | — | 1 | KQT | `TAGGGTTAGGGT` |
+| 6SX3 | NMR | — | not annotated | — | — | 1 | LWQ | `GGGAGCGAGGGAGCGAGGGAGCGAGGGAGCG` |
+| 6XCL | X-ray | 2.70 | unresolved | 6 | K | 3 | V4A | `AGGGTTAGGGTTAGGGTTAGGG` |
+| 7CPS | NMR | — | parallel | 4 | K | 2 | DM6 | `TTGGGGT` |
+| 7CSK | NMR | — | not annotated | — | — | 2 | DM2 | `TTGGGGT` |
+| 7EL7 | NMR | — | hybrid | 3 | K | 1 | J70 | `AGGGAGAGGAGAGCTCTGGGTTGGGTGGG` |
+| 7KBW | NMR | — | parallel | 3 | K | 2 | WAM | `TGAGGGTGGGTAGGGTGGGGAA` |
+| 7KBX | NMR | — | parallel | 3 | K | 2 | WAM | `TGAGGGTGGGTAGGGTGGGTAA` |
+| 7MSV | NMR | — | not annotated | — | — | 2 | BER | `AAGGGAGGGCGGCGGGACA` |
+| 7N7D | NMR | — | parallel | 3 | K | 2 | BER | `TGAGGGTGGGTAGGGTGGGGAA` |
+| 7N7E | NMR | — | parallel | 3 | K | 2 | BER | `TGAGGGTGGGTAGGGTGGGGAA` |
+| 7PNG | NMR | — | unresolved | 3 | K | 1 | 7V5 | `XTAGGTGGGTAGGGTGGGCTAGTCATTTTGACTAGG` |
+| 7PNL | X-ray | 1.83 | parallel | 3 | K | 2 | 7VE | `AGGGTTAGGGTTAGGGTTAGGGT` |
+| 7QVQ | X-ray | 2.40 | parallel | 3 | K | 3 | I6K | `TAGGGTTAGGGTTAGGGTTAGGGT` |
+| 7V3T | NMR | — | not annotated | — | — | 1 | 5L1 | `GGTTGGTGTGGTTGG` |
+| 7W9N | NMR | — | not annotated | — | — | 1 | 97U | `CGATCGGGTGTGGGTGGCGTAAAGGGAGCATCG` |
+| 7X2Z | NMR | — | hybrid | 3 | K | 1 | 7U0 | `AGGGAGAGGAGAGCTCTGGGTTGGGTGGG` |
+| 7X3A | NMR | — | hybrid | 3 | K | 1 | 7V8 | `AGGGAGAGGAGAGCTCTGGGTTGGGTGGG` |
+| 7X8M | NMR | — | unresolved | 3 | K | 2 | BER | `XGAGGGCGGTGTGGGAATAGGGAA` |
+| 7X8O | NMR | — | unresolved | 3 | K | 2 | KPT | `XGAGGGCGGTGTGGGAATAGGGAA` |
+| 7Z9L | NMR | — | unresolved | 2 | K | 1 | PQ3 | `TAGGGTTAGGGTTAGGGTTAGGG` |
+| 7ZUR | X-ray | 1.60 | not annotated | — | — | 1 | K0F | `TAGGGTTAGGGT` |
+| 8AAD | X-ray | 2.04 | not annotated | — | — | 1 | LKO | `TAGGGTTAGGGT` |
+| 8ABD | NMR | — | unresolved | 3 | K | 1 | PQ3 | `XTAGGTGGGTAGGGTGGGCTAGTCATTTTGACTAGG` |
+| 8ABN | NMR | — | not annotated | — | — | 1 | LNF | `GGTTGGCGCGAAGCATTCGCGGGTTGG` |
+| 8D78 | X-ray | 2.12 | not annotated | — | — | 1 | MMP | `GGGGTTGGGGTTGGGGTTGGGG` |
+| 8D79 | X-ray | 1.99 | not annotated | — | — | 1 | MMP | `TGGGGTTGGGGTTGGGGTTGGGGT` |
+| 8EBO | X-ray | 1.98 | not annotated | — | — | 1 | MMP | `GAGGGAGGGAGGGAAAAGGGGA` |
+| 8EDP | X-ray | 2.01 | not annotated | — | — | 1 | MMP | `AGGGAAAAGGGGAGGGAAAAGGGGA` |
+| 8FHV | X-ray | 2.50 | not annotated | — | — | 1 | 2ZY | `CTTAGTAGGGATGATGCGGCAGTGGGCTTCGCAGTTCCTGCGAGGGGACTAAG` |
+| 8FHX | X-ray | 2.50 | antiparallel | 2 | K | 1 | 2ZY | `CTTAGTAGGGATGATGCGGCAGTGGGCTTCGCAGTTCCTGCGAGGGGACTAAG` |
+| 8FHZ | X-ray | 2.60 | antiparallel | 2 | K | 1 | 747 | `CTTAGTAGGGATGATGCGGCAGTGGGCTTCGCAGTTCCTGCGAGGGGACTAAG` |
+| 8FI0 | X-ray | 3.00 | antiparallel | 2 | K | 1 | X5R | `CTTAGTAGGGATGATGCGGCAGTGGGCTTCGCAGTTCCTGCGAGGGGACTAAG` |
+| 8FI1 | X-ray | 2.60 | antiparallel | 2 | K | 1 | 747 | `CTTAGTAGGGATGATGCGGGAGTGGGCTTCGCAGTTCCTGCGAGGGGACTAAG` |
+| 8FI2 | X-ray | 3.00 | antiparallel | 2 | K | 1 | 2ZY | `CTTAGTAGGGATGATGCGGTAGTGGGCTTCGCAGTTCCTGCGAGGGGACTAAG` |
+| 8FI7 | X-ray | 2.90 | antiparallel | 2 | K | 1 | 747 | `CTTAGTAGGGATGATGCGGTAGTGGGCTTCGCAGTTCCTGCGAGGGGACTAAG` |
+| 8FI8 | X-ray | 2.80 | antiparallel | 2 | K | 1 | X5R | `CTTAGTAGGGATGATGCGGTAGTGGGCTTCGCAGTTCCTGCGAGGGGACTAAG` |
+| 8GP7 | NMR | — | parallel | 3 | K | 1 | JOC | `GGGGCGGGGCGGGGCGGGGT` |
+| 8IJC | NMR | — | unresolved | 2 | K | 1 | Q3Z | `AGGGAGAGGAGAGCTCTGGGTTGGGTGGG` |
+| 8P6B | X-ray | 2.50 | not annotated | — | — | 1 | 0K8 | `GGGTTTGGGTTAGGGTTAGGG` |
+| 8R6H | NMR | — | hybrid | 3 | K | 1 | PQ3 | `GGGCGCGAAGCATTCGCGGGGTTAGGGTTAGGG` |
+| 8T8T | X-ray | 1.62 | unresolved | 3 | K | 2 | YSQ | `GTTGGGGTTGGGGTTGGGGTTGGGG` |
+| 8TAA | X-ray | 1.45 | not annotated | — | — | 1 | MMP | `GTGGTGGTGGTGATGGTGGTGGTGG` |
+| 8TWH | X-ray | 2.47 | unresolved | 6 | K | 10 | LG1 | `GGGTTGGGTTGGGTTGGG` |
+| 8Y2R | NMR | — | parallel | 3 | K | 2 | KPT | `TAAGGGAGGGAGGGAAGGGAGC` |
+| 8YU3 | NMR | — | hybrid | 3 | K | 2 | H9C | `TAGGGAGGGTAGGGAGGGT` |
+| 8ZW3 | NMR | — | parallel | 3 | K | 2 | BER | `TCTGGGCGGGCGAGGGCGGGAGC` |
+| 9B6Z | NMR | — | hybrid | 3 | K | 1 | H9C | `TAGGGAGGGTAGGGAGGGT` |
+| 9C73 | X-ray | 1.66 | hybrid | 4 | K | 1 | A1AVT | `GTTGGGGTTGGGGTTGGGGTTGGGG` |
+| 9DQE | NMR | — | parallel | 3 | K | 2 | KPT | `TGAGGGAGGGCGGGAGGGAAT` |
+| 9E8E | X-ray | 1.65 | hybrid | 4 | K | 1 | A1AVT | `GTTGGGGTTGGGGTTGGGGTTGGGG` |
+| 9GVI | NMR | — | not annotated | — | — | 1 | PQ3 | `GCGGGAGGGCGCGCCAGCGGGGTCGGG` |
+| 9GVV | NMR | — | not annotated | — | — | 1 | LWQ | `GCGGGAGGGCGCGCCAGCGGGGTCGGG` |
+| 9JO1 | NMR | — | parallel | 3 | K | 2 | BER | `TGAGGGAGGGCGGGAGGGAAT` |
+| 9JX5 | NMR | — | not annotated | — | — | 1 | 7V8 | `GGGCCTGGGCCTGGGCCTGGG` |
+| 9KG8 | NMR | — | parallel | 3 | K | 2 | BER | `AAAGGGTCGGGACTGGGCGGGGTT` |
+| 9L4E | NMR | — | parallel | 3 | K | 2 | A1EIH | `TGAGGGTGGGTAGGGTGGGTAA` |
+| 9P3A | X-ray | 2.34 | unresolved | 4 | K | 2 | MMP | `TGTGGTGGTGGTGTTGGTGGTGGTGTG` |
 
 ---
 
@@ -522,7 +523,8 @@ sensitive to a defensible change of unit, which is a further
 reason not to read a spending priority into it, and
 §3.6 now says so.
 
-**Nothing else does.** The §3.2 headline difference
+**Nothing else in Table S7 does.** The §3.2 headline
+difference
 stays at 12.0 points with an interval that still excludes
 zero, both pose-count gains keep intervals clear of zero,
 and §3.9's fold permutation is identical to three
@@ -537,9 +539,9 @@ states — sequence is a proxy for fold and not the same
 thing — arriving from the other direction, and it is why
 the finer unit is the one reported.
 
-**Table S2's own intervals.** The eleven per-arm
-clustered intervals are the one clustered result not
-in Table S7, because they are a table rather than a
+**The per-arm intervals.** The eleven of them are
+the one clustered result not in Table S7, because
+they are a table of their own rather than a single
 figure; Table S8 gives them under both units. No
 interval changes width by more than **2.6 points**
 (Glide SP + NA at best-of-10). The coarser unit widens 7 of the 11 at top-1
@@ -567,20 +569,20 @@ afterwards.
 |---|---:|---:|
 | clusters resampled | 62 | 55 |
 | §3.2 ranking − program difference (points) | 12.0 | 12.0 |
-|  its 95% interval, low | 1.5 | 1.1 |
-|  its 95% interval, high | 18.6 | 18.4 |
+| §3.2 that difference, interval low | 1.5 | 1.1 |
+| §3.2 that difference, interval high | 18.6 | 18.4 |
 | §3.2 Vina pose-count gain, interval low | 14.3 | 13.9 |
-|  interval high | 28.7 | 29.6 |
+| §3.2 Vina pose-count gain, interval high | 28.7 | 29.6 |
 | §3.2 Vinardo pose-count gain, interval low | 8.3 | 8.0 |
-|  interval high | 17.5 | 18.0 |
+| §3.2 Vinardo pose-count gain, interval high | 17.5 | 18.0 |
 | §3.6 receptor : ligand variance ratio | **1.75** | **1.36** |
-|  receptor component (% of total) | 22.1 | 20.5 |
-|  ligand component (% of total) | 12.6 | 15.1 |
-|  residual (% of total) | 65.3 | 64.4 |
+| §3.6 receptor component (% of total) | 22.1 | 20.5 |
+| §3.6 ligand component (% of total) | 12.6 | 15.1 |
+| §3.6 residual (% of total) | 65.3 | 64.4 |
 | §3.6 GEE within-receptor correlation | 0.201 | 0.193 |
-|  within-ligand correlation | 0.219 | 0.219 |
+| §3.6 GEE within-ligand correlation | 0.219 | 0.219 |
 | §3.9 spread between fold-class means (programs) | 1.37 | 1.37 |
-|  its permutation p | 0.134 | 0.134 |
+| §3.9 that spread's permutation p | 0.134 | 0.134 |
 | §3.9 sequences deposited in more than one fold | **4** | **7** |
 
 **Table S8.** Table S2's per-arm clustered intervals
@@ -589,16 +591,16 @@ points.
 
 | arm | top-1, published | top-1, sequence alone | best-of-10, published | best-of-10, sequence alone |
 |---|---|---|---|---|
-| Glide SP | 14.2-28.1 | 14.1-28.2 | 33.7-55.6 | 33.1-56.4 |
-| Glide SP + NA | 12.8-29.1 | 12.5-29.7 | 32.2-54.9 | 31.1-56.4 |
-| Glide XP | 10.9-23.7 | 10.7-23.7 | 24.9-43.8 | 25.1-43.5 |
-| Glide XP + NA | 12.7-26.9 | 12.6-26.7 | 24.1-42.3 | 23.8-42.4 |
-| RxDock | 10.0-21.3 | 9.8-21.6 | 39.1-57.3 | 39.6-56.7 |
-| DOCK 6 grid | 12.1-24.9 | 12.1-25.0 | 25.0-44.8 | 24.6-45.5 |
-| DOCK 6 GB/SA | 11.3-23.1 | 11.2-23.4 | 24.5-44.4 | 24.0-45.1 |
-| smina Vinardo | 8.6-20.6 | 8.7-20.7 | 23.8-40.8 | 24.2-40.5 |
-| smina Vinardo, Glide's box | 5.7-14.9 | 5.6-15.0 | 23.1-39.3 | 23.2-39.1 |
-| smina Vina | 7.0-16.9 | 7.0-16.8 | 21.5-38.3 | 21.7-38.3 |
-| smina Vina, Glide's box | 5.6-12.9 | 5.8-12.6 | 19.3-36.6 | 19.5-36.8 |
+| Glide SP | 14.2–28.1 | 14.1–28.2 | 33.7–55.6 | 33.1–56.4 |
+| Glide SP + NA | 12.8–29.1 | 12.5–29.7 | 32.2–54.9 | 31.1–56.4 |
+| Glide XP | 10.9–23.7 | 10.7–23.7 | 24.9–43.8 | 25.1–43.5 |
+| Glide XP + NA | 12.7–26.9 | 12.6–26.7 | 24.1–42.3 | 23.8–42.4 |
+| RxDock | 10.0–21.3 | 9.8–21.6 | 39.1–57.3 | 39.6–56.7 |
+| DOCK 6 grid | 12.1–24.9 | 12.1–25.0 | 25.0–44.8 | 24.6–45.5 |
+| DOCK 6 GB/SA | 11.3–23.1 | 11.2–23.4 | 24.5–44.4 | 24.0–45.1 |
+| smina Vinardo | 8.6–20.6 | 8.7–20.7 | 23.8–40.8 | 24.2–40.5 |
+| smina Vinardo, Glide's box | 5.7–14.9 | 5.6–15.0 | 23.1–39.3 | 23.2–39.1 |
+| smina Vina | 7.0–16.9 | 7.0–16.8 | 21.5–38.3 | 21.7–38.3 |
+| smina Vina, Glide's box | 5.6–12.9 | 5.8–12.6 | 19.3–36.6 | 19.5–36.8 |
 
 <!-- end supp_tables -->

@@ -43,7 +43,7 @@ OTHER = [("OVERSIZE", "ligand longer than the default search box"),
          ("RAISED_CUT", "reference NMR ensemble spreads past 2.0 A"),
          ("WEAK_CONTACT", "deposited pose does not contact its own receptor"),
          ("MULTI_POSITION", "ligand deposited at more than one occupancy"),
-         ("EXCLUDED", "excluded before scoring (2.1)")]
+         ("EXCLUDED", "excluded before scoring (\u00a72.1)")]
 
 
 def rows(path=TABLE):
@@ -71,6 +71,26 @@ def topology(path="topology.tsv"):
                 if r["pdb"] != "pdb"}
     except FileNotFoundError:
         return {}
+
+
+METHOD = {"X-RAY DIFFRACTION": "X-ray", "SOLUTION NMR": "NMR",
+          "ELECTRON MICROSCOPY": "cryo-EM"}
+
+
+def _cation(v):
+    """The channel cation as an element symbol.
+
+    The annotation stores it upper-case, so sodium arrives as "NA" and reads
+    as "not available" in a table whose empty cells are an em dash.
+    """
+    v = (v or "").strip()
+    return v.capitalize() if v else "\u2014"
+
+
+def method_of(t):
+    """The experimental method, written as Table S3 and the text write it."""
+    raw = (t.get("method") or "").strip().upper()
+    return METHOD.get(raw, raw.split()[0].title() if raw else "?")
 
 
 def seqs_of(pdb, tri):
@@ -138,7 +158,7 @@ def hard_table():
         t = tri.get(pdb.upper(), {})
         f = ", ".join("`%s`" % x for x in sorted(fl.get(i, ())) if x != "EXCLUDED")
         out.append("| `%s` | %s | %s | %s | %s |"
-                   % (i, pdb, lig, (t.get("method") or "?").split()[0], f or "none"))
+                   % (i, pdb, lig, method_of(t), f or "none"))
     return out, len(hard)
 
 
@@ -160,9 +180,9 @@ def composition_table():
         # "not attempted" and "attempted and unresolved" are different facts
         fold = g.get("topology") or "not annotated"
         out.append("| %s | %s | %s | %s | %s | %s | %d | %s | `%s` |"
-                   % (pdb, (t.get("method") or "?").split()[0],
+                   % (pdb, method_of(t),
                       res if res else "—", fold,
-                      g.get("tetrads") or "—", g.get("cation") or "—",
+                      g.get("tetrads") or "—", _cation(g.get("cation")),
                       len(per[pdb]), ", ".join(ligs),
                       seqs_of(pdb, tri) or "—"))
     return out, len(per), sum(len(v) for v in per.values())
@@ -174,23 +194,24 @@ CLUST = "cluster_sensitivity.tsv"
 CLUST_ROWS = [
     ("clusters", "clusters resampled", "%s"),
     ("headline_d", "\u00a73.2 ranking \u2212 program difference (points)", "%s"),
-    ("headline_lo", "\u2003its 95% interval, low", "%s"),
-    ("headline_hi", "\u2003its 95% interval, high", "%s"),
+    ("headline_lo", "\u00a73.2 that difference, interval low", "%s"),
+    ("headline_hi", "\u00a73.2 that difference, interval high", "%s"),
     ("vina_gain_lo", "\u00a73.2 Vina pose-count gain, interval low", "%s"),
-    ("vina_gain_hi", "\u2003interval high", "%s"),
+    ("vina_gain_hi", "\u00a73.2 Vina pose-count gain, interval high", "%s"),
     ("vinardo_gain_lo", "\u00a73.2 Vinardo pose-count gain, interval low", "%s"),
-    ("vinardo_gain_hi", "\u2003interval high", "%s"),
+    ("vinardo_gain_hi", "\u00a73.2 Vinardo pose-count gain, interval high", "%s"),
     ("var_ratio", "\u00a73.6 receptor : ligand variance ratio", "**%s**"),
-    ("var_seq_pct", "\u2003receptor component (% of total)", "%s"),
-    ("var_lig_pct", "\u2003ligand component (% of total)", "%s"),
-    ("var_resid_pct", "\u2003residual (% of total)", "%s"),
+    ("var_seq_pct", "\u00a73.6 receptor component (% of total)", "%s"),
+    ("var_lig_pct", "\u00a73.6 ligand component (% of total)", "%s"),
+    ("var_resid_pct", "\u00a73.6 residual (% of total)", "%s"),
     ("gee_seq", "\u00a73.6 GEE within-receptor correlation", "%s"),
-    ("gee_lig", "\u2003within-ligand correlation", "%s"),
+    ("gee_lig", "\u00a73.6 GEE within-ligand correlation", "%s"),
     ("spread", "\u00a73.9 spread between fold-class means (programs)", "%s"),
-    ("spread_p", "\u2003its permutation p", "%s"),
+    ("spread_p", "\u00a73.9 that spread's permutation p", "%s"),
     ("split_sequences", "\u00a73.9 sequences deposited in more than one fold",
      "**%s**"),
 ]
+
 
 
 # Table S2's arms, in the order Table S2 lists them, against the keys
@@ -278,8 +299,9 @@ def s2_table(d):
         t, b = d.get(key + "_top1_seqci"), d.get(key + "_best_seqci")
         if not t or not b:
             continue
+        _d = lambda x: x.replace("-", "\u2013") if _span(x) else x
         out.append("| %s | %s | %s | %s | %s |"
-                   % (label, t[0], t[1], b[0], b[1]))
+                   % (label, _d(t[0]), _d(t[1]), _d(b[0]), _d(b[1])))
         for span, which in ((t, "top-1"), (b, "best-of-10")):
             wf, wc = _width(span[0]), _width(span[1])
             if wf is not None and wc is not None and abs(wc - wf) > worst:
@@ -323,8 +345,8 @@ def build():
     body.append("**%d of the %d instances carrying one of those six are in the"
                 % (six_scored, six_all))
     body.append("scored benchmark**, and they are the \"flagged\" column of")
-    body.append("Table 6. The remaining five are recorded and reported but are")
-    body.append("not part of that split.")
+    body.append("Table 6. The other five flag types below are recorded and")
+    body.append("reported, but are not part of that split.")
     body.append("")
     body.append("**Table S4.** The structural flags, with the number of instances")
     body.append("carrying each. An instance may carry more than one, so the")
@@ -403,7 +425,8 @@ def build():
         body.append("reason not to read a spending priority into it, and")
         body.append("\u00a73.6 now says so.")
         body.append("")
-        body.append("**Nothing else does.** The \u00a73.2 headline difference")
+        body.append("**Nothing else in Table S7 does.** The \u00a73.2 headline")
+        body.append("difference")
         body.append("stays at %s points with an interval that still excludes"
                     % kd["headline_d"][0])
         body.append("zero, both pose-count gains keep intervals clear of zero,")
@@ -424,9 +447,9 @@ def build():
         _fl = s2_flips(kd)
         _w = s2_widths(kd)
         if len(_s2) > 2:
-            body.append("**Table S2's own intervals.** The eleven per-arm")
-            body.append("clustered intervals are the one clustered result not")
-            body.append("in Table S7, because they are a table rather than a")
+            body.append("**The per-arm intervals.** The eleven of them are")
+            body.append("the one clustered result not in Table S7, because")
+            body.append("they are a table of their own rather than a single")
             body.append("figure; Table S8 gives them under both units. No")
             body.append("interval changes width by more than **%.1f points**"
                         % _worst)

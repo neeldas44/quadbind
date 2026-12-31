@@ -84,7 +84,7 @@ The result we did not expect is the hard set: with the metal complexes gone the
 share of the benchmark no program solves **rises from 31.1% to 35.4%**. The
 difficulty of this benchmark is not its metal chemistry.
 
-### Recovery by experimental method (§3.10, Table 13)
+### Recovery by experimental method (§S2, Table S3)
 
 The set holds 110 X-ray and 96 NMR references, and every arm but Glide
 recovers NMR references substantially better: Vinardo 4.8% against 24.0% at
@@ -96,7 +96,7 @@ is defined, and §3.9 has already shown fold cannot be separated from those at
 this size. A sixth recommendation in §4 now tells readers to state the
 composition of their reference set.
 
-### Clash screen (§3.10)
+### Clash screen (§S2)
 
 Every top-ranked pose of the 173 ranking failures was measured against its own
 prepared receptor. The closest heavy-atom contact has a median of 2.91 Å and a
@@ -173,14 +173,18 @@ narrowings, so neither is reversed later.
   agrees with all 22 deposited titles that state a class, but the reviewer is
   right that this is not fully independent, since the classifier guards were
   added after a disagreement. Molecularity, tetrad count and channel cation
-  are recorded in `topology.tsv` and not analysed.
-- **Core and Challenge releases**: not created. Table 6b and the flag table
-  make the equivalent split reproducible.
+  were recorded and not analysed; they are now published per entry in
+  Table S6, so a reader can analyse them without rerunning anything.
+- **Core and Challenge releases**: not created under those names, but the
+  substance is now released. The 64 instances no program solves are listed
+  instance by instance in §S4, every structural flag is defined with its
+  count in §S3, and §S5 gives all 123 entries with method, resolution, fold,
+  tetrad count, channel cation, ligands and sequence.
 
 We have not made uniform 2.0 Å the primary definition. The 11 raised cutoffs
 are each deposition's own NMR ensemble spread, and scoring a pose against a
 reference that does not meet the threshold itself measures the deposition.
-§3.10 reports every rate at uniform 1.0, 2.0, 2.5 and 3.0 Å, where no top-1
+§S2 reports every rate at uniform 1.0, 2.0, 2.5 and 3.0 Å, where no top-1
 rate moves by more than 0.5 points, so no conclusion depends on the choice.
 
 ---
@@ -194,7 +198,7 @@ a subset would raise a question about selection.
 **Pose count.** Smina's `--num_modes` governs only how many poses are
 written, not the search, so we ran one search per scoring function at 100
 poses and truncated to 10, 20, 50 and 100. Four separate searches would have
-mixed the pose count with the irreproducibility of §3.10; one search read at
+mixed the pose count with the irreproducibility of §S2; one search read at
 four depths does not. Read at ten it reproduces the main arms to within half
 a point. Recovery rises from 30.0% to 51.0% for Vina and 31.5% to 44.0% for
 Vinardo, gains of 21.0 points (95% CI 14.3 to 28.7) and 12.5 (8.3 to 17.5)
@@ -217,8 +221,8 @@ if anything conservative at ten poses.
 compared on the instances both runs answered: the channel cations stripped
 from the receptor, and the ligand re-protonated at pH 7.4. No comparison
 moves by more than 2.0 points at either top-1 or best-of-10, all inside the
-replicate noise of §3.10. The difficulty we report is not an artefact of our
-preparation. We note in §3.10 that the identical Vina figures under ion
+replicate noise of §S2. The difficulty we report is not an artefact of our
+preparation. We note in §S2 that the identical Vina figures under ion
 stripping are a coincidence of counts, not stability: three instances are
 gained and three lost.
 
@@ -231,19 +235,61 @@ answered them.
 
 ---
 
-## 7. Length and structure
+## 7. The clustering unit, checked both ways
+
+Re-reading our own code for this revision showed that the unit we described
+as "62 distinct quadruplex sequences" is the chain sequence **and** its
+multiplicity: 62 keys over 55 distinct sequences, seven of which appear at
+two chain stoichiometries. Counting a sequence folded as a dimer separately
+from the same sequence folded as a monomer is defensible, and we keep it —
+but it is the *finer* unit, and finer clustering acknowledges less
+correlation and gives narrower intervals, which is the less conservative
+direction. We have therefore done two things rather than argue the point.
+
+First, the wording. Every place that called this unit "sequences" now calls
+it "quadruplexes", with §2.6 carrying the one definition. One sentence keeps
+"sequences" deliberately: "Four sequences are deposited in more than one
+fold" is genuinely about sequences, and "quadruplexes" there would be
+circular.
+
+Second, the measurement. **Every clustered result in the paper has been
+re-run under both units** and is reported side by side in §S6, Tables S7 and
+S8. One quantity moves: §3.6's receptor-to-ligand variance ratio falls from
+1.75 to 1.36. The direction survives, the GEE view stays the wrong way round
+under both, and §3.6's conclusion is unchanged — but the ratio is sensitive
+to a defensible change of unit, which is a further reason not to read a
+spending priority into it, and §3.6 and §4 now say so with the figure.
+
+Nothing else moves. The §3.2 headline difference is 12.0 points either way,
+with intervals of 1.5–18.6 and 1.1–18.4; both pose-count gains keep intervals
+clear of zero; §3.9's fold permutation is identical to three decimals; and
+the separability verdicts of §§3.1, 3.5 and 3.7 are unchanged arm for arm.
+Among the eleven per-arm intervals of Table S2, no interval changes width by
+more than 2.6 points, and one pair — RxDock against smina Vinardo in Glide's
+box at best-of-10 — moves from overlapping by 0.2 points to clearing by 0.5.
+We name that pair rather than leave it to be found, while noting that
+overlap between two marginal intervals is not a test of the difference
+between them; the paired tests of §3.1 are, and those are identical.
+
+The comparison is generated by `cluster_sensitivity.py`, which runs the whole
+analysis twice and restores the paper's own tables afterwards, so the
+reported figures and the comparison cannot drift apart.
+
+---
+
+## 8. Length and structure
 
 The manuscript was too long and in places read as a working record rather
 than a paper. Two sections that document method rather than result have moved
 to supplementary information: the silent toolchain defects (now §S1) and the
-full robustness treatment with its three tables (now §S2), each left in the
+full robustness treatment and its tables (now §S2), each left in the
 main text as a short paragraph that states the finding and points to the
 detail. Section 5 is down from 1,264 words to 1,041 with every caveat kept,
 checked by diffing the two versions rather than by assertion. Process
 description has been removed throughout, including the note under the
 reference list recording how the DOIs were checked, the provenance line under
 §3.9, and the tour of the repository in §7. The body is 19,241 words down to
-16,500, with the supplementary carrying 4,872.
+16,594, with the supplementary carrying 6,988 in eight tables.
 
 Reading the supplementary through afterwards showed it was thinner than it
 should be. Three things the manuscript refers to were not in either file.
@@ -255,10 +301,11 @@ own contents. §S3, §S4 and §S5 now give the flags with counts, the hard set
 instance by instance, and every entry with its method, resolution and
 ligands. All three are generated from the scored tables rather than typed,
 and the counts in them are checked against the figures the Results quote.
+§S6 was added last, with the two-unit comparison described in §7 above.
 
 ---
 
-## 8. On the previous letter
+## 9. On the previous letter
 
 The reviewer found it defensive and recommended a rewrite. This is that
 rewrite: the phrases they quoted are gone, and the conditional offers to run
