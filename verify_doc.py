@@ -407,7 +407,7 @@ def run(c):
     best_t1 = max((rate(v, "hit_top1"), a) for a, v in arms.items())
     best_bn = max((rate(v, "hit_best"), a) for a, v in arms.items())
     c.text("paper best top-1", "top-1 pose recovery is **%.1f%%**" % best_t1[0])
-    c.text("paper best best-10", "best-of-10 recovery **%.1f%%**" % best_bn[0])
+    c.flow("paper best best-10", "best best-of-10 **%.1f%%**" % best_bn[0])
     ranked = max(100.0 * sum(1 for x in v.values() if False) for v in [{}]) if False else None
     rank_share = {a: 100.0 * sum(1 for r in v if r["hit_top1"] == "1")
                   / max(1, sum(1 for r in v if r["hit_best"] == "1"))
@@ -698,11 +698,17 @@ def run(c):
     c.text("2.1 the scored benchmark",
            "**%d instances / %d\nentries / %d distinct ligands**"
            % (len(rs) and len({r["instance"] for r in rs}), len(_ents), len(_ligs)))
-    c.either("abstract entries and ligands",
-             ["from %d PDB\nentries, %d sequences and %d ligands"
-              % (len(_ents), len({tuple(sorted(x)) for x in
-                                  __import__("figures").sequences().values()}), len(_ligs)),
-              "%d PDB\nentries" % len(_ents)])
+    # The sequence count must be taken over the SCORED entries. Counting
+    # every row of triage.tsv counts the whole 320-entry PDB query and gives
+    # 207, which is the number the old form of this check derived -- it could
+    # never match the abstract, and an either() fallback on the entry count
+    # alone meant nothing ever said so.
+    _seqs = __import__("figures").sequences()
+    _nseq = len({tuple(sorted(_seqs[e])) for e in _ents if e in _seqs})
+    assert len(_ents) >= _nseq, (len(_ents), _nseq)
+    c.flow("abstract entries, sequences and ligands",
+           "from %d PDB entries, %d sequences and %d ligands"
+           % (len(_ents), _nseq, len(_ligs)))
 
     # 3.2's prose restates Table 5's decomposition in points of benchmark, and
     # 3.1's restates Table 4's all-206 column. Both were unchecked in prose.

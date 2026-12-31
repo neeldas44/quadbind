@@ -26,38 +26,31 @@ difference.
 
 ## Abstract
 
-Far more G-quadruplex ligands have been reported than there are structures of
-their complexes, so for most of them any binding mode on record comes from
-docking programs parameterised on protein–ligand complexes. The one systematic
-test of those programs on a quadruplex [Dickerhoff et al., *Int. J. Mol. Sci.*
-**2021**, 22, 10801] used eight complexes of one quadruplex. We assembled
-**QuadBind**: **206 quadruplex–ligand binding instances from 123 PDB
-entries, 62 sequences and 77 ligands**, prepared uniformly and re-docked under
+Reported G-quadruplex ligands far outnumber structures of their complexes, so
+for most of them any binding mode on record comes from docking programs
+parameterised on proteins. The one systematic test of those
+programs on a quadruplex (Dickerhoff et al., 2021) used eight complexes of one
+quadruplex. We assembled **QuadBind**: **206 quadruplex–ligand binding
+instances from 123 PDB entries, 62 sequences and 77 ligands**, re-docked under
 eleven settings of five programs.
 
 All eleven perform poorly. The best top-1 pose recovery is **20.8%** (Glide
-SP) and the best best-of-10 recovery **48.1%** (RxDock); at top-1, **eight settings including
-the leader cannot be told apart**. The gap between the two metrics is the
-result: **no setting ranks first more than 58.3% of the correct poses it
-retained**, so perfect ranking would buy more than any change of program —
-bootstrapped over whole sequences, **12.0 points more (95% CI 1.5 to 18.6)**.
-For every arm the larger loss is still the instances no correct pose was
-retained for. **64 of 206 (31.1%) are solved by none of the five independent
-programs**, 57 by none of the eleven. DOCK 6, the best performer in 2021,
+SP) and the best best-of-10 **48.1%** (RxDock); at top-1, **eight settings
+including the leader cannot be told apart**. The gap between the two metrics
+is the result: **no setting ranks first more than 58.3% of the correct poses
+it retained**, so perfect ranking would buy more than any change of program —
+**12.0 points more (95% CI 1.5 to 18.6)**. The larger loss for every arm
+remains instances with no correct pose retained; **64 of 206 (31.1%) are
+solved by none of the five independent programs**. DOCK 6, best in 2021,
 places mid-table.
 
 Across four arms, **65 of 173 ranking failures (38%) are the deposited pose
-end for end**, 63 on the correct tetrad face and a median of 1.68 Å from the
-deposited centroid. Against an exact baseline excluding every correct pose,
-and on the 152 rows whose atom correspondence we validated, the functions show
-**no preference** for reversals (p = 0.39): they are blind to the wrong
-orientation rather than drawn to it, a narrower deficiency than general
-inaccuracy. Difficulty tracks the
-quadruplex rather than the ligand, tested as a difference rather than as two
-separate verdicts (gap 0.36 programs, p = 0.027); fold, annotated from
-coordinates, does not account for it at this set's size. Vina-family results are **not reproducible per
-complex** across identical re-runs; Glide, RxDock and DOCK 6 are.
-
+end for end**, 63 of them on the correct tetrad face. Against an exact
+baseline the functions show **no preference** for reversals (p = 0.39): they
+are blind to the wrong orientation rather than drawn to it. Difficulty tracks
+the quadruplex rather than the ligand (gap 0.36 programs, p = 0.027).
+Vina-family results are **not reproducible per complex**; Glide, RxDock and
+DOCK 6 are.
 ---
 
 ## 1. Introduction
