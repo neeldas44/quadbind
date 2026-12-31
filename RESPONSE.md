@@ -298,6 +298,15 @@ near-significance. The caption now carries §3.8's settled figures, and a
 check fails if the caption and the section ever disagree on them again, or if
 the caption quotes the under-corrected value.
 
+The general form of that fault is now checked for **every** figure, not only
+the one that failed: each caption's numbers are matched against the section it
+illustrates, so a caption cannot state a figure its own section never states,
+nor borrow one that belongs to a different test. The check is verified by
+reintroducing the original defect and confirming it fails, by substituting a
+number that exists elsewhere in the paper and confirming it also fails, and by
+renaming a mapped section and confirming the check reports that rather than
+passing silently.
+
 Two smaller caption corrections: Figure 5 listed the flagged strata as
 including "multi-position", which names a flag (`MULTI_POSITION`, more than
 one occupancy) that is **not** one of §3.5's six; the stratum meant is

@@ -1616,6 +1616,90 @@ def run(c):
         else:
             c.ok += 1
 
+    # Every figure caption must be answerable from the text. Figure 7 quoted
+    # p = 0.153 for a test 3.8 settles at 0.395: the number was real, derived
+    # and matched its own source, so every per-number check passed, and the
+    # figure still contradicted the section. The general form of that fault is
+    # a caption stating a figure the body never states, so that is what is
+    # checked here -- for every caption, not only the one that failed.
+    def _caption_numbers():
+        _t = manuscript()
+        _pa = io.open(PAPER, encoding="utf-8").read()
+        try:
+            _i = _pa.index("\n## Figures")
+            _j = _pa.index("\n## 7. Data and code")
+        except ValueError:
+            return None, None, None
+        _figs = _pa[_i:_j]
+        _body = _t.replace(_figs, "")
+        _flat = _body.replace(",", "").replace("\u202f", " ")
+        return _figs, _body, _flat
+
+    _figs, _body, _flat = _caption_numbers()
+    if _figs:
+        _numre = re.compile(r"\d+(?:\s?\d{3})*(?:\.\d+)?")
+
+        def _absent(cap, body, flat):
+            out = []
+            for _x in _numre.findall(cap):
+                if _x in out:
+                    continue
+                if (_x in body or _x.replace(" ", "\u202f") in body
+                        or _x.replace(" ", ",") in body
+                        or _x.replace(" ", "") in flat.replace(" ", "")):
+                    continue
+                out.append(_x)
+            return out
+
+        # prove the check can fail before trusting that it passes
+        assert _absent("a rate of 99.731%", _body, _flat) == ["99.731"]
+        assert _absent("p = 0.395", _body, _flat) == []
+
+        # Each caption is checked against the section it illustrates, not
+        # against the whole manuscript: a caption can otherwise borrow a
+        # number that belongs to a different test and still pass.
+        _HOME = {"1": ["3.1", "3.2"], "2": ["3.1", "2.4"], "3": ["3.3", "3.4"],
+                 "4": ["3.3"], "5": ["3.5"], "6": ["3.6"], "7": ["3.8"]}
+        _pa = io.open(PAPER, encoding="utf-8").read()
+
+        def _section(num):
+            _m = re.search(r"^### %s .*?(?=^### |\Z)" % re.escape(num),
+                           _pa, re.M | re.S)
+            return _m.group(0) if _m else None
+
+        _caps = list(re.finditer(r"\*\*Figure (\d)\.\*\*(.*?)(?=\n\n)",
+                                 _figs, re.S))
+        if not _caps:
+            c.bad.append("no figure captions found to check against the text")
+        try:
+            _sup = io.open(SUPP, encoding="utf-8").read()
+        except FileNotFoundError:
+            _sup = ""
+        for _m in _caps:
+            _n = _m.group(1)
+            _want = _HOME.get(_n)
+            if _want is None:
+                c.bad.append("Figure %s has no section mapped to it; the"
+                             " caption check cannot cover it" % _n)
+                continue
+            _parts, _gone = [], []
+            for _x in _want:
+                _sec = _section(_x)
+                (_parts if _sec else _gone).append(_sec or _x)
+            if _gone:
+                c.bad.append("Figure %s is mapped to \u00a7%s, which the"
+                             " manuscript no longer has" % (_n, ", ".join(_gone)))
+                continue
+            _home = "".join(_parts) + _sup
+            _miss = _absent(" ".join(_m.group(2).split()), _home,
+                            _home.replace(",", ""))
+            if not _miss:
+                c.ok += 1
+            else:
+                c.bad.append("Figure %s's caption states %s, which \u00a7%s"
+                             " never states" % (_n, ", ".join(_miss),
+                                                " or \u00a7".join(_want)))
+
     c.skipped = [
         "anything sourced from a run log rather than a scored table: pose counts,"
         " timings, crash diagnoses, the premetal XP test, the 0-pose first run",
