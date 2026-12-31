@@ -467,6 +467,31 @@ def run(c):
     c.text("paper topology named", "a topology for only %d of" % _topo)
     c.text("paper topology unnamed", "the remaining %d name none" % (len(_scored) - _topo))
 
+    # The GB/SA rescore comparison (4). These numbers were stated in the
+    # discussion and derived nowhere, which is why cutting the discussion for
+    # length removed the only evidence for a stated null result without a
+    # single check firing. Derived here from the two DOCK 6 arms.
+    _g = {r["instance"]: r for r in rs if r["arm"] == "d6_eem"}
+    _b = {r["instance"]: r for r in rs if r["arm"] == "d6_gbsa"}
+    _both = sorted(set(_g) & set(_b))
+    _hg = sum(_g[i]["hit_top1"] == "1" for i in _both)
+    _hb = sum(_b[i]["hit_top1"] == "1" for i in _both)
+    _cl = _fu = 0
+    _d = 0.0
+    for i in _both:
+        _a, _c = float(_g[i]["top1_rmsd"]), float(_b[i]["top1_rmsd"])
+        _d += _c - _a
+        if _c < _a - 1e-9:
+            _cl += 1
+        elif _c > _a + 1e-9:
+            _fu += 1
+    _mv = _cl + _fu
+    _p = min(1.0, 2 * sum(comb(_mv, i) for i in range(min(_cl, _fu) + 1)) / 2 ** _mv)
+    c.text("gbsa rescore top-1", "from %d to %d of %d" % (_hg, _hb, len(_both)))
+    c.text("gbsa rescore direction", "%d poses moved closer to\nthe reference and %d further" % (_cl, _fu))
+    c.text("gbsa rescore mean shift", "top-1 RMSD was +%.3f" % (_d / len(_both)))
+    c.text("gbsa rescore p", "the %d pairs that moved an exact binomial test gives p = %.3f" % (_mv, _p))
+
     # Count the BODY only: the abstract repeats p-values from the text, and
     # what multiplicity turns on is how many comparisons were made, not how
     # many times a number is printed.

@@ -475,12 +475,12 @@ ranking failures, 20 000 times, which is what stops a complex docked by several
 arms from counting as several independent observations; the pooled binomial
 that ignores this is reported alongside, and rejected, in §3.8.
 
-Forty-three p-values appear in the body. They are of three kinds — exact
+Thirty-nine p-values appear in the body. They are of three kinds — exact
 binomial tests on discordant pairs, permutation tests, and the cluster
 bootstraps described above — and they are reported without multiplicity
 correction except where a Holm-adjusted value is given beside them. The
 Abstract repeats three and one figure caption one more; those repeats are not
-further comparisons and are not counted. One of the forty-three, the pooled
+further comparisons and are not counted. One of the thirty-nine, the pooled
 binomial in §3.8, is reported only in order to be set aside as invalid. P-values near 0.05 are treated as describing the data rather than
 establishing a difference, and one such verdict is explicitly withdrawn in
 §3.5.
@@ -1135,216 +1135,188 @@ need a pre-stated margin and an equivalence test, and we ran neither.
 
 ### The 2021 conclusion is confirmed in its stronger half
 
-The central result of this work is a confirmation, and a bounded one.
-Dickerhoff et al. inferred from eight complexes that quadruplex docking is
-limited by scoring rather than sampling. On 206 instances, eleven settings and
-five programs, the scoring half holds in the precise sense set out in §3.2: no
-setting converts more than 58.3% of its own retained correct poses into a
-first-ranked pose, and the loss that causes is larger than any available change
-of program. The sampling half does not hold, and we do not claim it. Thirty-one
-per cent of the benchmark is never found by any program even at best-of-10,
-which is a failure of search rather than of ranking, and DOCK 6 is
-sampling-limited outright. The defensible statement — and the one in our title
-— is comparative: more accuracy is lost at the scoring step than to any choice
-of program among those tested. We think
-the confirmation is worth as much as a novel claim would have been, because the
-original inference was drawn from a contrast between two small counts and could
-not be distinguished from chance at that size, and because a conclusion that
-the field has been citing for five years ought at some point to be tested.
+The central result is a confirmation, and a bounded one. Dickerhoff et al.
+inferred from eight complexes that quadruplex docking is limited by scoring
+rather than sampling. On 206 instances across eleven settings, the scoring
+half holds in the precise sense of §3.2: the loss at final ranking exceeds
+what any available change of program would recover. The sampling half does
+not, and we do not claim it — §3.3's near-third of the benchmark that no
+program finds at all is a failure of search, and DOCK 6 is sampling-limited
+outright. The defensible statement is comparative, and it is the one in our
+title. The confirmation is worth as much as a novel claim would have been,
+because the original inference rested on a contrast between two small counts
+that could not be distinguished from chance, and because a conclusion the
+field has cited for five years ought at some point to be tested.
 
-What the larger set changes is that the claim becomes a number. "Limited by
-scoring" is now: *between 32% and 58% of the correct poses a program generates
-are then ranked first*. That figure is more useful than the direction of the
-effect, because it is a ceiling. Any rescoring method applied to existing poses
-is bounded above by the best-of-10 rate — 44.4% for Glide SP, 48.1% for RxDock
-— and cannot reach the top-1 rate of a hypothetical better search. It also
-says where the achievable gains are: roughly doubling top-1 accuracy requires
-no new sampling at all, only a function that correctly orders ten poses the
-program has already produced.
+What the larger set changes is that the claim becomes a number: **between 32%
+and 58% of the correct poses a program generates are then ranked first**. That
+is more useful than the direction of the effect, because it is a ceiling. Any
+rescoring method applied to an existing pose set is bounded above by the
+best-of-10 rate — 44.4% for Glide SP, 48.1% for RxDock — and cannot reach the
+top-1 rate of a better search. It also
+locates the achievable gain: roughly doubling top-1 accuracy requires no new
+sampling at all, only a function that correctly orders ten poses the program
+has already produced.
 
 ### The obvious remedy was tested, and it did not work
 
-If the binding step is ranking rather than search, then rescoring an unchanged
-pose set with better physics is the intervention the analysis points to, and
-the 2021 study supplied the best existing evidence that it works: GB/SA
-rescoring raised DOCK 6's top-1 rate from 37.5% to 50% on their eight
-complexes. We tested that intervention at this scale, and it produced nothing.
+If the binding step is ranking rather than search, rescoring an unchanged pose
+set with better physics is the intervention the analysis points to, and the
+2021 study supplied the best existing evidence that it works: GB/SA rescoring
+raised DOCK 6's top-1 rate from 37.5% to 50% on their eight complexes. At this
+scale it produced nothing. Rescoring DOCK 6's grid poses under the Hawkins
+GB/SA model moved top-1 hits from 34 to 33 of 196; 51 poses moved closer to
+the reference and 64 further, the mean change in top-1 RMSD was +0.170 Å, and
+on the 115 pairs that moved an exact binomial test gives p = 0.263. On this
+set, at this size, GB/SA rescoring has no detectable effect on pose recovery.
 
-Rescoring DOCK 6's grid poses under the Hawkins GB/SA model moved top-1 hits
-from 34 to 33 of 196. Fifty-one poses moved closer to the reference, 64 moved
-further, 81 did not change rank at all; the mean change in top-1 RMSD was
-+0.170 Å, in the wrong direction. On the 115 discordant pairs an exact binomial
-test gives p = 0.263. On this set, at this size, GB/SA rescoring has no
-detectable effect on pose recovery.
-
-Two things keep this from being a flat contradiction of the earlier result, and
-both are worth stating rather than resolving. First, 37.5% to 50% on eight
-complexes is a change of one complex, which no test can separate from chance;
-there may never have been an effect to reproduce. Second, and more substantive,
-their GB/SA *drove the search*, while ours rescores a pose set the grid score
-produced. These are not the same experiment. We attempted the search version
-and it is not practical here: a single instance ran for 8208 s and terminated
-without producing a pose. So the honest statement is narrower than "GB/SA does
-not help" — it is that **GB/SA applied as a rescore, which is the cheap and
-widely available form of the intervention, does not help**, and that the
-expensive form could not be run on a set this size.
-
-We think the negative result is the more useful contribution, because the
-rescore is what a reader would actually do. It also sharpens §3.2's ceiling: the
-ranking deficit is real and large, but it is not closed by the first physics
-one reaches for.
+Two things keep this from being a flat contradiction. First, 37.5% to 50% on
+eight complexes is a change of one complex, which no test can separate from
+chance; there may never have been an effect to reproduce. Second, and more
+substantive, their GB/SA *drove the search* while ours rescores a pose set the
+grid score produced. These are not the same experiment. We attempted the
+search version and it is not practical here: a single instance ran for 8208 s
+and terminated without producing a pose. The honest statement is therefore
+narrower than "GB/SA does not help" — it is that **GB/SA applied as a rescore,
+the cheap and widely available form of the intervention, does not help**, and
+that the expensive form could not be run on a set this size. The negative
+result is the more useful contribution, because the rescore is what a reader
+would actually do, and it sharpens the ceiling above: the ranking deficit is
+real and large, and it is not closed by the first physics one reaches for.
 
 ### Why the ranking is mostly not a ranking
 
-Eleven settings produce eleven numbers, and eight of them cannot be told apart
-from the leader at top-1. We state this explicitly because the literature does not usually
-state it: papers report the program they used and its success rate, and a
-reader infers that the choice mattered. On this benchmark, for top-1 pose
-recovery, the choice among Glide SP, Glide SP+NA, Glide XP, Glide XP+NA, RxDock,
-Vinardo and either DOCK 6 arm is not supported by the data. Two settings that
-*are* distinguishable
-are worth noting for opposite reasons: Glide XP is significantly **worse** than
-Glide SP on best-of-10 despite being the more expensive and nominally more
-accurate mode, and Glide's `NUCLEIC_ACID_MODE` — the only setting in the study
-designed for this target class — changes nothing at all.
+Eleven settings produce eleven numbers and eight cannot be told apart from the
+leader at top-1. We state this explicitly because the literature does not:
+papers report the program they used and its success rate, and a reader infers
+that the choice mattered. For top-1 pose recovery on this benchmark, that
+inference is not supported. Two settings that *are* distinguishable matter for
+opposite reasons — Glide XP is significantly worse than Glide SP at
+best-of-10 despite being the more expensive and nominally more accurate mode,
+and `NUCLEIC_ACID_MODE`, the only setting here designed for this target class,
+changes nothing.
 
-Our per-program figures are broadly consistent with the 2021 study where they
-overlap, within what eight complexes can resolve. Their Glide SP top-1 was
-12.5% against our 20.8%, their RxDock 25% against our 15.5%, their Vina 12.5%
-against our 11.5%. Their figures are at 2.5 Å and ours at 2.0 Å, so ours are
-the stricter measurement — Figure 2 gives our rates at their threshold and at
-any other — and at n = 8 one complex is 12.5 points, so none of these
-differences is meaningful either way. DOCK 6, the best performer in
-their study, does not win the large one. Their
-DOCK 6 top-1 was 37.5% against our 18.1% — again two complexes at their size,
-and not resolvable — but the *ranking* claim does not survive the larger set:
-here DOCK 6 lands mid-table, and at best-of-10 it is separable from both
-leaders on the exact test (Glide SP 38:20, p = 0.025; RxDock 51:21,
-p = 0.0005), and from RxDock still once sequences are resampled (p = 0.002)
-though not from Glide SP (p = 0.084). The reversal is
-not mysterious. DOCK 6 is among the better rankers in this study, converting
-52.2% of the correct poses it finds into a first-ranked pose, above Glide SP;
-what it does less well is find them. A set of eight complexes of one quadruplex
+Where our per-program rates overlap the 2021 study they agree within what
+eight complexes can resolve: their Glide SP top-1 was 12.5% against our 20.8%,
+their RxDock 25% against our 15.5%, their Vina 12.5% against our 11.5%, and at
+n = 8 one complex is 12.5 points. Theirs are at 2.5 Å and ours at 2.0 Å, so
+ours is the stricter measurement; Figure 2 gives our rates at their threshold.
+What does not survive the larger set is the *ranking*: DOCK 6, the best
+performer there, had 37.5% top-1 against our 18.1% and lands mid-table here,
+separable from both leaders at best-of-10 (§3.1). The reversal is not mysterious. DOCK 6 is among the better
+rankers in this study, converting more of what it finds than Glide SP does;
+what it does less well is find. A set of eight complexes of one quadruplex
 cannot distinguish a program that ranks well from one that searches well,
 because at that size almost everything found is also ranked.
 
 What the mis-ranked pose turns out to *be* narrows the problem further. §3.8
-classifies the top-ranked pose of every ranking failure, and 38% of them are
-the deposited pose reversed end for end: the ligand on the correct face, in
-the correct plane, pointing the wrong way. That description is measured rather
-than inferred — the centroid moves a median of 1.68 Å and only 0.31 Å of that
-along the channel axis, the ligand planes differ by 6°, and 63 of the 65 are
-on the same tetrad face. Against a baseline that excludes the correct pose
-from the pool, the functions show **no established preference** for the
-reversed orientation. That is the right way round for the argument: this is
-not a function being actively misled towards the wrong orientation, it is one
-that does not register the difference at all, and indifference between a pose
-and its reverse is enough to lose about half of the pairs it is offered. That is a
-more tractable deficiency than general inaccuracy. A ligand stacked on a
-terminal tetrad presents a similar face to the quadruplex either way round,
-and what separates the two orientations is where its substituents fall against
-the grooves and the loops — directional information that a function built for
-a buried protein pocket has little reason to weight heavily. It also means
-some of the accuracy §3.2 shows being discarded is recoverable without any
-improvement in sampling, because the correct pose is already in the pool and
-only the choice between it and its reverse is being made badly.
+finds that 38% of ranking failures are the deposited pose reversed end for
+end — the ligand on the correct face, in the correct plane, pointing the wrong
+way — and measures that rather than inferring it. Against a baseline that
+excludes the correct pose, the functions show **no established preference**
+for the reversed orientation, which is the right way round for the argument:
+this is not a function being misled toward the wrong orientation but one that
+does not register the difference, and indifference between a pose and its
+reverse is enough to lose about half the pairs it is offered. That is a more
+tractable deficiency than general inaccuracy. A ligand stacked on a terminal
+tetrad presents a similar face either way round, and what separates the two
+orientations is where its substituents fall against the grooves and loops —
+directional information a function built for a buried protein pocket has
+little reason to weight heavily. It also means some of the accuracy §3.2 shows
+being discarded is recoverable without any improvement in sampling, because
+the correct pose is already in the pool and only the choice between it and its
+reverse is being made badly.
 
 ### The difficulty belongs to the complexes
 
 Sixty-four of 206 instances are solved by none of the five independent
-programs, even allowing ten poses. Whatever is wrong is not a property of any
-one program's search or function, since five independently developed searches
-and five independently calibrated functions all fail on the same near-third of
-the set. Adding DOCK 6 to the four-program comparison rescued 7 of the 71 that
-had defeated all four — a real contribution, and a small one against what is
-left. Dickerhoff et al. anticipated this when they observed that their scoring
-functions "were never trained against G4 DNA systems" and predicted that "the
-challenge could be greater with more complex non-parallel G4 structures".
+programs even at best-of-10. Whatever is wrong is not a property of any one
+program's search or function, since five independently developed searches and
+five independently calibrated functions fail on the same near-third of the
+set. Adding DOCK 6 to the four-program comparison rescued 7 of the 71 that had
+defeated all four — a real contribution, and a small one against what is left.
+Dickerhoff et al. anticipated this in observing that their scoring functions
+"were never trained against G4 DNA systems", and predicted that "the challenge
+could be greater with more complex non-parallel G4 structures".
 
-We would put the point more strongly: a benchmark whose hard cases are shared
-across programs is measuring the target class, and it is therefore reusable in
-a way a program comparison is not. The 64 are released as a defined hard set.
-Our clean-versus-flagged analysis gives a partial account of what makes them
-hard — metal-containing ligands, absent channel cations and ambiguous
-references cost Glide SP 29 percentage points — but it is an association
-measured on pre-specified flags, not a mechanism, and the decision to look
-along those flags was taken after the headline was known.
+We would put it more strongly: a benchmark whose hard cases are shared across
+programs is measuring the target class, and is therefore reusable in a way a
+program comparison is not. The 64 are released as a defined hard set. §3.5
+gives a partial account of what makes them hard — metal-containing ligands,
+absent channel cations and ambiguous references are costly — but that is an
+association measured on pre-specified flags, not a mechanism, and the decision
+to look along those flags was taken after the headline was known.
 
 §3.6 says something sharper, and it is the result we would most like to see
-tested elsewhere. Difficulty follows the quadruplex more closely than the
-ligand: two instances of the same sequence agree on how many programs solve
-them far more than chance allows, two instances of the same ligand do not,
-and the first holds when the pairs are forced to come from different
-depositions.
-
-That is a statement about ligand identity, and §3.7 keeps it from becoming a
-statement about ligands in general. Two continuous properties — size and
-flexibility — predict difficulty on their own (ρ = −0.42 and −0.40), so the
+tested elsewhere: difficulty follows the quadruplex more closely than the
+ligand, and the asymmetry holds as a tested difference rather than as two
+separate verdicts. §3.7 keeps that from becoming a claim about ligands in
+general — size and flexibility do predict difficulty on their own, so the
 ligand is not irrelevant; what the paired design shows is that knowing *which*
 ligand you hold tells you less than knowing which quadruplex you are docking
-into. Both readings point the same way for effort: a scoring function
-retrained on quadruplex–ligand affinities addresses the half where our data
-finds less of the variance, while the receptor half — the channel cations,
-the groove geometry, the electrostatics of a tetrad face — is where more of
-it lives. We state it as a result about this benchmark, not a law: the 167
-instances all five programs answered span 50 sequences and 70 ligands, which
-is enough to separate the two effects here and not enough to say how either
-behaves outside the PDB's sampling of quadruplex folds.
+into. Both readings point the same way for effort. A scoring function
+retrained on quadruplex–ligand affinities addresses the half where less of the
+variance lives, while the receptor half — channel cations, groove geometry,
+the electrostatics of a tetrad face — is where more of it does. We state this
+as a result about this benchmark and not a law: the 167 instances all five
+programs answered span 50 sequences and 70 ligands, which is enough to
+separate the two effects here and not enough to say how either behaves outside
+the PDB's sampling of quadruplex folds. §3.9 is a first attempt at the obvious next
+question, which property of the quadruplex carries the effect, and this set
+cannot answer it.
 
 ### What the disagreement between programs means
 
-The five programs' top poses are collectively right about twice as often as the
-best one of them alone: 44.3% against 22.2%. Information that would nearly
-double accuracy is present and distributed across programs. We find no way to
-use it. A 3-of-5 majority performs at 13.2%, far worse than Glide SP by itself,
-because agreement between programs is not evidence of correctness here — they
+The five programs' top poses are collectively right about twice as often as
+the best one alone (44.3% against 22.2%). Information that would nearly double
+accuracy is present and distributed across programs, and we find no way to use
+it: a 3-of-5 majority performs at 13.2%, far worse than Glide SP by itself,
+because agreement between programs is not evidence of correctness here. They
 agree chiefly when they are all wrong, which is what one expects if they share
 a systematic bias inherited from a common training domain. The union figure is
-an oracle and we report it as such: it sizes the prize rather than claiming it.
-We think it is the strongest available argument that the limitation is in the
-scoring functions as a class rather than in any one of them, and the clearest
-target for a quadruplex-specific function or a learned pose selector.
+an oracle and we report it as such — it sizes the prize rather than claiming
+it — and it is the strongest available argument that the limitation belongs to
+the scoring functions as a class rather than to any one of them.
 
 ### What the reproducibility result means for the existing literature
 
 Glide, RxDock and DOCK 6 return bit-identical results on re-running. The Vina
-family does not: across three passes with a fixed seed on one core, 19 of 200
-instances gave an unstable answer and 57 rows differed on every pass.
-Aggregate rates move by at most one point, so published *rates* are safe, but a
-published *pose* for a single complex from a single Vina run is not a stable
-observation. A large part of the quadruplex docking literature consists of
-exactly that: one Vina run against one target, with the resulting pose
-interpreted structurally. Those interpretations should be read as one draw from
-a distribution. This is a methodological point rather than an accusation, and
-it has an easy remedy — report replicate runs, which costs almost nothing.
+family does not: one instance in eleven gives an unstable answer across three
+passes with a fixed seed on one core. Aggregate rates move by at most one
+point, so published *rates* are safe, but a published *pose* for a single
+complex from a single Vina run is not a stable observation. A large part of
+the quadruplex docking literature consists of exactly that — one Vina run
+against one target, with the resulting pose interpreted structurally — and
+those interpretations should be read as one draw from a distribution. This is
+a methodological point rather than an accusation, and the remedy is cheap:
+report replicate runs.
 
 ### How this should change practice
 
-1. **Report best-of-N as well as top-1.** They measure different components and
-   the gap between them is the actionable quantity. A paper reporting only
+1. **Report best-of-N as well as top-1.** They measure different components
+   and the gap between them is the actionable quantity. A paper reporting only
    top-1 cannot distinguish a search failure from a ranking failure.
-2. **Do not treat a top-1 pose as a structural result.** At 21% accuracy on the
-   best setting, the prior against any individual docked quadruplex pose being
+2. **Do not treat a top-1 pose as a structural result.** At the best setting's
+   accuracy the prior against any individual docked quadruplex pose being
    correct is roughly four to one.
-3. **Re-run stochastic docking and report the spread.** One in eleven complexes
-   will not give the same answer twice.
-4. **Expect no benefit from nucleic-acid mode, and none from Glide XP over SP.**
-5. **Work on scoring.** The search is already finding the answer about twice as
-   often as the function recognises it.
+3. **Re-run stochastic docking and report the spread.** One in eleven
+   complexes will not give the same answer twice.
+4. **Expect no benefit from nucleic-acid mode, and none from Glide XP over
+   SP.**
+5. **Work on scoring.** The search is already finding the answer about twice
+   as often as the function recognises it.
 
 ### What this work does not show
 
-Nothing here concerns affinity prediction or virtual screening enrichment; pose
-recovery and ranking a library are different tasks and a program may be good at
-one and poor at the other. Nothing here tests machine-learned docking or any
-program version released after those tested, and the DOCK 6 GB/SA arm tests
-rescoring, not the GB/SA-driven search the 2021 study used. The benchmark is
-self-docking — each ligand is docked back into its own cognate structure —
-which is the easier problem and an upper bound on cross-docking performance.
-And a correct RMSD is not a correct binding model: we did not test physical
-plausibility of the poses in the manner of PoseBusters (Buttenschoen et al., 2024),
-so a pose counted as
-recovered here may still be chemically unreasonable in ways RMSD does not see.
+Nothing here concerns affinity prediction or virtual screening enrichment:
+pose recovery and ranking a library are different tasks, and a program may be
+good at one and poor at the other. Nothing here tests machine-learned docking
+or any program version released after those tested. The benchmark is
+self-docking, which is the easier problem and an upper bound on cross-docking
+performance. And a correct RMSD is not a correct binding model: physical
+plausibility was not tested in the manner of PoseBusters (Buttenschoen et al.,
+2024), so a pose counted as recovered here may still be chemically
+unreasonable in ways RMSD does not see. §5 sets out these boundaries in full.
 
 ## 5. Limitations
 
