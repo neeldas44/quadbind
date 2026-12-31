@@ -38,7 +38,7 @@ result: **no setting ranks first more than 58.3% of the correct poses it
 retained**, so perfect ranking would buy more than any change of program —
 though for every arm the larger loss is still the instances no correct pose
 was retained for. **64 of 206 (31.1%) are solved by none of the five
-independent programs.** This confirms the 2021 inference on a set 26 times
+independent programs**, 57 by none of the eleven. This confirms the 2021 inference on a set 26 times
 larger; DOCK 6, the best performer then, places mid-table.
 
 We then ask what the wrongly ranked pose is. Across four arms, **65 of 173
