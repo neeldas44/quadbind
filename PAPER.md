@@ -1434,14 +1434,12 @@ for reranking specifically, because in each the correct answer demonstrably
 was in the pose list — 42 of them for Glide SP alone. The two sets answer
 different questions and should not be pooled.
 
-**A ceiling, before any work is done.** A method that reorders an existing
-pose set cannot exceed that set's best-of-10 rate, so on these inputs it is
-bounded by 44.4% for Glide SP's poses and 48.1% for RxDock's. A reranker
-reaching 40% on this benchmark is near the attainable limit rather than
-underperforming, and that distinction is not available from top-1 rates alone.
-The 12.0-point figure of §3.2 is not that ceiling: it is the margin by which
-perfect reordering beats the whole spread between programs, and it describes
-an oracle rather than a demonstrated improvement.
+**A ceiling, before any work is done.** The best-of-10 rates above bound any
+reranking method on these inputs, so a reranker reaching 40% here is near the
+attainable limit rather than underperforming — a distinction top-1 rates alone
+do not provide. The 12.0-point figure of §3.2 is not that ceiling: it is the
+margin by which perfect reordering beats the whole spread between programs, and
+it describes an oracle rather than a demonstrated improvement.
 
 **A failure mode specific enough to target.** 62 of 152 validated ranking
 failures (40.8%) are the deposited pose end for end, most of them on the
@@ -1772,7 +1770,7 @@ Code is MIT licensed, the curated set and derived tables CC BY 4.0. The release
 used for this manuscript is archived at Zenodo:
 
 > Das, S. *QuadBind: a curated structural benchmark of G-quadruplex–ligand
-> complexes*, v1.1.0. Zenodo, 2027. DOI: **10.5281/zenodo.25848763**
+> complexes*, v1.1.1. Zenodo, 2027. DOI: **10.5281/zenodo.25848763**
 
 The concept DOI **10.5281/zenodo.25662845** always resolves to the most recent
 version and is the one to cite for the benchmark in general. The version DOI
