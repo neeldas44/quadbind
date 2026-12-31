@@ -46,6 +46,7 @@ Dickerhoff et al. (*Int. J. Mol. Sci.* **2021**, 22, 10801).
 | `md2docx.py` | writes both .docx from PAPER.md, figures embedded, stdlib only |
 | `docx_qc.py` | checks both against PAPER.md and against each other |
 | `verify_doc.py` | re-derives every number in the documents and fails on any mismatch |
+| `gate_audit.py` | Mutation audit of `verify_doc.py` itself: re-runs every needle and table check with its figures corrupted and fails if any still passes. Exists because two checks here once passed for the wrong reason. |
 | `MASTERLOG.md` | dated record of the docking and scoring phase |
 | `ASSEMBLY.md` | dated record of how the set was assembled, decision by decision |
 

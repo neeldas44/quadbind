@@ -1282,7 +1282,11 @@ def run(c):
         else:
             _mark.append(int(_mm.group(2)))
     _order = [n for n, _ in sorted(_first.items(), key=lambda kv: kv[1])]
-    if _order == sorted(_caps and range(1, len(_caps) + 1)):
+    # Without this, no captions means comparing [] to [] and passing for
+    # free -- the check would report success on a document with no figures.
+    if not _caps:
+        c.bad.append("no figure captions found; the figure checks cannot run")
+    if _caps and _order == list(range(1, len(_caps) + 1)):
         c.ok += 1
     else:
         c.bad.append("figures are first cited in the order %s, not 1..%d"
