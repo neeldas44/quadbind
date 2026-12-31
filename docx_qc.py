@@ -9,6 +9,11 @@ not have told us anyway.
   2. order      the child order the schema fixes for pPr, rPr, tblPr, tcPr
   3. round-trip every word of the manuscript survives into the document
   4. counts     headings, tables and rows match the markdown
+  5. layouts    the reading file holds the same words as the submission file
+
+Checks 1, 2 and 4 run on both files. Check 3 is ordered, so it runs on the
+submission file only -- the reading file deliberately moves the captions, and
+check 5 is what proves that move lost and duplicated nothing.
 
 shortcut: order-checking covers the elements md2docx emits, not all of
 WordprocessingML. Run the skill's validate.py if lxml is ever installed.
@@ -18,9 +23,10 @@ import re
 import sys
 import zipfile
 import xml.etree.ElementTree as ET
+from collections import Counter
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
-DOCX, SRC = "QuadBind.docx", "PAPER.md"
+DOCX, READING, SRC = "QuadBind.docx", "QuadBind-reading.docx", "PAPER.md"
 
 REQUIRED = ["[Content_Types].xml", "_rels/.rels",
             "word/document.xml", "word/styles.xml", "word/_rels/document.xml.rels"]
@@ -58,7 +64,7 @@ def visible(md):
     body, _ = md2docx.strip_editorial(md)
     out = []
     for ln in body.split("\n"):
-        if ln.strip() == "---":
+        if ln.strip() == "---" or md2docx.FIGMARK.match(ln.strip()):
             continue
         ln = re.sub(r"^#{1,3} +", "", ln)
         ln = re.sub(r"^\s*([-*]|\d+\.) +", lambda m: m.group(1) + " ", ln)
@@ -73,7 +79,39 @@ def visible(md):
     return out
 
 
+def doc_words(path):
+    r = ET.fromstring(zipfile.ZipFile(path).read("word/document.xml"))
+    out = []
+    for p in r.iter(W + "p"):
+        out += words("".join(t.text or "" for t in p.iter(W + "t")))
+    return out
+
+
 def main():
+    rc = check(DOCX, ordered=True, extra_headings=1)
+    print()
+    rc |= check(READING, ordered=False, extra_headings=0)
+    print()
+    # The reading layout moves the captions out of the Figures section, so the
+    # only word it may lose is that section's heading. Anything else is text
+    # dropped or duplicated by the move.
+    a, b = Counter(doc_words(DOCX)), Counter(doc_words(READING))
+    a["figures"] -= 1
+    lost, gained = a - b, b - a
+    print("  5. layouts   : %s"
+          % ("same words in both files, Figures heading apart"
+             if not lost and not gained else "DIFFER"))
+    if lost or gained:
+        print("     only in %s: %r" % (DOCX, dict(lost)))
+        print("     only in %s: %r" % (READING, dict(gained)))
+        rc = 1
+    print()
+    print("all five checks pass" if not rc else "SOME CHECKS FAILED")
+    return rc
+
+
+def check(DOCX, ordered, extra_headings):
+    print("%s" % DOCX)
     bad = []
     z = zipfile.ZipFile(DOCX)
     names = z.namelist()
@@ -134,11 +172,15 @@ def main():
         if blk.tag not in (W + "p",):
             continue
         got += words("".join(t.text or "" for t in blk.iter(W + "t")))
-    want = visible(io.open(SRC, encoding="utf-8").read())
-    # the converter inserts a bullet glyph and a tab, which carry no words
-    missing = [w for w in want if w not in set(got)]
-    print("  3. round-trip: %d words in the markdown, %d in the document"
-          % (len(want), len(got)))
+    if not ordered:
+        # the reading layout moves text on purpose, so an ordered comparison
+        # against the markdown would fail by design; check 5 covers it
+        print("  3. round-trip: skipped, the reading layout reorders (see 5)")
+        want = got
+    else:
+        want = visible(io.open(SRC, encoding="utf-8").read())
+        print("  3. round-trip: %d words in the markdown, %d in the document"
+              % (len(want), len(got)))
     if want != got:
         # locate the first divergence rather than just saying they differ
         for i, (a, b) in enumerate(zip(want, got)):
@@ -151,7 +193,7 @@ def main():
         else:
             bad.append("one is a prefix of the other: %d vs %d words"
                        % (len(want), len(got)))
-    else:
+    elif ordered:
         print("     identical word-for-word")
 
     nh = sum(1 for p in doc.iter(W + "p")
@@ -167,16 +209,16 @@ def main():
           % (nh, nt, nr, mh) if False else
           "  4. counts    : %d headings in docx, %d h2/h3 in markdown; %d tables, %d rows"
           % (nh, mh, nt, nr))
-    if nh != mh + 1:      # +1 for the h1 title
-        bad.append("heading count %d does not match markdown %d (+1 title)" % (nh, mh))
+    # +1 for the h1 title; the reading layout has no "Figures" heading
+    if nh != mh + extra_headings:
+        bad.append("heading count %d does not match markdown %d (expected +%d)"
+                   % (nh, mh, extra_headings))
 
-    print()
     if bad:
-        print("FAILED (%d):" % len(bad))
+        print("  FAILED (%d):" % len(bad))
         for b in bad:
-            print("  - %s" % b)
+            print("    - %s" % b)
         return 1
-    print("all four checks pass")
     return 0
 
 

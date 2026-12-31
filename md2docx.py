@@ -17,11 +17,22 @@ Two deliberate choices:
     and the section headed "Writing notes, not for the manuscript". They are
     notes to the author, and this file is the one that gets submitted.
 
-Run:  python3 md2docx.py            -> QuadBind.docx
-      python3 md2docx.py --self-test
+Two files are written, from the one source:
 
-shortcut: no images -- the figures are supplied as separate PDFs, which is
-what journals ask for. Add an ImageRun path if a merged file is ever needed.
+  QuadBind.docx          figures collected in a "Figures" section at the end,
+                         which is the layout most journals ask for at
+                         submission.
+  QuadBind-reading.docx  each figure at the point in the text that first
+                         cites it, which is the layout a human reads.
+
+The second is built from the same markdown: the "## Figures" section is
+dropped and each caption is emitted at its `<!--FIG n-->` marker instead, so
+the two files can never carry different captions. The markers are the one
+thing in the source that is placement rather than content; they are invisible
+in the submission file.
+
+Run:  python3 md2docx.py            -> both files
+      python3 md2docx.py --self-test
 """
 import io
 import os
@@ -30,6 +41,7 @@ import sys
 import zipfile
 
 SRC, OUT = "PAPER.md", "QuadBind.docx"
+READING = "QuadBind-reading.docx"
 NS = ('xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
       'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
       'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" '
@@ -85,6 +97,25 @@ def figure_xml(stem):
         '</pic:pic></a:graphicData></a:graphic>'
         '</wp:inline></w:drawing></w:r></w:p>'
         % (cx, cy, n, stem, n, stem, rid, cx, cy))
+
+
+FIGMARK = re.compile(r"^<!--FIG (\d+)-->$")
+
+
+def figure_section(md):
+    """{n: caption text} from the '## Figures' section, and its slice."""
+    i = md.find("\n## Figures")
+    if i < 0:
+        return {}, None
+    j = md.find("\n## ", i + 1)
+    sec = md[i:j if j > 0 else len(md)]
+    caps = {}
+    for block in re.split(r"\n\s*\n", sec):
+        b = " ".join(block.split())
+        m = re.match(r"^\*\*Figure (\d+)\.\*\*", b)
+        if m:
+            caps[int(m.group(1))] = b
+    return caps, (i, j if j > 0 else len(md))
 
 
 def esc(t):
@@ -187,14 +218,32 @@ def table(rows):
                grid, body))
 
 
-def convert(md):
-    """markdown -> a list of block XML strings."""
+def convert(md, figs=None):
+    """markdown -> a list of block XML strings.
+
+    figs is {n: caption} for the reading layout: each `<!--FIG n-->` marker
+    then becomes the image followed by its caption. Left None (the submission
+    layout) the markers emit nothing, and the captions stay in the Figures
+    section where the markdown put them.
+    """
     lines = md.split("\n")
     out, i = [], 0
     while i < len(lines):
         ln = lines[i]
         if not ln.strip():
             i += 1
+            continue
+        m = FIGMARK.match(ln.strip())
+        if m:
+            i += 1
+            if figs is None:
+                continue
+            n = int(m.group(1))
+            img = figure_xml("fig%d" % n)
+            if img:
+                out.append(img)
+            if n in figs:
+                out.append(para(figs[n], "Caption"))
             continue
         m = re.match(r"^(#{1,3}) +(.*)$", ln)
         if m:
@@ -247,6 +296,10 @@ def convert(md):
                 out.append(img)
             out.append(para(text, "Caption"))
             continue
+        # A table caption sits above its table and must not be split from it.
+        if re.match(r"^\*\*Table \d+\.\*\*", text):
+            out.append(para(text, "TblCaption"))
+            continue
         out.append(para(text))
     return out
 
@@ -264,6 +317,9 @@ STYLES = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:pPr><w:spacing w:after="80"/></w:pPr></w:style>
 <w:style w:type="paragraph" w:styleId="Caption"><w:name w:val="Caption"/>
 <w:pPr><w:spacing w:before="0" w:after="320"/></w:pPr>
+<w:rPr><w:sz w:val="20"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="TblCaption"><w:name w:val="Table Caption"/>
+<w:pPr><w:keepNext/><w:spacing w:before="240" w:after="80"/></w:pPr>
 <w:rPr><w:sz w:val="20"/></w:rPr></w:style>
 <w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/>
 <w:pPr><w:spacing w:after="120"/></w:pPr><w:rPr><w:i/></w:rPr></w:style>
@@ -310,10 +366,23 @@ def document(blocks):
             % (NS, "".join(blocks), sect))
 
 
-def build(src=SRC, out=OUT):
+def build(src=SRC, out=OUT, reading=False):
+    """Write one .docx. reading=True puts each figure at its marker."""
+    global _images
+    _images = []
     md = io.open(src, encoding="utf-8").read()
     body, dropped = strip_editorial(md)
-    blocks = convert(body)
+    figs = None
+    if reading:
+        figs, span = figure_section(body)
+        if span:
+            body = body[:span[0]] + body[span[1]:]
+            dropped = dropped + ["the 'Figures' section (its captions are "
+                                 "placed with the figures instead)"]
+        missing = [n for n in figs if ("<!--FIG %d-->" % n) not in body]
+        if missing:
+            raise SystemExit("no <!--FIG n--> marker for figure(s) %s" % missing)
+    blocks = convert(body, figs)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("[Content_Types].xml", CONTENT_TYPES)
         z.writestr("_rels/.rels", RELS)
@@ -358,6 +427,30 @@ def _selftest():
     b, d = strip_editorial("# T\n\nnote\n\n## Abstract\n\nreal\n\n## Writing notes, x\n\nz\n")
     assert "note" not in b and "z" not in b and "real" in b and "# T" in b, b
     assert len(d) == 2, d
+    # a table caption is a caption, not body text, and keeps its table with it
+    tc = convert("**Table 3.** Pose recovery.")
+    assert 'w:val="TblCaption"' in tc[0], tc[0]
+    # the Figures section parses, and its slice is what gets removed
+    caps, span = figure_section("x\n\n## Figures\n\n**Figure 2.** Cap two.\n\n"
+                                "## 7. Data\n\nz\n")
+    assert caps == {2: "**Figure 2.** Cap two."}, caps
+    # a marker is silent in the submission layout and carries the caption in
+    # the reading one -- the figure PNG need not exist for that to hold
+    assert convert("<!--FIG 2-->") == []
+    r = convert("<!--FIG 2-->", caps)
+    # one block if fig2.png is absent, two if it is there: the caption is the
+    # last either way, so the test does not depend on the figures being built
+    assert r and "Cap two" in r[-1] and len(r) <= 2, r
+    # the two layouts must differ in order only: same words, never more or fewer
+    wa = re.findall(r"<w:t[^>]*>([^<]*)</w:t>",
+                    "".join(convert("a\n\n<!--FIG 2-->\n\n## Figures\n\n"
+                                    "**Figure 2.** Cap two.\n")))
+    wb = re.findall(r"<w:t[^>]*>([^<]*)</w:t>",
+                    "".join(convert("a\n\n<!--FIG 2-->\n", caps)))
+    # ...apart from the "Figures" heading, which the reading layout has no
+    # section to head. That one word is the whole difference between them.
+    assert sorted(x for x in wa if x.strip() and x != "Figures") == sorted(
+        x for x in wb if x.strip()), (wa, wb)
     print("md2docx self-test ok")
 
 
@@ -366,7 +459,8 @@ if __name__ == "__main__":
         _selftest()
         raise SystemExit
     _selftest()
-    out, n, dropped = build()
-    print("  wrote %s: %d blocks" % (out, n))
-    for d in dropped:
-        print("  dropped: %s" % d)
+    for name, reading in ((OUT, False), (READING, True)):
+        out, n, dropped = build(out=name, reading=reading)
+        print("  wrote %s: %d blocks" % (out, n))
+        for d in dropped:
+            print("  dropped: %s" % d)

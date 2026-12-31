@@ -39,8 +39,8 @@ Dickerhoff et al. (*Int. J. Mol. Sci.* **2021**, 22, 10801).
 | `figures.py` | writes the six plotted figures, and composes figure 7 from the rendered panels |
 | `svg2pdf.py` | converts those figures to vector PDF for submission |
 | `structfig.py` | renders the two structural panels of figure 7 with PyMOL |
-| `md2docx.py` | writes QuadBind.docx from PAPER.md, figures embedded, stdlib only |
-| `docx_qc.py` | checks that .docx against PAPER.md word for word |
+| `md2docx.py` | writes both .docx from PAPER.md, figures embedded, stdlib only |
+| `docx_qc.py` | checks both against PAPER.md and against each other |
 | `verify_doc.py` | re-derives every number in the documents and fails on any mismatch |
 | `MASTERLOG.md` | dated record of the docking and scoring phase |
 | `ASSEMBLY.md` | dated record of how the set was assembled, decision by decision |
@@ -55,8 +55,8 @@ python3 figures.py        # regenerates fig1-7 (fig7 needs the panels below)
 python3 svg2pdf.py        # fig1-7.pdf, vector, for submission
 python3 svg2pdf.py --png  # fig1-7.png at 300 dpi, for the .docx
 python structfig.py <dir> # panelA.png, panelB.png -- needs PyMOL, Windows
-python3 md2docx.py        # QuadBind.docx
-python3 docx_qc.py        # verifies it against PAPER.md
+python3 md2docx.py        # QuadBind.docx + QuadBind-reading.docx
+python3 docx_qc.py        # verifies both against PAPER.md
 python3 stats_audit.py    # the clustered re-tests
 python3 bio_audit.py      # the ligand and binding-mode analysis
 python3 refs_verify.py    # checks all 17 DOIs against Crossref (network)

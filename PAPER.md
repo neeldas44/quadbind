@@ -120,7 +120,10 @@ hypothesis awaiting a test, and the authors said as much.
 **QuadBind** is that larger set and that test. We curate every quadruplex–ligand
 complex in the PDB that meets a stated inclusion rule, prepare all of them
 identically, and re-dock them under eleven settings of five programs. Against the
-2021 study this is:
+2021 study this is (**Table 1**):
+
+**Table 1.** QuadBind against the one previous systematic test of docking
+programs on a quadruplex target.
 
 | | Dickerhoff et al. 2021 | this work |
 |---|---|---|
@@ -230,8 +233,10 @@ genuine atom loss and are reported as a limitation rather than repaired.
 
 Eleven arms. We count five programs, not four: Vina and Vinardo are distinct
 scoring functions that happen to share smina as their engine, and §3.3 and §3.4
-treat them as independent. The table below groups them on one row because they
+treat them as independent. **Table 2** groups them on one row because they
 were run the same way.
+
+**Table 2.** The eleven docking arms of five programs.
 
 | program | arms |
 |---|---|
@@ -461,6 +466,12 @@ establishing a difference, and one such verdict is explicitly withdrawn in
 
 ### 3.1 All eleven settings perform poorly, and most are not separable
 
+**Table 3** gives top-1 and best-of-10 pose recovery for every arm.
+
+**Table 3.** Pose recovery under all eleven settings, with Wilson score
+intervals. *n* is the number of the 206 benchmark instances that arm answered;
+each arm is scored only on those. The best value in each column is in bold.
+
 | program | setting | n | top-1 (95% CI) | best-of-10 (95% CI) |
 |---|---|---:|---:|---:|
 | Glide | SP | 178 | **20.8%** [15.5–27.3] | 44.4% [37.3–51.7] |
@@ -509,6 +520,9 @@ on best-of-10 (31:12, p = 0.005).
 at 2.0 Å alone: the vertical gap between each program's solid and dashed curve
 is its ranking loss, and that gap is wide at every threshold, not only at the
 one we chose.
+
+<!--FIG 1-->
+<!--FIG 5-->
 
 ### 3.2 More accuracy is lost at the scoring step than to any choice of program
 
@@ -560,6 +574,9 @@ distribution, and **Figure 4** shows every instance against every arm: the
 hard set is the contiguous block at the left edge, and the vertical striping
 to its right is the disagreement §3.4 quantifies.
 
+<!--FIG 2-->
+<!--FIG 4-->
+
 ### 3.4 The programs disagree usefully, and consensus cannot exploit it
 
 On the 167 instances all five answered, the union of their top poses is correct
@@ -575,7 +592,11 @@ consensus.
 65 of 210 instances carry at least one pre-specified flag (metal complex, no
 channel cation, ambiguous reference, assembly required, ligand modelled in more
 than one position, covalent); 63 of these survive into the 206-instance scored
-benchmark. Best-of-10 on the two subsets:
+benchmark. Best-of-10 on the two subsets (**Table 4**):
+
+**Table 4.** Best-of-10 recovery on the structurally clean and the flagged
+instances, five independent programs. *Drop* is the difference between the
+two, in percentage points.
 
 | arm | clean | flagged | drop |
 |---|---:|---:|---:|
@@ -605,6 +626,8 @@ it. *Caveat to keep in the
 text:* the flags were defined before docking, but the decision to analyse along
 them was taken after the headline was seen.
 
+<!--FIG 3-->
+
 *(Withdrawn:* RxDock over Vinardo on flagged complexes was significant under
 the earlier metal-bond rule (17:6, p = 0.035) and is not under the current one
 (16:6, p = 0.052). One instance moved it. It is reported as not a difference.)
@@ -619,7 +642,11 @@ ligand, and 22 ligands appear against more than one quadruplex.
 
 Take difficulty to be the number of the five independent programs that recover
 a correct pose, and ask how much two instances differ in it, grouped by what
-they share (**Figure 6**):
+they share (**Table 5**, **Figure 6**):
+
+**Table 5.** Mean difference in difficulty between the two instances of a
+pair, grouped by what the pair shares. Difficulty is the number of the five
+independent programs that recover a correct pose.
 
 | the two instances share | mean difference | pairs |
 |---|---:|---:|
@@ -627,6 +654,8 @@ they share (**Figure 6**):
 | the same quadruplex, a different entry | **1.41** | 269 |
 | the same ligand, a different quadruplex | 1.76 | 218 |
 | nothing | 1.92 | 13 255 |
+
+<!--FIG 6-->
 
 Two instances of the same quadruplex agree on difficulty far more than chance
 allows (permutation test over 10 000 shuffles of difficulty across instances
@@ -666,7 +695,11 @@ stack is measured rather than guessed — and each correlated against
 difficulty, the number of those five recovering a correct pose, with
 intervals from resampling whole quadruplex sequences. The 31 excluded are
 those whose stack could not be resolved; they are not a random sample of the
-set, and §5 carries the caveat.
+set, and §5 carries the caveat. The four are given in **Table 6**.
+
+**Table 6.** Ligand descriptors against difficulty, over the 136 instances
+whose tetrad stack resolves. ρ is Spearman's rank correlation; intervals come
+from resampling whole quadruplex sequences.
 
 | descriptor | median | Spearman ρ | 95% CI | p |
 |---|---|---|---|---|
@@ -723,6 +756,10 @@ deposited ligand and correlating an atom's position along that axis in the
 deposited pose with its position in the docked one. A correlation near -1
 means the molecule lies in the same place along the same line but **end for
 end**; near +1 means the same way round; in between means neither.
+**Table 7** gives the counts.
+
+**Table 7.** Ranking failures classified as the ligand laid down end for end,
+by arm.
 
 | arm | ranking failures | reversed end for end | share |
 |---|---|---|---|
@@ -774,6 +811,8 @@ centroid, and all ten of its poses lie on the same tetrad face as the deposited
 ligand. A deficiency of that shape is narrower than "the function is
 inaccurate", and it is the kind a term sensitive to direction within the
 stacking plane could be expected to reach.
+
+<!--FIG 7-->
 
 The test covers the four arms whose top-ranked pose could be read from their
 own output format rather than all eleven, and it classifies on a fixed
@@ -1240,17 +1279,6 @@ purple. Both complexes are unflagged, so neither can be dismissed as a broken
 entry. In A all ten generated poses lie on the same face as the deposited
 ligand; the top-ranked one is reversed within it.
 
-Figures 1 to 6 are written by `figures.py` directly from `pose_rmsd.tsv`,
-`flags.tsv`, `triage.tsv` and `flips.tsv`, the same tables `verify_doc.py`
-checks, so a figure cannot drift from the text. Figure 7 adds two panels
-rendered from the deposited and docked coordinates by `structfig.py` through
-PyMOL, which `figures.py` lays out; the rendered panels travel inside
-`fig7.svg`, so the figure rebuilds without PyMOL installed. The captions above
-are written from `captions.tsv`, which `figures.py` emits as it draws, so a
-caption cannot describe something its figure does not show. The figures carry
-no titles of their own: `svg2pdf.py` writes vector PDFs at 170 mm for
-submission and 300 dpi PNGs for the manuscript file.
-
 ---
 
 ## 7. Data and code availability
@@ -1273,6 +1301,17 @@ That is the version DOI and resolves to the exact state of the data behind
 every number reported here. The concept DOI **10.5281/zenodo.25662845** always
 resolves to the most recent version and is the one to cite for the benchmark in
 general.
+
+Figures 1 to 6 are written by `figures.py` directly from `pose_rmsd.tsv`,
+`flags.tsv`, `triage.tsv` and `flips.tsv`, the same tables `verify_doc.py`
+checks, so a figure cannot drift from the text. Figure 7 adds two panels
+rendered from the deposited and docked coordinates by `structfig.py` through
+PyMOL, which `figures.py` lays out; the rendered panels travel inside
+`fig7.svg`, so the figure rebuilds without PyMOL installed. The captions
+are written from `captions.tsv`, which `figures.py` emits as it draws, so a
+caption cannot describe something its figure does not show. The figures carry
+no titles of their own: `svg2pdf.py` writes vector PDFs at 170 mm for
+submission and 300 dpi PNGs for the manuscript file.
 
 Publisher PDFs, their supplementary files and text extracted from them are
 deliberately absent from the repository and were never committed to it. The

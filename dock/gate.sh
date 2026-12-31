@@ -15,6 +15,11 @@ python3 flags.py --check 2>&1 | tail -2
 echo "=== references ==="
 python3 refs_check.py 2>&1 | tail -1
 echo "  (refs_verify.py resolves every DOI against Crossref; needs network)"
+echo "=== manuscript files ==="
+# The two .docx are built from the one PAPER.md and checked against it and
+# against each other; a figure or caption cannot differ between them.
+python3 md2docx.py 2>&1 | grep wrote
+python3 docx_qc.py 2>&1 | tail -3
 echo "=== self-tests ==="
 # these run their checks on import and exit non-zero on failure
 for m in pose_bonds d6_names frame_audit; do
