@@ -49,3 +49,8 @@ paywall_scan.txt
 # The two licence files have no extension, so the whitelist above misses them.
 !LICENSE
 !LICENSE-DATA
+
+# A plain-language explainer of the paper, written for the author's own use.
+# Not part of the manuscript and not for the public repository, so the *.md
+# whitelist above is cancelled for it. The file is kept on disk, not here.
+EXPLAINER.md
