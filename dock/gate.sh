@@ -28,8 +28,9 @@ else
   echo "  sensitivity_summary.tsv missing -- run python3 sensitivity.py"
 fi
 echo "=== manuscript files ==="
-# The two .docx are built from the one PAPER.md and checked against it and
-# against each other; a figure or caption cannot differ between them.
+# The two manuscript .docx are built from the one PAPER.md and checked
+# against it and against each other; a figure or caption cannot differ
+# between them. The supplementary is built from SUPPLEMENTARY.md alongside.
 python3 md2docx.py 2>&1 | grep wrote
 python3 docx_qc.py 2>&1 | tail -3
 echo "=== self-tests ==="

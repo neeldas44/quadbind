@@ -16,7 +16,7 @@ Exits non-zero on any mismatch. What it CANNOT check is listed by --list and
 at the end of every run: prose figures, and anything whose source is a run log
 rather than a scored table. Those are named rather than left implicit.
 """
-import csv, re, sys, collections
+import csv, io, re, sys, collections
 from math import comb
 
 import flips
@@ -26,6 +26,22 @@ import sensitivity
 DOC = "RESULTS.md"
 import re
 PAPER = "PAPER.md"
+SUPP = "SUPPLEMENTARY.md"
+
+
+def manuscript():
+    """PAPER.md followed by the supplementary, as one document.
+
+    Checks are written against the text, not against the file it sits in, so
+    moving a section to the supplementary must not silently drop its guards.
+    Reading both means a check keeps working wherever its subject lives.
+    """
+    t = io.open(PAPER, encoding="utf-8").read()
+    try:
+        t += "\n" + io.open(SUPP, encoding="utf-8").read()
+    except FileNotFoundError:
+        pass
+    return t
 # 2.6 spells its count as a word, so the check has to as well.
 NUMWORD = {20: "Twenty", 21: "Twenty-one", 22: "Twenty-two",
            23: "Twenty-three", 24: "Twenty-four", 25: "Twenty-five",
@@ -376,7 +392,7 @@ def run(c):
     # 9. PAPER.md. The manuscript is the deliverable, so its figures are checked
     # against the same data as the document they came from. Only the numbers the
     # paper actually prints are checked; its outlines are prose.
-    c.doc = open(PAPER, encoding="utf-8").read()
+    c.doc = manuscript()
     c.name = PAPER
     PNAMES = {"sp": "| Glide | SP |", "sp_na": "| Glide | SP + nucleic-acid mode |",
               "xp": "| Glide | XP |", "xp_na": "| Glide | XP + nucleic-acid mode |",
@@ -440,7 +456,7 @@ def run(c):
     # They were both stale after DOCK 6 (12-59 against a real 17-72, "twenty"
     # against a real 22), which is why they are derived here rather than
     # trusted. Source of truth is PAPER.md's own text.
-    paper = open(PAPER, encoding="utf-8").read()
+    paper = manuscript()
     pairs = re.findall(r"(?<![\d.])(\d{1,3}):(\d{1,3})(?![\d])", paper)
     if pairs:
         tot = sorted(int(a) + int(b) for a, b in pairs)
@@ -1071,7 +1087,7 @@ def run(c):
     _ARMS = ["glide_sp", "glide_sp+na", "glide_xp", "glide_xp+na", "rxdock",
              "dock_6_grid", "dock_6_gbsa", "vinardo", "vinardo_tight",
              "vina", "vina_tight"]
-    _paper_doc = open(PAPER, encoding="utf-8").read()
+    _paper_doc = manuscript()
 
     def _tbl(what, header, keys, places=1):
         body = table_body(_paper_doc, header)
@@ -1224,7 +1240,7 @@ def run(c):
     _caps = {r["figure"]: (r["title"], r["body"]) for r in
              csv.DictReader(open("captions.tsv", encoding="utf-8"),
                             delimiter="\t")}
-    _paper = open(PAPER, encoding="utf-8").read()
+    _paper = manuscript()
     _figsec = section(_paper, "## Figures")
     _seen = set()
     for _blk in re.split(r"\n\s*\n", _figsec):

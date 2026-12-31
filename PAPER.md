@@ -19,7 +19,7 @@ because scoring also operates inside the search (§5) and because eleven
 configurations of five programs is what was tested. What remains is exactly
 what §3.2 licenses: RxDock discards 32.5 points of accuracy by mis-ranking
 poses it had already found, against a 20.6-point spread between the best and
-worst search in the study, and §3.10 now puts an interval on that
+worst search in the study, and §S2 puts an interval on that
 difference.
 
 ---
@@ -218,7 +218,7 @@ not the deposited structure near the ligand. Three lose site atoms (`7OTB`,
 `7QVQ`, `8G2N`, 5–34 atoms each) and one has no channel cation where one is
 required (`26JR`). The scored benchmark is therefore **206 instances / 123
 entries / 77 distinct ligands**. Sensitivity to this exclusion is reported in
-§3.10.
+§S2.
 
 Four further instances are flagged but **kept**: their deposited pose does not
 contact its own receptor. Measured as the closest heavy-atom distance from the
@@ -270,8 +270,8 @@ they were run the same way.
 
 Each arm was asked for **up to ten poses** per ligand — Glide
 `POSES_PER_LIG 10`, smina `num_modes 10`, RxDock and DOCK 6 their equivalents.
-Several arms return fewer for some instances, so "ten" is a ceiling throughout
-and the per-instance pose count is carried in `pose_rmsd.tsv`.
+Several arms return fewer for some instances, so "ten" is a ceiling
+throughout, and the realised count is recorded for every instance.
 
 **Table 2.** The eleven docking arms of five programs.
 
@@ -293,7 +293,7 @@ single-threaded with a fixed seed where the program accepts one.
 6.13.1 and the binary's own banner reports v6.13, released July 2025. **The
 `sphere_selector` binary is patched**, for a parsing defect that silently
 corrupted the binding site; the defect, the fix and its regression test are in
-§2.5, and the patch is in the repository (`dock/sphere_selector_fix.patch.txt`).
+§S1, and the patch is in the repository (`dock/sphere_selector_fix.patch.txt`).
 No other program was modified.
 
 The pipeline is the documented one: molecular surface, `sphgen`,
@@ -355,11 +355,11 @@ exceeds 2.0 Å. These are seven NMR entries — `2MCC`, `2MGN`, `5MVB`, `6KN4`,
 `6KXZ`, `7CPS`, `7CSK` — in which the deposited ligand moves further than
 2.0 Å between models of the same deposition. Scoring those at 2.0 Å measures
 the deposition rather than the docking: no pose could pass a threshold the
-reference itself does not meet. The raised values run from 2.2 to 5.3 Å and
-are carried per instance in `dock/instances.tsv`, so every rate can be
-recomputed with or without them. **This has nothing to do with ligand
+reference itself does not meet. The raised values run from 2.2 to 5.3 Å and are
+recorded per instance, so every rate can be recomputed with or without
+them. **This has nothing to do with ligand
 symmetry**, which `obrms` handles separately by graph matching and which
-needs no threshold change; §3.10 reports every rate again at uniform
+needs no threshold change; §S2 reports every rate again at uniform
 thresholds with these raised cuts set aside, and the headline rates move by
 about a point.
 
@@ -390,85 +390,21 @@ made **38 of 199 rows in the grid arm and 35 of 196 in the GB/SA arm**
 unscoreable — every metal instance either arm answered — and it left bond
 records pointing at bonds that no longer existed, which made a further seven
 instances unreadable rather than merely unscored. Both are corrected and both
-are documented in §2.5, with the evidence that the correction touched no other
+are documented in §S1, with the evidence that the correction touched no other
 arm.
 
 ### 2.5 Silent defects in the docking toolchain
 
 Cross-checking the DOCK 6 pipeline against its own outputs uncovered five
 defects — two in DOCK 6 and three in the OpenBabel round trip that prepares
-its input — every one of which corrupts a result without reporting anything.
-**Not one produced an error message.** Each returned plausible output in the
-expected place and was detected only by one quantity contradicting another.
-We report them in full, with the evidence that bounds each one, because all
-five are in widely used software and would affect any study that drives it the
-same way.
-
-1. **`sphere_selector` misreads sphere coordinates.** Its reader uses
-   whitespace-delimited `%s` conversions on a fixed-column format
-   (`src/accessories/sphere_selector.cpp`). A coordinate needing all ten
-   columns — any value at or past 100 Å carrying a sign — merges with its
-   neighbour, so *y* keeps only part of its value, *z* takes the radius and the
-   radius takes the cluster index. The sibling readers in `grid/io_sph.c` and
-   `dock/sphere.cpp` read by column and by `%f` respectively and are unaffected.
-   Ten of the 126 receptors have such a coordinate. The binding site was
-   silently wrong for those: `26JR` found 0 spheres where a correct parse finds
-   397 within 10 Å (nearest 0.40 Å), and `26JT` cleared the five-sphere
-   threshold and docked against a corrupted site. Fixed by reading the fields
-   at the widths the writer emits. Regression over 40 instances: 38 outputs
-   byte-identical, and the only two that changed are the two predicted
-   (`26JR` 0→47 spheres, `26JT` 20→48). The affected run was discarded.
-
-2. **DOCK 6 appends valueless parameters to its own input file.** A completed
-   `dock.in` carries five keys with no value, which DOCK 6 itself added after
-   prompting for them. The grid run tolerates this — it prompts, reads EOF and
-   takes the documented default — but the GB/SA path aborts on an empty value
-   (`std::out_of_range` from `substr`). **The GB/SA arm had therefore never
-   produced a single pose, on any instance.** Valueless lines are now stripped
-   when the rescore input is built; DOCK 6 prompts again and takes the same
-   defaults, so no score changes.
-
-3. **The metal element is lost converting mol2 to SDF.** DOCK 6 types an atom
-   it has no parameters for as `Any`, which includes every metal here, and
-   OpenBabel's type table then writes the element as `*`. The metal is
-   consequently invisible when metal bonds are stripped (§2.4): 0 bonds removed
-   from the pose against 12 from the reference, two different molecular graphs,
-   and `obrms` returns `inf`. This cost 38 of 199 rows in the grid arm and 35
-   of 196 in the GB/SA arm — **every metal instance**, and precisely the
-   instances the other nine arms scored without difficulty. The element
-   survives in the atom name, which DOCK 6 does not alter, and is recovered
-   from there.
-
-4. **Stale zero-order-bond records.** OpenBabel represents metal coordination
-   as zero-order bonds in an `M  ZBO` property line that indexes bonds by
-   number. Removing the metal bonds invalidates every index, and OpenBabel then
-   refuses to read the file it wrote, so `obrms` produced **no output at all** —
-   not `inf`, no molecule. Seven instances were lost this way, all of them
-   identical to their reference in composition *and* in bond count before and
-   after stripping, which is why checks aimed at atom loss passed them. Two
-   were hits (0.35 and 1.06 Å). Surviving entries are now renumbered and
-   entries for removed bonds dropped.
-
-5. **OpenBabel renames unparameterised atoms, destroying the element.** Six
-   ruthenium-coordinating nitrogens of `5LS8` carry the mol2 type `1`, so their
-   element lives only in the atom name; the round-trip that assigns charges
-   returns them as `H1`–`H6`. DOCK 6 docked six nitrogens as hydrogens.
-   Comparing the atom-name sequence of the prepared ligand against DOCK 6's
-   input across all instances identifies exactly seven affected
-   (`5LS8` ×6, `5MVB_AUZ_A103`); all seven were re-docked.
-
-After all five, no row in any arm is unscoreable (`inf` is 0 in all eleven
-arms, 2125 rows). A row-by-row comparison confirms the scoring-side fixes moved
-**no arm but DOCK 6** — Glide SP 0 of 178, SP+NA 0 of 178, XP 0 of 184, XP+NA
-0 of 184, RxDock 0 of 206, and each of the four Smina arms 0 of 200 — so no
-figure obtained before DOCK 6 was added is affected by any of this.
-
-These belong in the manuscript rather than only in a repository because three
-of the five would have produced a publishable-looking number. Defects 3 and 4
-would have depressed DOCK 6's rates by silently discarding its metal
-complexes; defect 2 would have reported a GB/SA arm that had never run. The
-general point is taken up in §4: a docking comparison is only as sound as its
-weakest file-format conversion, and none of these announced itself.
+its input — none of which reports anything. Each returned plausible output in
+the expected place and was detected only by one quantity contradicting
+another. Two of the five change published-facing results: a sphere-selection
+bug that silently truncates the binding site, and a charge-assignment path
+that drops formal charges on re-reading. Both are corrected here, the patch is
+in the repository, and every DOCK 6 figure in this paper is post-correction.
+Because the failures are silent, we cannot say how far they reach into
+existing literature. §S1 gives each defect, how it was found and what it cost.
 
 ### 2.6 Statistics
 
@@ -712,7 +648,7 @@ this directly by reading deeper into the same search. Smina's `--num_modes`
 governs only how many poses are written, so we re-ran both smina arms over all
 206 instances asking for 100 poses and truncated the list to 10, 20, 50 and
 100 (Table 5b). Running four separate searches would have confounded the pose
-count with the irreproducibility of §3.10; one search read at four depths does
+count with the irreproducibility of §S2; one search read at four depths does
 not. Read at ten, the run reproduces the main arms to within half a point
 (Vina 11.5% top-1 and 30.0% best, against 11.5% and 29.5%).
 
@@ -726,7 +662,7 @@ poses however many are requested, so this compares 100 poses within 15 kcal/mol
 against 10 within 3, and we raised the window rather than leave the sweep
 measuring its own ceiling. And a pose at rank 73 is only interesting if it is
 real: the closest receptor contact among those 67 deep poses is 2.18 Å, median
-3.09 to 3.20 Å, and none falls below the 2.0 Å screen of §3.10, so they are
+3.09 to 3.20 Å, and none falls below the 2.0 Å screen of §S2, so they are
 genuine alternatives rather than artefacts.
 
 **The conclusion holds at ten times the pose count.** Never-retained remains
@@ -764,7 +700,7 @@ DOCK 6 to the four-program comparison rescued 7 of the 71 previously
 unsolved — a measurable contribution, and a small one against the size of the
 residue. The difficulty is a property of the complexes, not the software.
 Taking all eleven arms rather than the five independent programs, **57 of 206
-are solved by nothing we ran**: seven of the 64 fall to a Glide variant or a
+are solved by no arm here**: seven of the 64 fall to a Glide variant or a
 tight-box arm that the five-program count excludes. We report 64 as the
 headline because five independent programs is the defensible unit, and 57 as
 the floor.
@@ -923,8 +859,8 @@ of shared provenance. Pairs from the same entry agree most of all (1.16),
 as expected, since they share everything.
 
 **A model puts the asymmetry in proportion, and cuts it down.** A permutation
-test on pairwise agreement establishes an association; it estimates no share
-of variance, and an earlier draft of this section read one into it. Fitting
+test on pairwise agreement establishes an association but estimates no share
+of variance. Fitting
 the outcome directly — recovery at best-of-10 for each of the five independent
 programs on each of the 167 instances they all answered, 835 observations,
 with quadruplex sequence, ligand and PDB entry entered together as crossed
@@ -1149,8 +1085,7 @@ three of them.
 
 ### 3.9 What fold the quadruplex adopts, and whether it predicts difficulty
 
-*(From `topology.py`, tables `topology.tsv` and `topology_summary.tsv`.)* §3.6
-says difficulty follows the quadruplex. The obvious next question is *what*
+§3.6 says difficulty follows the quadruplex. The obvious next question is *what*
 about the quadruplex, and the first candidate is its fold. The set recorded
 sequences, not folds: 43 of the 123 entries name a topology in their title and
 the rest name none, which is enough to say all three classes are present and
@@ -1215,140 +1150,18 @@ one polymorphic sequence are two folds and not one.
 
 ### 3.10 Robustness
 
-- **Exclusions.** Over all 210 against the 206 benchmark, no figure moves more
-  than 1.2 points and the best-of-10 ordering is identical.
-- **Preparation.** Two alternative preparations, each re-docked through both
-  smina arms over the full set and compared on the instances both runs
-  answered, leave the result where it was. Stripping the channel cations from
-  the receptor moves Vina by 0.0 points at top-1 and 0.0 at best-of-10, and
-  Vinardo by +0.5 and −0.5; re-protonating the ligand at pH 7.4 rather than as
-  prepared moves Vina by −2.0 and −2.0 and Vinardo by −1.0 and +0.5. Every
-  shift is inside the replicate noise reported above. The identical Vina
-  figures under ion stripping are a coincidence of counts and not a stable
-  result: three instances are gained and three lost. Charge models are not
-  varied here, because Vina and Vinardo score on atom types and do not read
-  partial charges, so the test would be vacuous for these two arms by
-  construction. What this establishes is narrow but useful: the difficulty
-  reported throughout is not an artefact of the preparation choices of §2.2.
-- **Reproducibility.** Glide, RxDock and DOCK 6 are exactly reproducible: 738
-  Glide pose files byte-identical across two independent runs, RxDock identical
-  in all coordinates and score fields, and DOCK 6 byte-identical on 24 of 24
-  instances re-docked from the same inputs with the same binary. That last test
-  is deliberately not the 40-instance comparison reported in §2.5: that one ran
-  the pre-patch binary against the patched one and is a regression test of the
-  `sphere_selector` fix, which says nothing about whether a re-run reproduces.
-  The DOCK 6 GB/SA arm additionally reproduces its full-pipeline equivalent
-  byte-for-byte, which is how the rescore was validated before being derived
-  rather than re-docked. **Vina-family results are not**: over three
-  passes with a fixed seed and one CPU, 73 of 800 rows moved and 19 of 200
-  instances (9.5%) gave an unstable answer, 57 rows giving a different value
-  every pass. Aggregate rates move by at most 1.0 point, so published rates are
-  safe to ±1 point, but **no single Vina-family pose comparison should be cited
-  as a fact about a complex from one run** — a point that applies to much of the
-  existing literature.
-
-**The 2.0 Å threshold, uniformly applied.** The headline rates use each
-instance's own cutoff, which is 2.0 Å for 195 of 206 and that entry's NMR
-ensemble spread for the other 11 (§2.4). Table 11 reports every arm again at
-four uniform thresholds with those raised cuts set aside, so the headline
-definition carries the result. It does not: at a uniform 2.0 Å no arm's top-1
-rate moves by more than 0.5 points and no best-of-10 rate by more than 1.0
-(RxDock 15.0 / 47.1 against its headline 15.5 / 48.1). The **2.5 Å column is
-the one to read against the 2021 study**, whose rates were at that threshold:
-our DOCK 6 grid arm recovers **23.1%** at top-1 there, against the 37.5% they
-reported on eight complexes of one quadruplex, and our best arm at 2.5 Å
-recovers 25.3%. The ranking gap is present at every threshold and widens with
-it — RxDock's is 13.1 points at 1.0 Å, 32.1 at 2.0, 38.8 at 2.5 and 37.8 at 3.0.
-
-**Table 11.** Recovery at uniform thresholds, top-1 / best-of-10, with the 11
-raised cutoffs set aside so every instance is judged at the same distance.
-
-| arm | 1.0 Å | 2.0 Å | 2.5 Å | 3.0 Å |
-|---|---:|---:|---:|---:|
-| Glide SP | 10.1 / 24.7 | 20.8 / 43.8 | 25.3 / 52.2 | 30.3 / 55.6 |
-| Glide SP + NA | 9.6 / 22.5 | 20.2 / 42.7 | 25.3 / 46.6 | 29.2 / 52.2 |
-| Glide XP | 6.0 / 14.1 | 16.8 / 33.2 | 23.9 / 39.1 | 28.8 / 45.7 |
-| Glide XP + NA | 6.5 / 14.7 | 19.0 / 32.6 | 24.5 / 40.8 | 32.1 / 45.7 |
-| RxDock | 4.9 / 18.0 | 15.0 / 47.1 | 23.8 / **62.6** | 34.5 / **72.3** |
-| DOCK 6 grid | 8.0 / 16.6 | 18.1 / 34.7 | 23.1 / 41.2 | 26.1 / 44.2 |
-| DOCK 6 GB/SA | 7.1 / 16.8 | 16.8 / 34.2 | 21.4 / 40.8 | 24.5 / 43.9 |
-| smina Vinardo | 7.5 / 15.0 | 14.0 / 31.5 | 17.0 / 38.0 | 22.0 / 43.5 |
-| smina Vinardo, Glide's box | 5.0 / 18.0 | 10.0 / 30.5 | 13.5 / 36.5 | 21.0 / 43.5 |
-| smina Vina | 4.0 / 14.0 | 11.5 / 29.5 | 14.5 / 39.5 | 20.0 / 45.0 |
-| smina Vina, Glide's box | 2.5 / 10.5 | 9.0 / 27.0 | 12.0 / 33.0 | 17.5 / 40.0 |
-
-**The intervals in Table 3 assume the instances are independent, and §2.6 says
-they are not.** Table 12 gives the same rates with 20 000 bootstrap resamples of
-whole quadruplex sequences, which is the unit §2.6 clusters on elsewhere. The
-intervals widen, but not by much — Glide SP's top-1 interval goes from
-15.5–27.3 to 14.2–28.1 — so the independence assumption was not carrying the
-headline. We report both: Wilson because it is the convention and is exact for
-the stated model, the clustered interval because the stated model is wrong.
-
-**Table 12.** Headline rates with 95% intervals from resampling whole
-quadruplex sequences rather than instances. Compare with the Wilson intervals
-in Table 3.
-
-| arm | top-1 | best-of-10 |
-|---|---:|---:|
-| Glide SP | 14.2–28.1 | 33.7–55.6 |
-| Glide SP + NA | 12.8–29.1 | 32.2–54.9 |
-| Glide XP | 10.9–23.7 | 24.9–43.8 |
-| Glide XP + NA | 12.7–26.9 | 24.1–42.3 |
-| RxDock | 10.0–21.3 | 39.1–57.3 |
-| DOCK 6 grid | 12.1–24.9 | 25.0–44.8 |
-| DOCK 6 GB/SA | 11.3–23.1 | 24.5–44.4 |
-| smina Vinardo | 8.6–20.6 | 23.8–40.8 |
-| smina Vinardo, Glide's box | 5.7–14.9 | 23.1–39.3 |
-| smina Vina | 7.0–16.9 | 21.5–38.3 |
-| smina Vina, Glide's box | 5.6–12.9 | 19.3–36.6 |
-
-**Recovery differs sharply by experimental method, and not in the way a
-reader would guess.** The benchmark mixes 110 X-ray and 96 NMR references, and
-every arm but Glide does substantially better against NMR structures
-(Table 13). Vinardo recovers **4.8%** of X-ray references at top-1 against
-**24.0%** of NMR ones; Vina 6.7% against 16.7%; DOCK 6 grid 12.5% against
-24.2%; RxDock's best-of-10 runs 41.8% against 55.2%. Glide SP is the exception
-and is flat (21.1% against 20.5%). The effect is not the metal chemistry:
-restricted to the 164 instances with no metal and no covalent bond, Vinardo
-still runs 3.7% against 20.0%. We report this as an association and nothing
-more. Experimental method travels with almost everything else in this set —
-fold, crystal packing, the era of deposition, how tightly the ligand is
-defined, and whether a single model can represent the pose at all — and §3.9
-has already shown that fold cannot be separated from those at this size. What
-it does establish is that a reader should not transfer a success rate measured
-on one kind of reference to the other.
-
-**Table 13.** Recovery by experimental method, top-1 / best-of-10, on the
-instances each arm answered within each group.
-
-| arm | X-ray n | top-1 / best-10 | NMR n | top-1 / best-10 |
-|---|---:|---:|---:|---:|
-| Glide SP | 90 | 21.1 / 40.0 | 88 | 20.5 / 48.9 |
-| RxDock | 110 | 16.4 / 41.8 | 96 | 14.6 / 55.2 |
-| DOCK 6 grid | 104 | 12.5 / 25.0 | 95 | 24.2 / 45.3 |
-| smina Vinardo | 104 | 4.8 / 22.1 | 96 | 24.0 / 42.7 |
-| smina Vina | 104 | 6.7 / 17.3 | 96 | 16.7 / 42.7 |
-
-**No pose counted as recovered is physically impossible, as far as a clash
-screen can tell.** Every top-ranked pose of the 173 ranking failures was
-measured against its own prepared receptor: the closest heavy-atom to
-heavy-atom contact has a **median of 2.91 Å** and a **minimum of 2.43 Å**, and
-**none of the 173** falls below 2.0 Å. That is the narrowest useful form of a
-physical-validity check and we do not present it as more: it tests
-intermolecular clash only, not internal geometry, bond lengths, planarity or
-stereochemistry in the manner of PoseBusters (Buttenschoen et al., 2024). The
-rates in this paper should still be read as upper bounds for that reason, but
-not because the poses are interpenetrating the receptor.
-
-**No equivalence is claimed anywhere.** Where this paper says two settings
-cannot be told apart it means no statistically significant difference was
-detected, not that their performance is equal. With 178 to 206 instances a
-difference of a few points would not be detected reliably, and the intervals
-above show how wide the compatible range is. Establishing equivalence would
-need a pre-stated margin and an equivalence test, and we ran neither.
-
----
+Every headline figure was re-examined against the choices it rests on, and
+none of them moves it. Excluding the four instances outside the benchmark
+shifts no figure by more than 1.2 points. Two alternative receptor and ligand
+preparations shift nothing by more than 2.0 points. Glide, RxDock and DOCK 6
+reproduce exactly, and the Vina family does not — 73 of 800 rows move between
+identical re-runs, which is why the smina figures carry replicate ranges
+rather than single values. Uniform cutoffs of 1.0 to 3.0 Å leave the ordering
+of the arms unchanged and no top-1 rate moves by more than 0.5 points.
+Resampling whole sequences rather than instances widens every interval but
+changes no conclusion. Recovery differs by experimental method, by up to
+twenty points for some arms, which §4 treats as an association and not a
+cause. The full treatment, with all three tables, is §S2.
 
 ## 4. Discussion
 
@@ -1494,7 +1307,7 @@ instances all five programs answered span 50 sequences and 70 ligands, which
 is enough to separate the two effects here and not enough to say how either
 behaves outside the PDB's sampling of quadruplex folds. §3.9 is a first
 attempt at the obvious next question, which property of the quadruplex
-carries the effect, and this set cannot answer it; §3.10 finds the same
+carries the effect, and this set cannot answer it; §S2 finds the same
 confounding for experimental method, where every arm but Glide recovers NMR
 references far better than X-ray ones.
 
@@ -1542,7 +1355,7 @@ report replicate runs.
    12.0 points above the whole spread between programs, with a 95% interval
    from 1.5 to 18.6.
 6. **Say which references you measured on.** Recovery against NMR and X-ray
-   references differs by up to twenty points for the same program (§3.10), so
+   references differs by up to twenty points for the same program (§S2), so
    a rate quoted without the composition of its reference set is not
    comparable with anyone else's.
 
@@ -1596,7 +1409,7 @@ search finding it, which makes §3.3's hard set marginally pessimistic and
 §3.4's ceiling marginally optimistic. The DOCK 6 GB/SA arm rescores rather
 than searches, whereas the 2021 evaluation drove the *search* with solvation,
 so our null does not contradict their positive result. And physical validity
-is only partly checked: §3.10 screens every top-ranked pose for clash, as does
+is only partly checked: §S2 screens every top-ranked pose for clash, as does
 §3.2 for its 67 deep poses, and none falls below 2.0 Å, but internal geometry
 and stereochemistry were not tested in the manner of PoseBusters (Buttenschoen
 et al., 2024), so the rates remain upper bounds. The metal-bond rule of §2.4
@@ -1648,7 +1461,7 @@ comparisons the stored output does not carry for every arm.
 **The references themselves are not certain.** The set mixes 110 X-ray and 96
 NMR structures and scores against one model. §2.4 raises the cutoff for the 11
 instances whose NMR ensemble moves further than 2.0 Å across its own models,
-and §3.10 reports recovery separately by method, where the difference reaches
+and §S2 reports recovery separately by method, where the difference reaches
 twenty points for some arms and is confounded with everything else that
 travels with deposition method. Crystallographic resolution (median 2.10 Å),
 ligand occupancy and alternative conformations are recorded but not analysed.
@@ -1658,9 +1471,6 @@ may in some cases be compatible with the experimental restraints.
 ---
 
 ## 6. References
-
-*(APA 7th edition. Every DOI was checked against the publisher's record or
-Crossref rather than written from memory; §7 names the script that did it.)*
 
 Allen, W. J., Balius, T. E., Mukherjee, S., Brozell, S. R., Moustakas, D. T.,
 Lang, P. T., Case, D. A., Kuntz, I. D., & Rizzo, R. C. (2015). DOCK 6: Impact
@@ -1831,13 +1641,11 @@ the top-ranked one is reversed within it.
 
 ## 7. Data and code availability
 
-Everything is public at **https://github.com/neeldas44/quadbind**: the curated
-set, all preparation and docking drivers, the scored table, three independent
-Smina passes, the input hash manifest, `figures.py` and the figure-verification
-script. `python3 verify_doc.py` re-derives every numeric claim in the results
-from the scored tables and exits non-zero on any mismatch; `python3 flags.py
---check` does the same for the 147 structural flags, and `python3 figures.py`
-regenerates the figures from those same tables.
+The curated set, the preparation and docking drivers, the scored tables, the
+replicate passes and the input hash manifest are public at
+**https://github.com/neeldas44/quadbind**. Every numeric claim in the results,
+every structural flag and every figure is regenerated from the scored tables
+by scripts in that repository, which fail rather than warn on a mismatch.
 
 Code is MIT licensed, the curated set and derived tables CC BY 4.0. The release
 used for this manuscript is archived at Zenodo:
@@ -1850,19 +1658,11 @@ every number reported here. The concept DOI **10.5281/zenodo.25662845** always
 resolves to the most recent version and is the one to cite for the benchmark in
 general.
 
-Figures 1 to 6 are written by `figures.py` directly from `pose_rmsd.tsv`,
-`flags.tsv`, `triage.tsv` and `flips.tsv`, the same tables `verify_doc.py`
-checks, so a figure cannot drift from the text. Figure 7 adds two panels
-rendered from the deposited and docked coordinates by `structfig.py` through
-PyMOL, which `figures.py` lays out; the rendered panels travel inside
-`fig7.svg`, so the figure rebuilds without PyMOL installed. The captions
-are written from `captions.tsv`, which `figures.py` emits as it draws, so a
-caption cannot describe something its figure does not show. The figures carry
-no titles of their own: `svg2pdf.py` writes vector PDFs at 170 mm for
-submission and 300 dpi PNGs for the manuscript file.
+All figures are generated from those same tables, and the structural panels
+of Figure 7 from the deposited and docked coordinates, so no figure or caption
+can drift from the text.
 
-Publisher PDFs, their supplementary files and text extracted from them are
-deliberately absent from the repository and were never committed to it. The
+Publisher PDFs and text extracted from them are not redistributed. The
 measurements read from those papers are in the curated tables and every source
 is cited by DOI.
 

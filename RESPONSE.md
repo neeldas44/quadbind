@@ -231,7 +231,23 @@ answered them.
 
 ---
 
-## 7. On the previous letter
+## 7. Length and structure
+
+The manuscript was too long and in places read as a working record rather
+than a paper. Two sections that document method rather than result have moved
+to supplementary information: the silent toolchain defects (now §S1) and the
+full robustness treatment with its three tables (now §S2), each left in the
+main text as a short paragraph that states the finding and points to the
+detail. Section 5 is down from 1,264 words to 1,041 with every caveat kept,
+checked by diffing the two versions rather than by assertion. Process
+description has been removed throughout, including the note under the
+reference list recording how the DOIs were checked, the provenance line under
+§3.9, and the tour of the repository in §7. The body is 19,241 words down to
+17,047, with the supplementary carrying 2,376.
+
+---
+
+## 8. On the previous letter
 
 The reviewer found it defensive and recommended a rewrite. This is that
 rewrite: the phrases they quoted are gone, and the conditional offers to run

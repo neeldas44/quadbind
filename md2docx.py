@@ -42,6 +42,8 @@ import zipfile
 
 SRC, OUT = "PAPER.md", "QuadBind.docx"
 READING = "QuadBind-reading.docx"
+SUPP_SRC = "SUPPLEMENTARY.md"
+SUPP_OUT = "QuadBind-supplementary.docx"
 NS = ('xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
       'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
       'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" '
@@ -125,8 +127,14 @@ def esc(t):
 # ---------------------------------------------------------------- markdown --
 
 def strip_editorial(md):
-    """Drop the author's notes; return (body, what_was_dropped)."""
+    """Drop the author's notes; return (body, what_was_dropped).
+
+    The supplementary has no Abstract and no author notes, so there is
+    nothing in front of its first heading to drop.
+    """
     dropped = []
+    if "\n## Abstract" not in md:
+        return md, dropped
     i = md.index("\n## Abstract")
     head, body = md[:i], md[i:]
     title = head.split("\n", 1)[0]
@@ -424,6 +432,9 @@ def _selftest():
     # headings
     assert 'w:val="Heading2"' in convert("## X")[0]
     # editorial matter really is removed
+    # a document with no Abstract (the supplementary) passes through whole
+    _s = "# Supplementary\n\n## S1. Thing\n\nbody\n"
+    assert strip_editorial(_s) == (_s, []), strip_editorial(_s)
     b, d = strip_editorial("# T\n\nnote\n\n## Abstract\n\nreal\n\n## Writing notes, x\n\nz\n")
     assert "note" not in b and "z" not in b and "real" in b and "# T" in b, b
     assert len(d) == 2, d
@@ -459,8 +470,13 @@ if __name__ == "__main__":
         _selftest()
         raise SystemExit
     _selftest()
-    for name, reading in ((OUT, False), (READING, True)):
-        out, n, dropped = build(out=name, reading=reading)
+    for src, name, reading in ((SRC, OUT, False),
+                               (SRC, READING, True),
+                               (SUPP_SRC, SUPP_OUT, False)):
+        if not os.path.exists(src):
+            print("  skipped %s: %s is not there" % (name, src))
+            continue
+        out, n, dropped = build(src=src, out=name, reading=reading)
         print("  wrote %s: %d blocks" % (out, n))
         for d in dropped:
             print("  dropped: %s" % d)

@@ -25,6 +25,7 @@ Dickerhoff et al. (*Int. J. Mol. Sci.* **2021**, 22, 10801).
 | | |
 |---|---|
 | `PAPER.md` | the manuscript |
+| `SUPPLEMENTARY.md` | Supplementary information: S1 the silent toolchain defects, S2 the full robustness treatment with Tables S1-S3. Built to `QuadBind-supplementary.docx` by the same script, and read by `verify_doc.py` together with `PAPER.md` so a check does not lapse when text moves between them. |
 | `RESULTS.md` | every result in full, including those that did not reach the paper |
 | `pose_rmsd.tsv` | the scored table: 2125 rows, eleven arms |
 | `flags.tsv` | 147 pre-specified structural flags |
