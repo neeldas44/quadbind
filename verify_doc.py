@@ -492,6 +492,212 @@ def run(c):
     c.text("gbsa rescore mean shift", "top-1 RMSD was +%.3f" % (_d / len(_both)))
     c.text("gbsa rescore p", "the %d pairs that moved an exact binomial test gives p = %.3f" % (_mv, _p))
 
+    # ---- figures the paper states and nothing derived (found by auditing
+    # every number in the body against every check's expected value, after the
+    # GB/SA rescore figures turned out to be stated and derived nowhere). The
+    # discordant pairs and p-values of 3.1 are the paper's core statistical
+    # claims and were among them.
+    def _pair(a, b, col):
+        A = {r["instance"]: r for r in arms[a]}
+        B = {r["instance"]: r for r in arms[b]}
+        bo = sorted(set(A) & set(B))
+        x = sum(1 for i in bo if A[i][col] == "1" and B[i][col] != "1")
+        y = sum(1 for i in bo if B[i][col] == "1" and A[i][col] != "1")
+        return x, y, binom(min(x, y), x + y)
+
+    for label, arm, fmt in (
+            ("SP+NA", "sp_na", "SP+NA (%d:%d, p = %.3f)"),
+            ("XP", "xp", "XP (%d:%d,\np = %.3f)"),
+            ("XP+NA", "xp_na", "XP+NA (%d:%d, p = %.3f)"),
+            ("RxDock", "default", "RxDock (%d:%d, p = %.3f)"),
+            ("Vinardo", "vinardo", "Vinardo (%d:%d, p = %.3f)")):
+        x, y, p = _pair("sp", arm, "hit_top1")
+        c.text("3.1 top-1 vs " + label, fmt % (x, y, p))
+    _d1 = _pair("sp", "d6_eem", "hit_top1")
+    _d2 = _pair("sp", "d6_gbsa", "hit_top1")
+    c.text("3.1 top-1 vs both DOCK 6 arms",
+           "arms (%d:%d, p = %.3f; %d:%d, p = %.3f)"
+           % (_d1[0], _d1[1], _d1[2], _d2[0], _d2[1], _d2[2]))
+    for what, a, b, fmt in (
+            ("3.1 best SP vs RxDock", "sp", "default", "SP against RxDock %d:%d, p = %.4f"),
+            ("3.1 best SP vs SP+NA", "sp", "sp_na", "SP against SP+NA %d:%d, p = %.4f"),
+            ("3.1 best RxDock vs DOCK 6", "default", "d6_eem", "DOCK 6 %d:%d, p = %.4f"),
+            ("3.1 best SP vs DOCK 6", "sp", "d6_eem", "(%d:%d, p = %.3f) does not survive"),
+            ("3.1 best SP vs XP", "sp", "xp", "(%d:%d, p = %.3f)")):
+        x, y, p = _pair(a, b, "hit_best")
+        c.text(what, fmt % (x, y, p))
+    c.text("3.1 NA mode changes nothing",
+           "(SP vs SP+NA p = %.3f; XP vs XP+NA p = %.3f)"
+           % (_pair("sp", "sp_na", "hit_best")[2], _pair("xp", "xp_na", "hit_best")[2]))
+
+    # 3.2 conversion of retained correct poses into a first-ranked one
+    def _conv(a):
+        t = sum(r["hit_top1"] == "1" for r in arms[a])
+        b = sum(r["hit_best"] == "1" for r in arms[a])
+        return t, b, 100.0 * t / b
+    _sp, _rx, _d6 = _conv("sp"), _conv("default"), _conv("d6_eem")
+    c.text("3.2 conversion SP and RxDock",
+           "Glide SP ranks %.1f%%, RxDock %.1f%%." % (_sp[2], _rx[2]))
+    c.text("3.2 RxDock finds and ranks",
+           "RxDock finds a correct pose for %d of %d" % (_rx[1], len(arms["default"])))
+    c.text("3.2 RxDock puts first", "instances and puts it first for %d" % _rx[0])
+    c.text("3.2 DOCK 6 converts best",
+           "%.1f%% of its correct poses first, above Glide SP's %.1f%%" % (_d6[2], _sp[2]))
+    c.text("3.2 DOCK 6 best-of-10 against RxDock",
+           "(best-of-10 %.1f%% against RxDock's %.1f%%)"
+           % (100.0 * _d6[1] / len(arms["d6_eem"]), 100.0 * _rx[1] / len(arms["default"])))
+
+    # 3.3 / 3.4 the hard set and the union, on the five independent programs
+    _five = ["sp", "default", "vina", "vinardo", "d6_eem"]
+    _ans = {a: {r["instance"] for r in arms[a]} for a in _five}
+    _bst = {a: {r["instance"] for r in arms[a] if r["hit_best"] == "1"} for a in _five}
+    _top = {a: {r["instance"] for r in arms[a] if r["hit_top1"] == "1"} for a in _five}
+    _all = {r["instance"] for r in rs}
+    _com = set.intersection(*_ans.values())
+    _solv = set().union(*_bst.values())
+    c.text("3.3 unsolved on the common subset",
+           "the figure is %d (%.1f%%)" % (len(_com - _solv),
+                                          100.0 * len(_com - _solv) / len(_com)))
+    c.text("3.3 solved by all five",
+           "only %d (%.1f%%) by all five" % (len(set.intersection(*_bst.values())),
+                                             100.0 * len(set.intersection(*_bst.values())) / len(_all)))
+    _u4 = set().union(*[_bst[a] for a in ("sp", "default", "vina", "vinardo")])
+    c.either("3.3 DOCK 6 rescues",
+             ["rescued %d of the %d previously" % (len((_all - _u4) & _bst["d6_eem"]), len(_all - _u4)),
+              "rescued %d of the %d that had" % (len((_all - _u4) & _bst["d6_eem"]), len(_all - _u4))])
+    _un = set().union(*_top.values()) & _com
+    _maj = sum(1 for i in _com if sum(i in _top[a] for a in _five) >= 3
+               and all(i in _ans[a] for a in _five))
+    c.text("3.4 union and best single",
+           "for **%.1f%%** against **%.1f%%** for the best single program"
+           % (100.0 * len(_un) / len(_com),
+              max(100.0 * len(_top[a] & _com) / len(_com) for a in _five)))
+    _u4c = set().union(*[_top[a] for a in ("sp", "default", "vina", "vinardo")]) & _com
+    # Both unions on the SAME 167. The paper had 39.3% here, which is the
+    # four-program union over the 173 instances those four answered -- a
+    # comparison whose denominator moved with its numerator.
+    c.text("3.4 fifth program widened the prize",
+           "(%.1f%% to %.1f%% on the same %d instances)"
+           % (100.0 * len(_u4c) / len(_com), 100.0 * len(_un) / len(_com), len(_com)))
+
+    # 3.6 the paired difficulty design. Group means, pair counts and the
+    # permutation p-values were all stated and none derived.
+    import figures as _fg
+    _by = _fg.load()
+    _grp, _pseq, _plig, _gap, _pgap = _fg.difficulty_pairs(_by)
+    # groups is [(label, mean, n), ...] in the order entry / sequence / ligand
+    # / unrelated.
+    _m = {k: (mu, n) for k, (_lbl, mu, n) in
+          zip(("entry", "sequence", "ligand", "unrelated"),
+              [(g[0], g[1], g[2]) for g in _grp])}
+    c.text("3.6 group means",
+           "(%.2f for same-ligand pairs against %.2f for" % (_m["ligand"][0], _m["sequence"][0]))
+    c.text("3.6 same-entry mean", "same entry agree most of all (%.2f)" % _m["entry"][0])
+    c.text("3.6 sequence p", "with the design held fixed, p = %.4f)" % _pseq)
+    c.text("3.6 sequence effect is the stronger",
+           "the sequence effect itself is far stronger (p = %.4f)" % _pseq)
+    c.text("3.6 ligand pair count", "its ligand null rested on %d pairs." % _m["ligand"][1])
+    c.text("3.6 same-quadruplex pairs", "%d same-quadruplex pairs" % _m["sequence"][1])
+    c.text("3.6 same-ligand pairs", "against %d same-ligand pairs" % _m["ligand"][1])
+
+    # 3.10 reproducibility and the uniform-threshold bound, from replicates/
+    # Only the four smina arms are stochastic; Glide/RxDock/DOCK 6 are not in
+    # this count. A row counts as moved when EITHER rmsd column differs across
+    # the three passes -- a pose can change while the top-1 distance does not.
+    # Scoring top1_rmsd alone gives 70 and 52, which is what RESULTS.md's
+    # narrower sentence reports; the paper's 73 and 57 are the either-column
+    # figures, and conflating the two is how a plausible wrong number gets in.
+    _SM = ("vina", "vina_tight", "vinardo", "vinardo_tight")
+    _reps = [{(r["instance"], r["arm"]): r for r in rows(p) if r["arm"] in _SM}
+             for p in PASSES]
+    _keys = sorted(set(_reps[0]) & set(_reps[1]) & set(_reps[2]))
+    _val = lambda d, k: (d[k]["top1_rmsd"], d[k]["best_rmsd"])
+    _moved = [k for k in _keys if len({_val(d, k) for d in _reps}) > 1]
+    _every = [k for k in _keys if len({_val(d, k) for d in _reps}) == 3]
+    _vinst = sorted({k[0] for k in _keys})
+    _unst = sorted({k[0] for k in _moved})
+    c.text("3.10 vina rows and instances",
+           "%d of %d rows moved and %d of %d" % (len(_moved), len(_keys),
+                                                 len(_unst), len(_vinst)))
+    c.text("3.10 unstable share", "instances (%.1f%%) gave an unstable answer"
+           % (100.0 * len(_unst) / len(_vinst)))
+    c.text("3.10 rows differing every pass",
+           "%d rows giving a different value" % len(_every))
+    _cut = {r["instance"]: r["rmsd_cut"] for r in rs}
+    _at2 = sum(1 for v in _cut.values() if abs(float(v) - 2.0) < 1e-9)
+    c.text("3.10 instances at the default cutoff",
+           "which is 2.0 \u00c5 for %d of %d" % (_at2, len(_cut)))
+    _d6top = 100.0 * sum(r["hit_top1"] == "1" for r in arms["d6_eem"]) / len(arms["d6_eem"])
+    c.text("4 DOCK 6 top-1 against the 2021 study",
+           "top-1 against our %.1f%% and lands mid-table" % _d6top)
+
+    # 3.8 the enrichment and the clustering unit, and 3.9's instance-level
+    # p-value -- the one the section reports in order to reject it.
+    _fs = {}
+    with open("flips_summary.tsv", encoding="utf-8") as fh:
+        next(fh)
+        for line in fh:
+            k, val = line.rstrip("\n").split("\t")
+            _fs[k] = val
+    c.text("3.8 enrichment over the pool",
+           "enrichment of about %.1f-fold" % (float(_fs["share_pct"]) / float(_fs["pool_pct"])))
+    c.text("3.8 distinct complexes", "**%s distinct ones**" % _fs["complexes"])
+    c.text("3.8 arms per complex", "%.1f arms apiece"
+           % (int(_fs["n"]) / int(_fs["complexes"])))
+    c.text("3.8 naive p once the correct pose is removed",
+           "to %.3f, clustering by complex" % float(_fs["naive_p_adj"]))
+    _ts = {}
+    with open("topology_summary.tsv", encoding="utf-8") as fh:
+        next(fh)
+        for line in fh:
+            k, val = line.rstrip("\n").split("\t")
+            _ts[k] = val
+    c.text("3.9 instance-level p, the one rejected",
+           "across instances gives p = %.3f" % float(_ts["spread_p_instance"]))
+
+    # 2.4 the raised cutoffs, and the composition figures of 2.1. Each was
+    # stated once and derived nowhere.
+    _cuts = sorted({float(r["rmsd_cut"]) for r in rs} - {2.0})
+    if _cuts:
+        c.text("2.4 range of raised cutoffs",
+               "run from %.1f to %.1f \u00c5" % (_cuts[0], _cuts[-1]))
+        c.text("2.4 how many are raised",
+               "For %d" % sum(1 for r in arms["default"]
+                              if abs(float(r["rmsd_cut"]) - 2.0) > 1e-9))
+    _ents = {r["instance"].split("_")[0] for r in rs}
+    _ligs = {r["instance"].split("_")[1] for r in rs}
+    # 126 entries / 210 instances is the set BEFORE the four exclusions and is
+    # not in the scored table; what is derivable is what the benchmark became.
+    c.text("2.1 the scored benchmark",
+           "**%d instances / %d\nentries / %d distinct ligands**"
+           % (len(rs) and len({r["instance"] for r in rs}), len(_ents), len(_ligs)))
+    c.either("abstract entries and ligands",
+             ["from %d PDB\nentries, %d sequences and %d ligands"
+              % (len(_ents), len({tuple(sorted(x)) for x in
+                                  __import__("figures").sequences().values()}), len(_ligs)),
+              "%d PDB\nentries" % len(_ents)])
+
+    # 3.2's prose restates Table 5's decomposition in points of benchmark, and
+    # 3.1's restates Table 4's all-206 column. Both were unchecked in prose.
+    def _dec(a):
+        n = len(arms[a])
+        t = sum(r["hit_top1"] == "1" for r in arms[a])
+        b = sum(r["hit_best"] == "1" for r in arms[a])
+        return 100.0 * t / n, 100.0 * (b - t) / n, 100.0 * (n - b) / n
+    _rxd, _spd = _dec("default"), _dec("sp")
+    c.text("3.2 RxDock points lost to ranking",
+           "it **discards %.1f points of benchmark" % _rxd[1])
+    c.text("3.2 Glide SP points lost to ranking",
+           "discards %.1f points the same way" % _spd[1])
+    c.text("3.2 RxDock ranking and retention loss",
+           "loses %.1f points to ranking and %.1f points to never having retained a"
+           % (_rxd[1], _rxd[2]))
+    _n206 = {r["instance"] for r in rs}
+    _sp206 = 100.0 * sum(r["hit_best"] == "1" for r in arms["sp"]) / len(_n206)
+    _rx206 = 100.0 * sum(r["hit_best"] == "1" for r in arms["default"]) / len(_n206)
+    c.text("3.1 all-206 best-of-10 leaders",
+           "performer at %.1f%% against Glide SP's %.1f%%**" % (_rx206, _sp206))
+
     # Count the BODY only: the abstract repeats p-values from the text, and
     # what multiplicity turns on is how many comparisons were made, not how
     # many times a number is printed.
@@ -972,6 +1178,21 @@ def run(c):
         "Glide/RxDock byte identity -- `replicate_compare.py bytes` regenerates it",
         "the per-instance RMSDs themselves; only hit counts and rates are checked",
         "every narrative claim that is not a number",
+        # Named after auditing every number in PAPER.md's body against every
+        # check's expected value. These are the figures that audit left: each
+        # is stated once and cannot be re-derived from the scored tables.
+        "figures from outside this work: the 2021 study's own rates, G4LDB's"
+        " 3099 ligands, the 320-entry PDB query and its 17 December 2026 date",
+        "the pre-exclusion set, 126 entries / 210 instances: pose_rmsd.tsv"
+        " holds only what survived, 123 / 206",
+        "superseded figures kept for comparison: the 17:6 metal-bond test under"
+        " the earlier rule, and RESULTS.md's narrower 70-of-800 replicate count",
+        "the exemplar's geometry in the Figure 6 caption (0.29 and 1.60 A) --"
+        " `python3 structfig.py` regenerates it from the coordinates",
+        "the receptor-contact gap of 2.1 (1.30-3.38 A against 5.07-6.30 A):"
+        " measured from the prepared receptors, not from a scored table",
+        "configuration rather than result: replicate counts, seeds, DOCK 6's"
+        " grid spacing and GB parameters, the 2.0 A default cutoff",
     ]
 
 

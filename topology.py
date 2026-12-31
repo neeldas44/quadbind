@@ -341,7 +341,14 @@ if __name__ == "__main__":
               % (obs, p))
         print("  (%d permutations of the class labels over %d quadruplex "
               "sequences)" % (REPS, nunits))
-        PERM[:] = [obs, p, nunits]
+        # The same test with each INSTANCE as its own unit. The paper quotes
+        # it only to reject it -- every instance of one sequence shares a fold
+        # by construction -- so it has to be derived, not remembered.
+        flat_units = {t: [[x] for cl in known[t] for x in cl] for t in known}
+        _, p_inst = perm_class(flat_units)
+        print("  (as instances rather than sequences: p = %.3f -- the wrong "
+              "unit, reported only to be rejected)" % p_inst)
+        PERM[:] = [obs, p, nunits, p_inst]
     # A summary table, so verify_doc can check the paper against the same
     # numbers without importing numpy, exactly as flips.py does for figure 7.
     import re as _re
@@ -382,7 +389,8 @@ if __name__ == "__main__":
                   "%.2f" % np.mean(groups[t]) if groups[t] else "")]
     if PERM:
         flat += [("spread", "%.2f" % PERM[0]), ("spread_p", "%.3f" % PERM[1]),
-                 ("spread_clusters", PERM[2])]
+                 ("spread_clusters", PERM[2]),
+                 ("spread_p_instance", "%.3f" % PERM[3])]
     with io.open(SUMMARY, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("key\tvalue\n")
         for k, v in flat:

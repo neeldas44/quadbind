@@ -109,9 +109,12 @@ answer for a structure that will not support the measurement.
 
 Parallel structures appear much the hardest (mean difficulty 1.80 of 5 against
 hybrid's 3.17), a spread of 1.37 programs. **We report this as not
-established.** Permuting class labels across instances gives p = 0.017, but
+established.** Permuting class labels across instances gives p = 0.023, but
 every instance of one sequence shares a fold by construction; permuting across
-the 31 distinct quadruplex sequences gives **p = 0.134**. With three classes
+the 31 distinct quadruplex sequences gives **p = 0.134**. Both p-values are
+now re-derived by `verify_doc.py` rather than quoted, which is how we found
+that the instance-level figure had gone stale at 0.017 after the classifier
+guards changed which entries resolve. With three classes
 over 31 sequences and 38 of 67 entries parallel, fold is confounded with
 crystal form and ligand chemotype here. The annotation is released so a larger
 set can answer the question.
@@ -301,3 +304,53 @@ receptor-preparation sensitivity, a physical-validity filter, and recovery
 reported by experimental method. We did not split the release into Core and Challenge tiers,
 and we did not broaden the literature review. We would undertake any of these
 if the editor considers them necessary for acceptance.
+
+---
+
+## A further audit, and what it found
+
+The reviewer's comment 12 concerned how significance is reported. Acting on it
+led us to ask a different question about the same material: not whether each
+number is correctly computed, but whether anything re-derives it at all.
+
+`verify_doc.py` re-derives figures from the scored tables and fails the build
+on any mismatch. We audited it against itself — every number in the body of
+the manuscript, checked against every value any check derives — and found 153
+figures that no check reproduced. Most were properly outside its reach: the
+2021 study's own rates, the PDB query, program configuration. Four were not,
+and they mattered.
+
+**The GB/SA rescore result** (34 top-1 hits falling to 33 of 196, 51 poses
+closer and 64 further, mean shift +0.170 Å, p = 0.263) was stated in §4 and
+derived nowhere. We discovered this while shortening the discussion: replacing
+it with a pointer to §3.5 removed the sole evidence for a stated conclusion,
+and no check objected. It is restored and now derived from the two DOCK 6
+arms.
+
+**The topology p-value for the wrong clustering unit** was stale. §3.9 quotes
+the instance-level permutation result in order to reject it in favour of the
+sequence-level one; that figure had been computed before the two classifier
+guards were added and still read 0.017. Re-derived, it is **0.023**. The
+argument is unaffected — 0.023 against 0.134 makes the same point — but the
+number was wrong.
+
+**The consensus comparison in §3.4 moved its denominator.** "Adding a fifth
+program widened the prize (39.3% to 44.3%)" compared the four-program union
+over the 173 instances those four answered against the five-program union over
+the 167 all five answered. On a fixed denominator the figures are **40.7% to
+44.3%**, a widening of 3.6 points rather than 5.0. This is the same error the
+reviewer identified in comment 3, in a place neither of us had looked.
+
+**Three figures in §3.1 and §3.2** — the discordant pairs and p-values behind
+"eight settings cannot be told apart", the conversion rates, and the points
+lost to ranking — were stated in prose and checked only where they also
+appeared in a table.
+
+`verify_doc.py` now runs **304 checks**, up from 231 at the start of this
+revision. Everything it still cannot reach is named in its own output rather
+than left implicit, including the four categories that audit identified as
+genuinely underivable.
+
+We report this because it bears on how much weight the reviewer should place
+on the rest. The checks are why three of these were caught; the fourth was
+caught only because we went looking for what the checks do not cover.

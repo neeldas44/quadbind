@@ -694,7 +694,8 @@ On the 167 instances all five answered, the union of their top poses is correct
 for **44.3%** against **22.2%** for the best single program. A 3-of-5 majority
 is correct for **13.2%** — far worse than Glide SP alone, because the programs
 agree mainly when they are all wrong. Adding a fifth program widened the prize
-(39.3% to 44.3%) without making it any easier to claim. The union is an oracle,
+(40.7% to 44.3% on the same 167 instances) without making it any easier to
+claim. The union is an oracle,
 reported as the size of the prize and as an explicit negative result on naive
 consensus.
 
@@ -1026,7 +1027,7 @@ number of those five recovering a correct pose.
 **The apparent effect does not survive the right clustering, and we report it
 as not established.** Parallel structures look much the hardest and hybrids
 much the easiest — a spread of 1.37 programs out of five between the class
-means. Permuting the class labels across instances gives p = 0.017, and that
+means. Permuting the class labels across instances gives p = 0.023, and that
 number is wrong: every instance of one quadruplex sequence shares a fold by
 construction, so permuting instances counts a shared fold as independent
 evidence. Permuting the labels across the **31 distinct quadruplex sequences**
