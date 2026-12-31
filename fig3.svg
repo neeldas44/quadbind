@@ -1,50 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="578" height="378" viewBox="0 0 578 378">
+<svg xmlns="http://www.w3.org/2000/svg" width="578" height="294" viewBox="0 0 578 294">
 <rect width="100%" height="100%" fill="#ffffff"/>
-<g transform="translate(0,-70.00)">
-<text x="140.00" y="90.00" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="end" fill="#1a1a1a" font-weight="normal">Glide SP</text>
-<rect x="150.00" y="78.00" width="317.58" height="10.00" fill="#2b4a7d"><title>clean 53.2% (n=124)</title></rect>
-<rect x="150.00" y="90.00" width="143.64" height="10.00" fill="#b8c4d9"><title>flagged 24.1% (n=54)</title></rect>
-<text x="473.58" y="94.00" font-family="Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" fill="#555" font-weight="normal">53 / 24</text>
-<text x="140.00" y="124.00" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="end" fill="#1a1a1a" font-weight="normal">Glide SP+NA</text>
-<rect x="150.00" y="112.00" width="312.77" height="10.00" fill="#2b4a7d"><title>clean 52.4% (n=124)</title></rect>
-<rect x="150.00" y="124.00" width="132.59" height="10.00" fill="#b8c4d9"><title>flagged 22.2% (n=54)</title></rect>
-<text x="468.77" y="128.00" font-family="Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" fill="#555" font-weight="normal">52 / 22</text>
-<text x="140.00" y="158.00" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="end" fill="#1a1a1a" font-weight="normal">RxDock</text>
-<rect x="150.00" y="146.00" width="292.07" height="10.00" fill="#2b4a7d"><title>clean 49.0% (n=143)</title></rect>
-<rect x="150.00" y="158.00" width="274.66" height="10.00" fill="#b8c4d9"><title>flagged 46.0% (n=63)</title></rect>
-<text x="448.07" y="162.00" font-family="Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" fill="#555" font-weight="normal">49 / 46</text>
-<text x="140.00" y="192.00" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="end" fill="#1a1a1a" font-weight="normal">Glide XP</text>
-<rect x="150.00" y="180.00" width="222.02" height="10.00" fill="#2b4a7d"><title>clean 37.2% (n=129)</title></rect>
-<rect x="150.00" y="192.00" width="151.88" height="10.00" fill="#b8c4d9"><title>flagged 25.5% (n=55)</title></rect>
-<text x="378.02" y="196.00" font-family="Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" fill="#555" font-weight="normal">37 / 25</text>
-<text x="140.00" y="226.00" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="end" fill="#1a1a1a" font-weight="normal">Glide XP+NA</text>
-<rect x="150.00" y="214.00" width="212.76" height="10.00" fill="#2b4a7d"><title>clean 35.7% (n=129)</title></rect>
-<rect x="150.00" y="226.00" width="151.88" height="10.00" fill="#b8c4d9"><title>flagged 25.5% (n=55)</title></rect>
-<text x="368.76" y="230.00" font-family="Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" fill="#555" font-weight="normal">36 / 25</text>
-<text x="140.00" y="260.00" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="end" fill="#1a1a1a" font-weight="normal">DOCK 6 grid</text>
-<rect x="150.00" y="248.00" width="205.89" height="10.00" fill="#2b4a7d"><title>clean 34.5% (n=142)</title></rect>
-<rect x="150.00" y="260.00" width="209.36" height="10.00" fill="#b8c4d9"><title>flagged 35.1% (n=57)</title></rect>
-<text x="365.36" y="264.00" font-family="Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" fill="#555" font-weight="normal">35 / 35</text>
-<text x="140.00" y="294.00" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="end" fill="#1a1a1a" font-weight="normal">DOCK 6 GB/SA</text>
-<rect x="150.00" y="282.00" width="205.89" height="10.00" fill="#2b4a7d"><title>clean 34.5% (n=142)</title></rect>
-<rect x="150.00" y="294.00" width="198.89" height="10.00" fill="#b8c4d9"><title>flagged 33.3% (n=54)</title></rect>
-<text x="361.89" y="298.00" font-family="Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" fill="#555" font-weight="normal">35 / 33</text>
-<text x="140.00" y="328.00" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="end" fill="#1a1a1a" font-weight="normal">Vinardo</text>
-<rect x="150.00" y="316.00" width="190.43" height="10.00" fill="#2b4a7d"><title>clean 31.9% (n=141)</title></rect>
-<rect x="150.00" y="328.00" width="192.15" height="10.00" fill="#b8c4d9"><title>flagged 32.2% (n=59)</title></rect>
-<text x="348.15" y="332.00" font-family="Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" fill="#555" font-weight="normal">32 / 32</text>
-<text x="140.00" y="362.00" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="end" fill="#1a1a1a" font-weight="normal">Vinardo, Glide box</text>
-<rect x="150.00" y="350.00" width="186.19" height="10.00" fill="#2b4a7d"><title>clean 31.2% (n=141)</title></rect>
-<rect x="150.00" y="362.00" width="182.03" height="10.00" fill="#b8c4d9"><title>flagged 30.5% (n=59)</title></rect>
-<text x="342.19" y="366.00" font-family="Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" fill="#555" font-weight="normal">31 / 31</text>
-<text x="140.00" y="396.00" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="end" fill="#1a1a1a" font-weight="normal">Vina</text>
-<rect x="150.00" y="384.00" width="169.27" height="10.00" fill="#2b4a7d"><title>clean 28.4% (n=141)</title></rect>
-<rect x="150.00" y="396.00" width="192.15" height="10.00" fill="#b8c4d9"><title>flagged 32.2% (n=59)</title></rect>
-<text x="348.15" y="400.00" font-family="Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" fill="#555" font-weight="normal">28 / 32</text>
-<text x="140.00" y="430.00" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="end" fill="#1a1a1a" font-weight="normal">Vina, Glide box</text>
-<rect x="150.00" y="418.00" width="160.80" height="10.00" fill="#2b4a7d"><title>clean 27.0% (n=141)</title></rect>
-<rect x="150.00" y="430.00" width="171.92" height="10.00" fill="#b8c4d9"><title>flagged 28.8% (n=59)</title></rect>
-<text x="327.92" y="434.00" font-family="Helvetica,Arial,sans-serif" font-size="9" text-anchor="start" fill="#555" font-weight="normal">27 / 29</text>
+<g transform="translate(0,-56.20)">
+<rect x="76.00" y="80.00" width="66.00" height="220.00" fill="#2b4a7d"><title>0 programs: 49 instances</title></rect>
+<text x="109.00" y="73.00" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="middle" fill="#1a1a1a" font-weight="bold">49</text>
+<text x="109.00" y="318.00" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="middle" fill="#1a1a1a" font-weight="normal">0</text>
+<rect x="154.00" y="156.33" width="66.00" height="143.67" fill="#b8c4d9"><title>1 programs: 32 instances</title></rect>
+<text x="187.00" y="149.33" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="middle" fill="#1a1a1a" font-weight="bold">32</text>
+<text x="187.00" y="318.00" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="middle" fill="#1a1a1a" font-weight="normal">1</text>
+<rect x="232.00" y="223.67" width="66.00" height="76.33" fill="#b8c4d9"><title>2 programs: 17 instances</title></rect>
+<text x="265.00" y="216.67" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="middle" fill="#1a1a1a" font-weight="bold">17</text>
+<text x="265.00" y="318.00" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="middle" fill="#1a1a1a" font-weight="normal">2</text>
+<rect x="310.00" y="151.84" width="66.00" height="148.16" fill="#b8c4d9"><title>3 programs: 33 instances</title></rect>
+<text x="343.00" y="144.84" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="middle" fill="#1a1a1a" font-weight="bold">33</text>
+<text x="343.00" y="318.00" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="middle" fill="#1a1a1a" font-weight="normal">3</text>
+<rect x="388.00" y="201.22" width="66.00" height="98.78" fill="#b8c4d9"><title>4 programs: 22 instances</title></rect>
+<text x="421.00" y="194.22" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="middle" fill="#1a1a1a" font-weight="bold">22</text>
+<text x="421.00" y="318.00" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="middle" fill="#1a1a1a" font-weight="normal">4</text>
+<rect x="466.00" y="237.14" width="66.00" height="62.86" fill="#b8c4d9"><title>5 programs: 14 instances</title></rect>
+<text x="499.00" y="230.14" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="middle" fill="#1a1a1a" font-weight="bold">14</text>
+<text x="499.00" y="318.00" font-family="Helvetica,Arial,sans-serif" font-size="11" text-anchor="middle" fill="#1a1a1a" font-weight="normal">5</text>
+<line x1="70.00" y1="300.00" x2="538.00" y2="300.00" stroke="#1a1a1a" stroke-width="1.20"/>
+<text x="304.00" y="340.00" font-family="Helvetica,Arial,sans-serif" font-size="10" text-anchor="middle" fill="#555" font-weight="normal">number of programs recovering a correct pose</text>
 </g>
 </svg>

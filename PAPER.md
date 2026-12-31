@@ -454,8 +454,8 @@ Thirty-eight p-values appear in the body. They are of three kinds — exact
 binomial tests on discordant pairs, permutation tests, and the cluster
 bootstraps described above — and they are reported without multiplicity
 correction except where a Holm-adjusted value is given beside them. The
-Abstract repeats three and Figure 7's caption one more; those repeats are not
-further comparisons and are not counted. One of the thirty-two, the pooled
+Abstract repeats three and one figure caption one more; those repeats are not
+further comparisons and are not counted. One of the thirty-eight, the pooled
 binomial in §3.8, is reported only in order to be set aside as invalid. P-values near 0.05 are treated as describing the data rather than
 establishing a difference, and one such verdict is explicitly withdrawn in
 §3.5.
@@ -516,13 +516,13 @@ expensive and nominally more accurate mode, is **significantly worse** than SP
 on best-of-10 (31:12, p = 0.005).
 
 **Figure 1** shows both metrics for all eleven arms, ordered by best-of-10.
-**Figure 5** shows the same comparison as a function of the cutoff rather than
+**Figure 2** shows the same comparison as a function of the cutoff rather than
 at 2.0 Å alone: the vertical gap between each program's solid and dashed curve
 is its ranking loss, and that gap is wide at every threshold, not only at the
 one we chose.
 
 <!--FIG 1-->
-<!--FIG 5-->
+<!--FIG 2-->
 
 ### 3.2 More accuracy is lost at the scoring step than to any choice of program
 
@@ -559,7 +559,7 @@ well as when it answered and missed; restricted to the 167 instances all five
 programs answered, the figure is 49 (29.3%). We quote both because they differ
 and the choice is not obvious: the first is the share of the benchmark a user
 gets no correct pose for, the second the share on which five programs were
-genuinely compared. Figure 2 shows the second. Adding
+genuinely compared. Figure 3 shows the second. Adding
 DOCK 6 to the four-program comparison rescued 7 of the 71 previously
 unsolved — a measurable contribution, and a small one against the size of the
 residue. The difficulty is a property of the complexes, not the software.
@@ -569,12 +569,12 @@ tight-box arm that the five-program count excludes. We report 64 as the
 headline because five independent programs is the defensible unit, and 57 as
 the floor.
 
-These are a defined, reusable hard set. **Figure 2** gives the full
+These are a defined, reusable hard set. **Figure 3** gives the full
 distribution, and **Figure 4** shows every instance against every arm: the
 hard set is the contiguous block at the left edge, and the vertical striping
 to its right is the disagreement §3.4 quantifies.
 
-<!--FIG 2-->
+<!--FIG 3-->
 <!--FIG 4-->
 
 ### 3.4 The programs disagree usefully, and consensus cannot exploit it
@@ -606,7 +606,7 @@ two, in percentage points.
 | DOCK 6 grid | 34.5% (n=142) | 35.1% (n=57) | **−0.6** |
 | smina Vinardo | 31.9% (n=141) | 32.2% (n=59) | −0.3 |
 
-**Figure 3** plots both subsets for every arm. **Glide SP is the outlier, not
+**Figure 5** plots both subsets for every arm. **Glide SP is the outlier, not
 the rule.** It loses 29 points between the
 subsets; RxDock loses three, and DOCK 6, Vinardo and Vina lose nothing at all —
 DOCK 6 and Vina are marginally *better* on the flagged subset. The headline tie
@@ -626,7 +626,7 @@ it. *Caveat to keep in the
 text:* the flags were defined before docking, but the decision to analyse along
 them was taken after the headline was seen.
 
-<!--FIG 3-->
+<!--FIG 5-->
 
 *(Withdrawn:* RxDock over Vinardo on flagged complexes was significant under
 the earlier metal-bond rule (17:6, p = 0.035) and is not under the current one
@@ -922,7 +922,7 @@ Our per-program figures are broadly consistent with the 2021 study where they
 overlap, within what eight complexes can resolve. Their Glide SP top-1 was
 12.5% against our 20.8%, their RxDock 25% against our 15.5%, their Vina 12.5%
 against our 11.5%. Their figures are at 2.5 Å and ours at 2.0 Å, so ours are
-the stricter measurement — Figure 5 gives our rates at their threshold and at
+the stricter measurement — Figure 2 gives our rates at their threshold and at
 any other — and at n = 8 one complex is 12.5 points, so none of these
 differences is meaningful either way. DOCK 6, the best performer in
 their study, does not win the large one. Their
@@ -1238,7 +1238,13 @@ bar: a correct pose among the ten generated. Dark bar: that pose ranked first.
 The unfilled remainder of each bar is accuracy lost at the ranking step alone.
 n = 178 to 206 per arm; each arm scored only on the instances it answered.
 
-**Figure 2.** Agreement on the hard cases, five independent programs.
+**Figure 2.** Recovery at every cutoff, not just 2.0 A. Solid: best of ten
+poses. Dashed: the pose ranked first. The vertical gap between a pair is that
+program's ranking loss, at any cutoff. The five independent programs, on the
+instances each answered. A single cutoff throughout; the headline rates raise
+it for 11 symmetric ligands, worth about a point.
+
+**Figure 3.** Agreement on the hard cases, five independent programs.
 Instances by how many programs recover a correct pose among ten. Nothing in
 the leftmost bar is solved by any program. Glide SP, RxDock, Vina, Vinardo and
 DOCK 6, on the 167 instances all five answered. The union of their top-ranked
@@ -1246,23 +1252,17 @@ poses is correct for 44.3%; a 3-of-5 majority for 13.2%. The leftmost bar is
 49 of these 167. The 64 of 206 in the text also counts instances an arm did
 not answer.
 
-**Figure 3.** Flagged complexes cost Glide SP 29 points, most arms nothing.
-Best-of-10 recovery on clean complexes (upper) against flagged ones (lower).
-Flags are metal, no channel cation, ambiguous reference, assembly, multi-
-position, covalent. Left number clean, right flagged. A negative drop means
-the arm did better on flagged complexes.
-
 **Figure 4.** Every instance, every arm. Dark: a correct pose among ten. Pale:
 answered, none correct. Grey: not answered. Instances are ordered by how many
 arms solve them, so the unsolved block is contiguous. 206 instances across 11
 arms. The rule marks the 57 no arm solves. Section 3.3 counts 64: that is the
 five independent programs only, and 7 of those 64 fall to another arm.
 
-**Figure 5.** Recovery at every cutoff, not just 2.0 A. Solid: best of ten
-poses. Dashed: the pose ranked first. The vertical gap between a pair is that
-program's ranking loss, at any cutoff. The five independent programs, on the
-instances each answered. A single cutoff throughout; the headline rates raise
-it for 11 symmetric ligands, worth about a point.
+**Figure 5.** Flagged complexes cost Glide SP 29 points, most arms nothing.
+Best-of-10 recovery on clean complexes (upper) against flagged ones (lower).
+Flags are metal, no channel cation, ambiguous reference, assembly,
+multi-position, covalent. Left number clean, right flagged. A negative drop means
+the arm did better on flagged complexes.
 
 **Figure 6.** Difficulty follows the quadruplex, not the ligand. Mean
 difference between two instances in how many of five programs solve them.

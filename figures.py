@@ -302,7 +302,7 @@ def fig1(by, path="fig1.svg"):
     return s.save(path)
 
 
-def fig2(by, path="fig2.svg"):
+def fig3(by, path="fig3.svg"):
     """How many of the five independent programs solve each instance."""
     common = set.intersection(*[{r["instance"] for r in by[k]} for k in INDEP])
     hit = {k: {r["instance"] for r in by[k] if r["hit_best"] == "1"} for k in INDEP}
@@ -337,7 +337,7 @@ def fig2(by, path="fig2.svg"):
     return s.save(path)
 
 
-def fig3(by, flagged, path="fig3.svg"):
+def fig5(by, flagged, path="fig5.svg"):
     """Clean against flagged, best-of-10. Glide SP is the outlier."""
     arms = sorted(by, key=lambda k: -rate([r for r in by[k]
                                            if r["instance"] not in flagged], "hit_best"))
@@ -410,7 +410,7 @@ def fig4(by, path="fig4.svg"):
     return s.save(path)
 
 
-def fig5(by, path="fig5.svg"):
+def fig2(by, path="fig2.svg"):
     """Recovery as a function of the cutoff. The 2.0 A line is one slice."""
     L, R, T, ploth = 46, 132, 78, 214
     w = CANVAS
@@ -609,7 +609,10 @@ if __name__ == "__main__":
     _selftest()
     by = load()
     fl = flagged_set()
-    for p in (fig1(by), fig2(by), fig3(by, fl), fig4(by), fig5(by),
+    # Numbered in order of first citation in the manuscript, which is not the
+    # order these were written in: the definitions above are in their original
+    # order, the numbers and this call are in the manuscript's.
+    for p in (fig1(by), fig2(by), fig3(by), fig4(by), fig5(by, fl),
               fig6(by), fig7()):
         if p is None:
             continue

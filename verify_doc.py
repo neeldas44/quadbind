@@ -451,6 +451,11 @@ def run(c):
     nbody = len(re.findall(r"p = [0-9.]+", body))
     c.text("paper comparison count",
            "%s p-values appear in the body" % NUMWORD.get(nbody, str(nbody)))
+    # The same count is named again further down the paragraph. It had gone
+    # stale at thirty-two while the leading figure moved on; only the first
+    # was checked, so nothing noticed.
+    c.flow("2.6 restates the same p-value count",
+           "One of the %s, the pooled" % NUMWORD.get(nbody, str(nbody)).lower())
 
     # 9b. Section 3.7: every number is re-derived from flips.tsv, including
     # the control. The naive pooled binomial is checked too -- the paper
@@ -697,6 +702,60 @@ def run(c):
            % (rate(arms["sp"], "hit_best"), rate(arms["default"], "hit_best")))
     c.text("set size ratio", "%d" % len({r["instance"] for r in rs}))
 
+    # ---- figures: captions against captions.tsv, and citation order -------
+    # The manuscript claims its captions come from captions.tsv, which
+    # figures.py writes as it draws. Nothing enforced that until a figure
+    # renumbering made it matter: a caption left on the wrong number would
+    # describe a figure the reader is not looking at.
+    _caps = {r["figure"]: (r["title"], r["body"]) for r in
+             csv.DictReader(open("captions.tsv", encoding="utf-8"),
+                            delimiter="\t")}
+    _paper = open(PAPER, encoding="utf-8").read()
+    _figsec = section(_paper, "## Figures")
+    _seen = set()
+    for _blk in re.split(r"\n\s*\n", _figsec):
+        _t = " ".join(_blk.split())
+        _m = re.match(r"^\*\*Figure (\d)\.\*\* (.*)$", _t)
+        if not _m:
+            continue
+        _n = int(_m.group(1))
+        _seen.add(_n)
+        _ti, _bo = _caps.get("fig%d" % _n, ("", ""))
+        _want = " ".join(("%s. %s" % (_ti, _bo)).split())
+        if _m.group(2) == _want:
+            c.ok += 1
+        else:
+            c.bad.append("Figure %d's caption is not the one captions.tsv "
+                         "holds for fig%d" % (_n, _n))
+    if _seen != set(range(1, len(_caps) + 1)):
+        c.bad.append("the Figures section holds %s, captions.tsv holds %d"
+                     % (sorted(_seen), len(_caps)))
+    else:
+        c.ok += 1
+    # Journals number figures in order of first citation. Check the body does
+    # that rather than trusting it; the markers are placement, so check them
+    # too -- a figure placed before the text that introduces it reads wrong.
+    _body = _paper[:_paper.index("\n## Figures")]
+    _first, _mark = {}, []
+    for _mm in re.finditer(r"Figure (\d)(?=\D)|<!--FIG (\d)-->", _body):
+        if _mm.group(1):
+            _first.setdefault(int(_mm.group(1)), _mm.start())
+        else:
+            _mark.append(int(_mm.group(2)))
+    _order = [n for n, _ in sorted(_first.items(), key=lambda kv: kv[1])]
+    if _order == sorted(_caps and range(1, len(_caps) + 1)):
+        c.ok += 1
+    else:
+        c.bad.append("figures are first cited in the order %s, not 1..%d"
+                     % (_order, len(_caps)))
+    if _mark == sorted(_mark) and len(_mark) == len(_caps):
+        c.ok += 1
+    else:
+        c.bad.append("the <!--FIG n--> markers run %s" % _mark)
+    for _n, _at in _first.items():
+        _ms = [i for i, _x in enumerate(_mark) if _x == _n]
+        if not _ms:
+            c.bad.append("figure %d is cited but has no placement marker" % _n)
     c.skipped = [
         "anything sourced from a run log rather than a scored table: pose counts,"
         " timings, crash diagnoses, the premetal XP test, the 0-pose first run",
