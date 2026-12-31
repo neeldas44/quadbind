@@ -26,7 +26,12 @@ import numpy as np
 TABLE = "pose_rmsd.tsv"
 SUMMARY = []            # (label, b, c, exact p, obs, lo, hi, boot p)
 SEQP = [None]           # 3.7 re-clustered by sequence
+SEQN = [None]           # how many sequences that clustering used
 WILSON = []             # (arm, n, best, lo, hi, top1, lo, hi)
+DECOMP = []             # (arm, n, top1, recoverable, never-retained)
+POPUL = []              # (arm, conditional, full-benchmark, common-subset)
+THRESH = []             # (arm, [(cut, top1, best), ...])
+CLUSTCI = []            # (arm, top1 lo/hi, best lo/hi), resampling sequences
 OUT = "stats_summary.tsv"
 REPS = 20000
 SEED = 7
@@ -94,6 +99,31 @@ def cluster_boot(pairs, clusters, reps=REPS, seed=SEED):
     lo, hi = np.percentile(diffs, [2.5, 97.5])
     p = 2 * min((diffs <= 0).mean(), (diffs >= 0).mean())
     return obs, lo, hi, min(1.0, p), len(keys)
+
+
+def rate_boot(hits, clusters, reps=REPS, seed=SEED):
+    """Percentile interval for one arm's rate, resampling whole sequences.
+
+    The Wilson interval treats the instances as independent, which 2.6 argues
+    they are not: 206 instances come from far fewer quadruplex sequences. This
+    is the same rate with the dependence allowed for, so the two can be
+    reported side by side and the reader can see what independence was buying.
+
+    hits is [(instance, 0/1)].
+    """
+    by = collections.defaultdict(list)
+    for inst, h in hits:
+        by[clusters.get(inst.split("_")[0], inst)].append(h)
+    keys = list(by)
+    rng = np.random.default_rng(seed)
+    out = np.empty(reps)
+    for t in range(reps):
+        xs = []
+        for i in rng.integers(0, len(keys), len(keys)):
+            xs.extend(by[keys[i]])
+        out[t] = 100.0 * sum(xs) / len(xs)
+    lo, hi = np.percentile(out, [2.5, 97.5])
+    return lo, hi, len(keys)
 
 
 def wilson(k, n, z=1.96):
@@ -282,6 +312,7 @@ if __name__ == "__main__":
         print("  3.7 reversal preference, resampling %d distinct SEQUENCES "
               "rather than %d complexes:" % (len(keys), len({r["instance"] for r in frows})))
         SEQP[0] = ge / float(REPS)
+        SEQN[0] = len(keys)
         print("    p = %.3f   (the paper reports %.3f, clustered by complex)"
               % (ge / float(REPS), flips.derive()["cluster_p"]))
     except Exception as e:
@@ -302,6 +333,76 @@ if __name__ == "__main__":
               % (NAME[a], n, 100.0 * kb / n, lb, hb, 100.0 * kt / n, lt, ht))
         WILSON.append((NAME[a], n, 100.0 * kb / n, lb, hb, 100.0 * kt / n, lt, ht))
 
+    # ---- what the review asked for: the three components of performance,
+    # the three populations an arm can be scored on, and recovery at uniform
+    # thresholds. All of it comes out of the same scored table; none of it
+    # needs a re-dock.
+    _byarm = collections.defaultdict(list)
+    for r in rs:
+        _byarm[(r["program"], r["arm"])].append(r)
+    _all = {r["instance"] for r in rs}
+    _common = set.intersection(*[{r["instance"] for r in _byarm[a]} for a in ALL])
+
+    print()
+    print("  Where the accuracy goes, on each arm's own denominator")
+    print("  %-16s %5s %7s %9s %9s" % ("arm", "n", "top-1", "ranking", "never"))
+    for a in ALL:
+        v = _byarm[a]
+        n = len(v)
+        kt = sum(1 for r in v if r["hit_top1"] == "1")
+        kb = sum(1 for r in v if r["hit_best"] == "1")
+        DECOMP.append((NAME[a], n, 100.0 * kt / n, 100.0 * (kb - kt) / n,
+                       100.0 * (n - kb) / n))
+        print("  %-16s %5d %6.1f%% %8.1f%% %8.1f%%" % DECOMP[-1])
+    print("  'ranking' is recoverable by ranking the ten poses perfectly;")
+    print("  'never' had no correct pose among the ten to rank.")
+
+    print()
+    print("  The same arms on three populations (top-1 / best-of-10)")
+    print("  %-16s %14s %14s %14s"
+          % ("arm", "answered", "all %d" % len(_all), "common %d" % len(_common)))
+    for a in ALL:
+        v = _byarm[a]
+        n = len(v)
+        kt = sum(1 for r in v if r["hit_top1"] == "1")
+        kb = sum(1 for r in v if r["hit_best"] == "1")
+        cv = [r for r in v if r["instance"] in _common]
+        ct = sum(1 for r in cv if r["hit_top1"] == "1")
+        cb = sum(1 for r in cv if r["hit_best"] == "1")
+        POPUL.append((NAME[a], 100.0 * kt / n, 100.0 * kb / n,
+                      100.0 * kt / len(_all), 100.0 * kb / len(_all),
+                      100.0 * ct / len(cv), 100.0 * cb / len(cv)))
+        print("  %-16s %6.1f /%6.1f %6.1f /%6.1f %6.1f /%6.1f" % POPUL[-1])
+
+    print()
+    print("  Recovery at uniform thresholds, the raised cuts set aside")
+    print("  %-16s %13s %13s %13s %13s"
+          % ("arm", "1.0 A", "2.0 A", "2.5 A", "3.0 A"))
+    for a in ALL:
+        v = _byarm[a]
+        n = len(v)
+        cells = []
+        for cut in (1.0, 2.0, 2.5, 3.0):
+            t = sum(1 for r in v if float(r["top1_rmsd"]) <= cut)
+            b = sum(1 for r in v if float(r["best_rmsd"]) <= cut)
+            cells.append((cut, 100.0 * t / n, 100.0 * b / n))
+        THRESH.append((NAME[a], cells))
+        print("  %-16s %13s %13s %13s %13s"
+              % (NAME[a], *["%5.1f/%5.1f" % (t, b) for _, t, b in cells]))
+
+    print()
+    print("  Headline rates with the sequence dependence allowed for")
+    print("  %-16s %18s %18s" % ("arm", "top-1", "best-of-10"))
+    for a in ALL:
+        v = _byarm[a]
+        tlo, thi, nseq = rate_boot([(r["instance"], r["hit_top1"] == "1") for r in v],
+                                   inst_seq)
+        blo, bhi, _ = rate_boot([(r["instance"], r["hit_best"] == "1") for r in v],
+                                inst_seq)
+        CLUSTCI.append((NAME[a], tlo, thi, blo, bhi, nseq))
+        print("  %-16s   [%4.1f, %5.1f]    [%4.1f, %5.1f]"
+              % (NAME[a], tlo, thi, blo, bhi))
+
     adj = {l: a for l, _, a, _ in holm([(l, p) for l, p, _ in res])}
     with io.open(OUT, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("key\tvalue\n")
@@ -316,6 +417,7 @@ if __name__ == "__main__":
             fh.write("%s_holm\t%.3f\n" % (k, adj.get(label, float("nan"))))
         if SEQP[0] is not None:
             fh.write("flips_sequence_p\t%.3f\n" % SEQP[0])
+            fh.write("flips_sequence_clusters\t%d\n" % SEQN[0])
         for nm, n, b, blo, bhi, t, tlo, thi in WILSON:
             k = nm.lower().replace(" ", "_").replace("/", "")
             fh.write("%s_n\t%d\n" % (k, n))
@@ -323,5 +425,25 @@ if __name__ == "__main__":
             fh.write("%s_best_ci\t%.1f-%.1f\n" % (k, blo, bhi))
             fh.write("%s_top1\t%.1f\n" % (k, t))
             fh.write("%s_top1_ci\t%.1f-%.1f\n" % (k, tlo, thi))
+        def _k(nm):
+            return nm.lower().replace(" ", "_").replace("/", "")
+        for nm, n, t, rk, nv in DECOMP:
+            fh.write("%s_dec_top1\t%.1f\n" % (_k(nm), t))
+            fh.write("%s_dec_rank\t%.1f\n" % (_k(nm), rk))
+            fh.write("%s_dec_never\t%.1f\n" % (_k(nm), nv))
+        for nm, ct, cb, ft, fb, st, sb in POPUL:
+            fh.write("%s_full_top1\t%.1f\n" % (_k(nm), ft))
+            fh.write("%s_full_best\t%.1f\n" % (_k(nm), fb))
+            fh.write("%s_sub_top1\t%.1f\n" % (_k(nm), st))
+            fh.write("%s_sub_best\t%.1f\n" % (_k(nm), sb))
+        for nm, cells in THRESH:
+            for cut, t, b in cells:
+                fh.write("%s_cut%s_top1\t%.1f\n" % (_k(nm), ("%.1f" % cut).replace(".", ""), t))
+                fh.write("%s_cut%s_best\t%.1f\n" % (_k(nm), ("%.1f" % cut).replace(".", ""), b))
+        for nm, tlo, thi, blo, bhi, nseq in CLUSTCI:
+            fh.write("%s_top1_seqci\t%.1f-%.1f\n" % (_k(nm), tlo, thi))
+            fh.write("%s_best_seqci\t%.1f-%.1f\n" % (_k(nm), blo, bhi))
+        fh.write("common_subset_n\t%d\n" % len(_common))
+        fh.write("benchmark_n\t%d\n" % len(_all))
     print()
     print("  wrote %s" % OUT)

@@ -89,6 +89,29 @@ def doc_row(doc, prefix):
     return hits[0] if len(hits) == 1 else None
 
 
+def table_body(doc, header):
+    """The data rows of the table whose header row starts with `header`.
+
+    Row prefixes repeat across the eleven-arm tables -- "| Glide SP |" now
+    starts a row in five of them -- so a check cannot find a row by its own
+    first cell. Headers are unique, so the table is located by its header and
+    read downward to the blank line.
+    """
+    lines = doc.split("\n")
+    hits = [i for i, l in enumerate(lines) if l.startswith(header)]
+    if len(hits) != 1:
+        return None
+    out = []
+    for l in lines[hits[0] + 1:]:
+        if not l.startswith("|"):
+            break
+        cells = [c.strip() for c in l.strip().strip("|").split("|")]
+        if all(re.fullmatch(r":?-{2,}:?", c or "-") for c in cells):
+            continue
+        out.append(l)
+    return out
+
+
 def nums(line):
     """Every number in a table row, markup stripped."""
     return [float(x) for x in NUM.findall(line.replace("**", "").replace("`", ""))]
@@ -701,6 +724,92 @@ def run(c):
     c.text("ceiling for rescoring", "\u2014 %.1f%% for Glide SP, %.1f%% for RxDock"
            % (rate(arms["sp"], "hit_best"), rate(arms["default"], "hit_best")))
     c.text("set size ratio", "%d" % len({r["instance"] for r in rs}))
+
+    # ---- the four tables added after peer review --------------------------
+    # Every number in them comes out of stats_audit.py, so each is checked
+    # against stats_summary.tsv rather than trusted. The arm order of each
+    # table must match the keys below; a reordered table fails loudly.
+    _st = {}
+    for _i, _ln in enumerate(open("stats_summary.tsv", encoding="utf-8")):
+        if _i:
+            _a, _b = _ln.rstrip("\n").split("\t")
+            _st[_a] = _b
+    _ARMS = ["glide_sp", "glide_sp+na", "glide_xp", "glide_xp+na", "rxdock",
+             "dock_6_grid", "dock_6_gbsa", "vinardo", "vinardo_tight",
+             "vina", "vina_tight"]
+    _paper_doc = open(PAPER, encoding="utf-8").read()
+
+    def _tbl(what, header, keys, places=1):
+        body = table_body(_paper_doc, header)
+        if body is None or len(body) != len(_ARMS):
+            c.bad.append("%s: expected %d rows under %r, found %s"
+                         % (what, len(_ARMS), header,
+                            "no unique header" if body is None else len(body)))
+            return
+        for _arm, _line in zip(_ARMS, body):
+            want = [round(float(_st["%s_%s" % (_arm, k)]), places) for k in keys]
+            got = [round(v, places) for v in nums(_line)]
+            # "DOCK 6" puts a 6 in the row's numbers, so the expected values
+            # must appear in order somewhere in it rather than be the whole of
+            # it -- the same rule Check.row uses.
+            if not any(got[i:i + len(want)] == want
+                       for i in range(len(got) - len(want) + 1)):
+                c.bad.append("%s, %s: row says %s, stats_audit says %s"
+                             % (what, _arm, got, want))
+            else:
+                c.ok += 1
+
+    _tbl("Table 4 (three populations)", "| arm | answered | all 206 |",
+         ["top1", "best", "full_top1", "full_best", "sub_top1", "sub_best"])
+    _tbl("Table 5 (decomposition)", "| arm | top-1 | ranking | never retained |",
+         ["dec_top1", "dec_rank", "dec_never"])
+    _tbl("Table 10 (uniform thresholds)", "| arm | 1.0 \u00c5 | 2.0 \u00c5 |",
+         ["cut10_top1", "cut10_best", "cut20_top1", "cut20_best",
+          "cut25_top1", "cut25_best", "cut30_top1", "cut30_best"])
+
+    # Table 11 holds intervals, not single values, so it is compared as text.
+    _b11 = table_body(_paper_doc, "| arm | top-1 | best-of-10 |")
+    if _b11 is None or len(_b11) != len(_ARMS):
+        c.bad.append("Table 11: no unique header, or wrong row count")
+    else:
+        for _arm, _line in zip(_ARMS, _b11):
+            for _k in ("top1_seqci", "best_seqci"):
+                _w = _st["%s_%s" % (_arm, _k)].replace("-", "\u2013")
+                if _w in _line:
+                    c.ok += 1
+                else:
+                    c.bad.append("Table 11, %s: %s not in %s"
+                                 % (_arm, _w, _line.strip()))
+    # The prose figures around those tables.
+    c.flow("3.1 names the common subset",
+           "**%s instances every one\nof the eleven arms answered**" % _st["common_subset_n"])
+    c.flow("3.9 gives DOCK 6's rate at 2.5 A",
+           "grid arm recovers **%s%%** at top-1" % _st["dock_6_grid_cut25_top1"])
+    c.flow("3.9 gives the best arm at 2.5 A",
+           "recovers %s%%." % _st["glide_sp_cut25_top1"])
+    c.flow("abstract reversal p matches the sequence clustering",
+           "only slightly (p = %s)" % _st["flips_sequence_p"])
+    # Arithmetic done by hand in the prose, re-done here so it cannot drift.
+    _f = lambda k: float(_st[k])
+    c.flow("3.1 costs of counting unanswered instances as failures",
+           "costs Glide SP %.1f points at\ntop-1 and %.1f at best-of-10"
+           % (_f("glide_sp_top1") - _f("glide_sp_full_top1"),
+              _f("glide_sp_best") - _f("glide_sp_full_best")))
+    c.flow("3.9 RxDock's ranking gap at each threshold",
+           "RxDock's is %.1f points at 1.0 \u00c5, %.1f at 2.0, %.1f at 2.5 and %.1f at 3.0"
+           % tuple(_f("rxdock_cut%s_best" % k) - _f("rxdock_cut%s_top1" % k)
+                   for k in ("10", "20", "25", "30")))
+    c.flow("3.9 names RxDock's uniform 2.0 rates",
+           "(RxDock %.1f / %.1f against its headline %.1f / %.1f)"
+           % (_f("rxdock_cut20_top1"), _f("rxdock_cut20_best"),
+              _f("rxdock_top1"), _f("rxdock_best")))
+    c.flow("3.9 compares the two interval kinds for Glide SP",
+           "from\n%s to %s" % (_st["glide_sp_top1_ci"].replace("-", "\u2013"),
+                               _st["glide_sp_top1_seqci"].replace("-", "\u2013")))
+    c.flow("3.1 states the common-subset move for both leaders",
+           "from %.1f%% to %.1f%%, while RxDock's barely moves (%.1f%% to %.1f%%)"
+           % (_f("glide_sp_top1"), _f("glide_sp_sub_top1"),
+              _f("rxdock_top1"), _f("rxdock_sub_top1")))
 
     # ---- figures: captions against captions.tsv, and citation order -------
     # The manuscript claims its captions come from captions.tsv, which

@@ -23,34 +23,33 @@ because it finds fewer. The present title claims only what the
 
 ## Abstract
 
-Most reported G-quadruplex ligands have been posed or designed by molecular
-docking, using programs parameterised on protein–ligand complexes. The one
-systematic test of those programs on quadruplexes [Dickerhoff et al., *Int. J.
-Mol. Sci.* **2021**, 22, 10801] used eight complexes of a single quadruplex,
-concluded that accuracy is limited by scoring rather than sampling, and called
-for a larger set. We assembled **QuadBind**: **206 quadruplex–ligand binding
-instances from 123 PDB entries, 62 distinct sequences and 77 ligands**,
-prepared uniformly and re-docked under eleven settings of five programs.
+For most reported G-quadruplex ligands the binding mode on record is a docked
+pose, produced by programs parameterised on protein–ligand complexes. The one
+systematic test of those programs on a quadruplex [Dickerhoff et al., *Int. J.
+Mol. Sci.* **2021**, 22, 10801] used eight complexes of one quadruplex and
+called for a larger set. We assembled **QuadBind**: **206 quadruplex–ligand
+binding instances from 123 PDB entries, 62 sequences and 77 ligands**, prepared
+uniformly and re-docked under eleven settings of five programs.
 
 All eleven perform poorly. The best top-1 pose recovery is **20.8%** (Glide
 SP, 95% CI 15.5–27.3) and the best best-of-10 recovery **48.1%** (RxDock,
-41.3–54.9); at top-1, **eight of the eleven cannot be separated from the
-leader**. The gap between the two is the result: **no setting ranks first more
-than 58.3% of the correct poses it already generated**, and **64 of 206
-instances (31.1%) are solved by no program at all**. This confirms the 2021
-inference on a set 26 times larger; DOCK 6, the best performer then, places
-mid-table.
+41.3–54.9); at top-1, **eight settings including the leader cannot be told
+apart**. The gap between the two metrics is the result: **no setting ranks
+first more than 58.3% of the correct poses it retained**, so perfect ranking
+would buy more than any available change of program — though for every arm the
+larger loss is still the instances no correct pose was retained for. **64 of
+206 (31.1%) are solved by none of the five independent programs**, 57 by none
+of the eleven arms. This confirms the 2021 inference on a set 26 times larger;
+DOCK 6, the best performer then, places mid-table.
 
 We then ask what the wrongly ranked pose is. Across four arms, **65 of 173
 ranking failures (38%) place the ligand on the correct tetrad face but end for
-end**. Reversals are 29% of the poses generated, so the functions favour them
-only slightly (p = 0.027): orientation within the stacking plane is close to
-invisible to scoring, a narrower and more tractable deficiency than general
-inaccuracy. Difficulty tracks the quadruplex more closely than the ligand
-(p = 0.0001, against p = 0.17 for ligand identity), though ligand size and
-flexibility predict it independently of each other (ρ = −0.42, −0.40).
-Vina-family results are **not reproducible per complex** across identical
-re-runs; Glide, RxDock and DOCK 6 are.
+end**; reversals are 29% of retained poses, so the functions favour them only
+slightly (p = 0.027). Orientation within the stacking plane is close to
+invisible to scoring — a narrower deficiency than general inaccuracy. Difficulty
+tracks the quadruplex more closely than the ligand (p = 0.0001 against
+p = 0.17 for ligand identity). Vina-family results are **not reproducible per
+complex** across identical re-runs; Glide, RxDock and DOCK 6 are.
 
 ---
 
@@ -63,15 +62,15 @@ They occur in telomeric repeats and in the promoters of oncogenes including
 and the case for targeting them pharmacologically dates from the
 demonstration that a quadruplex-interactive compound inhibits telomerase
 (Sun et al., 1997). Several thousand quadruplex-binding small molecules have
-been reported — G4LDB 2.2 catalogues 3099 (Wang et al., 2022) — and the
-structural basis for that binding is, in the great majority of cases, a docked
-model rather than an experimental structure. The Protein Data Bank (Berman
-et al., 2000) holds on
-the order of a hundred such complexes: 126 entries met the inclusion rule used
-here, against which the ligand literature is larger by a factor of about
-twenty-five. That gap is why docking accuracy on this target class matters:
-for most reported ligands a docked pose is the only structural account there
-is.
+been reported — G4LDB 2.2 catalogues 3099 (Wang et al., 2022) — while the
+Protein Data Bank (Berman et al., 2000) holds on the order of a hundred
+quadruplex–ligand complexes: 126 entries met the inclusion rule used here,
+against which the ligand literature is larger by a factor of about
+twenty-five. We do not know what fraction of those 3099 were posed by
+docking, and we make no claim about it; what the arithmetic does establish is
+that **for all but a small fraction of reported binders no experimental
+structure of the complex exists**, so whatever structural account is on record
+is a model. That is why docking accuracy on this target class matters.
 
 The docking programs that produce those models were built and calibrated for
 protein–ligand complexes, and a quadruplex differs from a protein pocket in
@@ -231,10 +230,18 @@ genuine atom loss and are reported as a limitation rather than repaired.
 
 ### 2.3 Docking
 
-Eleven arms. We count five programs, not four: Vina and Vinardo are distinct
-scoring functions that happen to share smina as their engine, and §3.3 and §3.4
-treat them as independent. **Table 2** groups them on one row because they
-were run the same way.
+Eleven arms over four docking engines. Where this paper counts **five
+programs** it is counting scoring functions that are independent of one
+another: Vina and Vinardo are distinct functions sharing smina as their search
+engine, so a pose they agree on is not independent evidence about the *search*,
+though their rankings of it are independent. §3.3 and §3.4 use the five-way
+count, and §5 carries the caveat. **Table 2** groups the two on one row because
+they were run the same way.
+
+Each arm was asked for **up to ten poses** per ligand — Glide
+`POSES_PER_LIG 10`, smina `num_modes 10`, RxDock and DOCK 6 their equivalents.
+Several arms return fewer for some instances, so "ten" is a ceiling throughout
+and the per-instance pose count is carried in `pose_rmsd.tsv`.
 
 **Table 2.** The eleven docking arms of five programs.
 
@@ -309,9 +316,22 @@ prior quadruplex evaluation used**, so our rates are not directly comparable
 with theirs and are conservative against them. We keep the stricter value
 rather than theirs because 2.0 Å is what the wider pose-prediction literature
 reports, and we give the full RMSD distribution so a reader applying either cut
-can recompute every rate. For 11 instances whose ligand has a symmetry axis
-that makes 2.0 Å unreasonably strict the cutoff is raised, by a rule fixed in
-advance of scoring.
+can recompute every rate.
+
+**Where the cutoff is raised, and why it is not about symmetry.** For 11
+instances the cutoff is raised, by a rule fixed in advance of scoring: an
+entry's cutoff becomes **its own NMR ensemble spread** where that spread
+exceeds 2.0 Å. These are seven NMR entries — `2MCC`, `2MGN`, `5MVB`, `6KN4`,
+`6KXZ`, `7CPS`, `7CSK` — in which the deposited ligand moves further than
+2.0 Å between models of the same deposition. Scoring those at 2.0 Å measures
+the deposition rather than the docking: no pose could pass a threshold the
+reference itself does not meet. The raised values run from 2.2 to 5.3 Å and
+are carried per instance in `dock/instances.tsv`, so every rate can be
+recomputed with or without them. **This has nothing to do with ligand
+symmetry**, which `obrms` handles separately by graph matching and which
+needs no threshold change; §3.9 reports every rate again at uniform
+thresholds with these raised cuts set aside, and the headline rates move by
+about a point.
 
 **Metal coordination.** Metal–ligand bonds are removed from the reference and
 from every pose before comparison. This is not cosmetic: a pose's metal bonds
@@ -521,13 +541,55 @@ at 2.0 Å alone: the vertical gap between each program's solid and dashed curve
 is its ranking loss, and that gap is wide at every threshold, not only at the
 one we chose.
 
+**The denominators differ, and that could flatter a program.** *n* in Table 3
+is the number of the 206 instances each arm answered, and it runs from 178 to
+206. Those rates are therefore conditional on the program having processed the
+input at all, and the instances a program drops are not a random sample — they
+include unsupported atom types and the chemically awkward complexes. A program
+that fails to load the hard cases would look better for it. Table 4 gives each
+arm three ways: on the instances it answered, on the whole benchmark with an
+unanswered instance counted as a failure, and on the **164 instances every one
+of the eleven arms answered**.
+
+**Table 4.** Each arm scored on three populations, top-1 / best-of-10. The
+first column is Table 3. The second counts an unanswered instance as a failed
+prediction, which is what a user experiences. The third is the common subset,
+which is the controlled comparison between programs.
+
+| arm | answered | all 206 | common 164 |
+|---|---:|---:|---:|
+| Glide SP | 20.8 / 44.4 | 18.0 / 38.3 | **22.6** / 45.7 |
+| Glide SP + NA | 20.2 / 43.3 | 17.5 / 37.4 | 22.0 / 44.5 |
+| Glide XP | 16.8 / 33.7 | 15.0 / 30.1 | 18.3 / 34.1 |
+| Glide XP + NA | 19.0 / 32.6 | 17.0 / 29.1 | 20.7 / 34.8 |
+| RxDock | 15.5 / 48.1 | 15.5 / **48.1** | 15.9 / **48.2** |
+| DOCK 6 grid | 18.1 / 34.7 | 17.5 / 33.5 | 17.7 / 34.1 |
+| DOCK 6 GB/SA | 16.8 / 34.2 | 16.0 / 32.5 | 16.5 / 34.1 |
+| smina Vinardo | 14.0 / 32.0 | 13.6 / 31.1 | 15.9 / 34.8 |
+| smina Vinardo, Glide's box | 10.0 / 31.0 | 9.7 / 30.1 | 11.0 / 32.9 |
+| smina Vina | 11.5 / 29.5 | 11.2 / 28.6 | 12.2 / 30.5 |
+| smina Vina, Glide's box | 9.0 / 27.5 | 8.7 / 26.7 | 9.1 / 28.7 |
+
+**The bias runs the other way.** On the common subset Glide SP's top-1 rate
+goes *up*, from 20.8% to 22.6%, while RxDock's barely moves (15.5% to 15.9%)
+because RxDock answered everything already. The instances Glide dropped were
+not ones it would have solved, so its top-1 lead is not an artefact of its
+coverage. On the whole benchmark the picture changes in the other direction:
+counting an unanswered instance as a failure costs Glide SP 2.8 points at
+top-1 and 6.1 at best-of-10, and leaves **RxDock the clear best-of-10
+performer at 48.1% against Glide SP's 38.3%**. Both readings are legitimate and
+they answer different questions — how good is this program when it runs, and
+how much does it get you across a real set — so both are reported. Everything
+that follows uses the answered-instance rates, because the paired tests are
+paired and discard an instance either arm missed anyway; the full-benchmark
+column is what a user should quote.
+
 <!--FIG 1-->
 <!--FIG 2-->
 
-### 3.2 More accuracy is lost at the scoring step than to any choice of program
+### 3.2 Final ranking loses more accuracy than any available change of program
 
-*(Lead result. Table from `analyse.py`; see RESULTS.md §"Scoring is the larger
-bottleneck".)* Best-of-10 is what the search found; top-1 is what the function
+Best-of-10 is what the search found; top-1 is what the function
 ranked. **No setting ranks first more than 58.3% of the correct poses it
 already generated.** Glide SP ranks 46.8%, RxDock 32.3%.
 
@@ -538,6 +600,50 @@ accuracy on poses it had already generated**, which is more than the entire
 discards 23.6 points the same way. No change of program recovers as much as a
 better ranking of what one program already finds.
 
+**That is a comparison between two remedies, not a budget of all failure.**
+Decomposing each arm's instances into the three things that can happen to them
+makes the limit of the claim explicit (Table 5). For every arm, the share with
+no correct pose to rank is *larger* than the share lost in ranking: RxDock
+loses 32.5 points to ranking and 51.9 points to never having retained a
+correct pose at all. So the correct statement is that **perfect ranking of the
+poses already retained would buy more than any available change of program**,
+and not that ranking accounts for most docking failure. It does not: the
+largest single component, for all eleven arms, is the instances where ten
+retained poses contained nothing correct.
+
+**Table 5.** Where each arm's accuracy goes, on the instances it answered.
+*Top-1* is correct and ranked first. *Ranking* is correct among the ten but
+not ranked first — recoverable by ranking alone. *Never retained* had nothing
+correct among the ten to rank. The three sum to 100%.
+
+| arm | top-1 | ranking | never retained |
+|---|---:|---:|---:|
+| Glide SP | 20.8% | 23.6% | 55.6% |
+| Glide SP + NA | 20.2% | 23.0% | 56.7% |
+| Glide XP | 16.8% | 16.8% | 66.3% |
+| Glide XP + NA | 19.0% | 13.6% | 67.4% |
+| RxDock | 15.5% | **32.5%** | **51.9%** |
+| DOCK 6 grid | 18.1% | 16.6% | 65.3% |
+| DOCK 6 GB/SA | 16.8% | 17.3% | 65.8% |
+| smina Vinardo | 14.0% | 18.0% | 68.0% |
+| smina Vinardo, Glide's box | 10.0% | 21.0% | 69.0% |
+| smina Vina | 11.5% | 18.0% | 70.5% |
+| smina Vina, Glide's box | 9.0% | 18.5% | 72.5% |
+
+**And "retained" is not "generated".** Every program here uses its scoring
+function during the search as well as after it — to steer optimisation, to
+prune conformers, to cluster and to decide which ten poses survive to the
+output file. A correct pose may have been built and then dropped on score
+before it ever reached us. What we measure is therefore the loss at the
+**final ranking of the retained poses**, which is the only step visible from a
+program's output, and the "never retained" column is **not** a clean measure of
+search failure: scoring contributes to it by an amount we cannot separate. We
+use *retained-pose recovery* and *final ranking* for the two quantities we
+actually measure, and treat *sampling* and *scoring* as the mechanisms they
+bear on rather than as synonyms for them. §5 carries this as a limitation, and
+testing it properly needs re-docking at 20, 50 and 100 retained poses, which we
+did not do.
+
 **Where DOCK 6 qualifies this.** Adding a fifth program makes the claim more
 precise rather than weaker. DOCK 6 is among the *better* rankers here — it puts
 52.2% of its correct poses first, above Glide SP's 46.8% and far above RxDock's
@@ -545,7 +651,7 @@ precise rather than weaker. DOCK 6 is among the *better* rankers here — it put
 (best-of-10 34.7% against RxDock's 48.1%). So the two steps fail
 independently, and a program can be sampling-limited: DOCK 6 is. The claim this
 work supports is therefore not that sampling is adequate everywhere, but that
-**no setting tested converts more than 58.3% of its own successful sampling
+**no setting tested converts more than 58.3% of its own retained correct poses
 into a first-ranked pose**, and that for the strongest arms this ceiling costs
 more accuracy than any available change of program. That is the sense in which
 the 2021 inference holds.
@@ -592,9 +698,9 @@ consensus.
 65 of 210 instances carry at least one pre-specified flag (metal complex, no
 channel cation, ambiguous reference, assembly required, ligand modelled in more
 than one position, covalent); 63 of these survive into the 206-instance scored
-benchmark. Best-of-10 on the two subsets (**Table 4**):
+benchmark. Best-of-10 on the two subsets (**Table 6**):
 
-**Table 4.** Best-of-10 recovery on the structurally clean and the flagged
+**Table 6.** Best-of-10 recovery on the structurally clean and the flagged
 instances, five independent programs. *Drop* is the difference between the
 two, in percentage points.
 
@@ -622,15 +728,17 @@ do not draw one from it. Since 41 of those 63 are metal complexes, the
 *reading* we favour is that Glide's treatment of coordination chemistry
 rather than the difficulty of the complexes drives the clean-subset gap; the
 flagged-subset comparison is consistent with that and does not demonstrate
-it. *Caveat to keep in the
-text:* the flags were defined before docking, but the decision to analyse along
-them was taken after the headline was seen.
+it. One caveat belongs with this result: the flags were defined before
+docking, but the decision to analyse along them was taken after the headline
+was seen, so §3.5 is an exploratory analysis of pre-specified strata and not a
+pre-registered test.
 
 <!--FIG 5-->
 
-*(Withdrawn:* RxDock over Vinardo on flagged complexes was significant under
-the earlier metal-bond rule (17:6, p = 0.035) and is not under the current one
-(16:6, p = 0.052). One instance moved it. It is reported as not a difference.)
+One comparison in this family is reported as withdrawn. RxDock over Vinardo on
+flagged complexes was significant under the earlier metal-bond rule (17:6,
+p = 0.035) and is not under the current one (16:6, p = 0.052); a single
+instance moved it, and we report it as not a difference.
 
 ### 3.6 Difficulty follows the quadruplex more closely than the ligand
 
@@ -642,9 +750,9 @@ ligand, and 22 ligands appear against more than one quadruplex.
 
 Take difficulty to be the number of the five independent programs that recover
 a correct pose, and ask how much two instances differ in it, grouped by what
-they share (**Table 5**, **Figure 6**):
+they share (**Table 7**, **Figure 6**):
 
-**Table 5.** Mean difference in difficulty between the two instances of a
+**Table 7.** Mean difference in difficulty between the two instances of a
 pair, grouped by what the pair shares. Difficulty is the number of the five
 independent programs that recover a correct pose.
 
@@ -685,7 +793,7 @@ design can test. It does not say that nothing about the ligand matters, and
 
 ### 3.7 Which ligands are hard: size and flexibility, not flatness
 
-*(From `bio_audit.py`, table `bio.tsv`.)* §3.6 asks whether difficulty follows
+§3.6 asks whether difficulty follows
 the quadruplex or the ligand and answers: the quadruplex. It asks that of
 ligand *identity*, and identity is not all a ligand has. Four descriptors
 were computed from the deposited coordinates for **136 of the 167 instances
@@ -695,9 +803,9 @@ stack is measured rather than guessed — and each correlated against
 difficulty, the number of those five recovering a correct pose, with
 intervals from resampling whole quadruplex sequences. The 31 excluded are
 those whose stack could not be resolved; they are not a random sample of the
-set, and §5 carries the caveat. The four are given in **Table 6**.
+set, and §5 carries the caveat. The four are given in **Table 8**.
 
-**Table 6.** Ligand descriptors against difficulty, over the 136 instances
+**Table 8.** Ligand descriptors against difficulty, over the 136 instances
 whose tetrad stack resolves. ρ is Spearman's rank correlation; intervals come
 from resampling whole quadruplex sequences.
 
@@ -713,17 +821,22 @@ solved by fewer programs. Four descriptors are not four findings, though.
 Heavy atoms, span and planarity intercorrelate between 0.54 and 0.75, and once
 heavy-atom count is partialled out, planarity falls to −0.12 and span to
 −0.07. Rotatable bonds does not behave that way: its correlation with size is
-0.05, and it holds at −0.41 with size removed. **Two independent factors are
-at work, size and flexibility**, and the apparent planarity effect is size
-wearing a different name. Taking that column at face value would support
-"flat ligands dock better", which these data do not show.
+0.05, and it holds at −0.41 with size removed. **Size and flexibility
+therefore carry separable signal**, while the apparent planarity effect is
+attenuated to nothing once molecular size is controlled for. Partial
+correlation shows that the two are not redundant in these data; it does not
+establish that they act independently, and with four intercorrelated
+descriptors over 136 instances we do not claim they do. Taking the planarity
+row at face value would support "flat ligands dock better", which these data
+do not show.
 
 Flexibility surviving on its own is the more useful half. Size is in part a
 statement that scoring gets harder with more atoms, which is true of docking
 anywhere. Flexibility is a statement about conformational search, and it says
-that for quadruplex ligands the sampling problem is not solved even though
-§3.2 shows sampling is not where most accuracy is lost: a ligand with several
-rotatable bonds is measurably less likely to be recovered by any of the five.
+that for quadruplex ligands the sampling problem is not solved — which agrees
+with §3.2, where for every arm the largest component is the instances no
+correct pose was retained for: a ligand with several rotatable bonds is
+measurably less likely to be recovered by any of the five.
 
 **Binding mode cannot be separated from the receptor.** Classifying each
 deposited ligand by where it sits relative to the G-tetrad planes — located by
@@ -744,7 +857,7 @@ its ligand null rested on 218 pairs.
 
 ### 3.8 What the wrongly ranked pose usually is: the ligand laid down backwards
 
-*(Classification from `flips.py`, table `flips.tsv`; Figure 7.)* §3.2 established that more
+§3.2 established that more
 accuracy is lost when a correct pose is generated and not ranked first than to
 any available change of program. The rates do not say what the pose that *was*
 ranked first looks like. This section does.
@@ -756,9 +869,9 @@ deposited ligand and correlating an atom's position along that axis in the
 deposited pose with its position in the docked one. A correlation near -1
 means the molecule lies in the same place along the same line but **end for
 end**; near +1 means the same way round; in between means neither.
-**Table 7** gives the counts.
+**Table 9** gives the counts.
 
-**Table 7.** Ranking failures classified as the ligand laid down end for end,
+**Table 9.** Ranking failures classified as the ligand laid down end for end,
 by arm.
 
 | arm | ranking failures | reversed end for end | share |
@@ -839,6 +952,69 @@ threshold; both limits are stated in §5.
   as a fact about a complex from one run** — a point that applies to much of the
   existing literature.
 
+**The 2.0 Å threshold, uniformly applied.** The headline rates use each
+instance's own cutoff, which is 2.0 Å for 195 of 206 and that entry's NMR
+ensemble spread for the other 11 (§2.4). Table 10 reports every arm again at
+four uniform thresholds with those raised cuts set aside, so the headline
+definition is not load-bearing. It is not: at a uniform 2.0 Å no arm's top-1
+rate moves by more than 0.5 points and no best-of-10 rate by more than 1.0
+(RxDock 15.0 / 47.1 against its headline 15.5 / 48.1). The **2.5 Å column is
+the one to read against the 2021 study**, whose rates were at that threshold:
+our DOCK 6 grid arm recovers **23.1%** at top-1 there, against the 37.5% they
+reported on eight complexes of one quadruplex, and our best arm at 2.5 Å
+recovers 25.3%. The ranking gap is present at every threshold and widens with
+it — RxDock's is 13.1 points at 1.0 Å, 32.1 at 2.0, 38.8 at 2.5 and 37.8 at 3.0.
+
+**Table 10.** Recovery at uniform thresholds, top-1 / best-of-10, with the 11
+raised cutoffs set aside so every instance is judged at the same distance.
+
+| arm | 1.0 Å | 2.0 Å | 2.5 Å | 3.0 Å |
+|---|---:|---:|---:|---:|
+| Glide SP | 10.1 / 24.7 | 20.8 / 43.8 | 25.3 / 52.2 | 30.3 / 55.6 |
+| Glide SP + NA | 9.6 / 22.5 | 20.2 / 42.7 | 25.3 / 46.6 | 29.2 / 52.2 |
+| Glide XP | 6.0 / 14.1 | 16.8 / 33.2 | 23.9 / 39.1 | 28.8 / 45.7 |
+| Glide XP + NA | 6.5 / 14.7 | 19.0 / 32.6 | 24.5 / 40.8 | 32.1 / 45.7 |
+| RxDock | 4.9 / 18.0 | 15.0 / 47.1 | 23.8 / **62.6** | 34.5 / **72.3** |
+| DOCK 6 grid | 8.0 / 16.6 | 18.1 / 34.7 | 23.1 / 41.2 | 26.1 / 44.2 |
+| DOCK 6 GB/SA | 7.1 / 16.8 | 16.8 / 34.2 | 21.4 / 40.8 | 24.5 / 43.9 |
+| smina Vinardo | 7.5 / 15.0 | 14.0 / 31.5 | 17.0 / 38.0 | 22.0 / 43.5 |
+| smina Vinardo, Glide's box | 5.0 / 18.0 | 10.0 / 30.5 | 13.5 / 36.5 | 21.0 / 43.5 |
+| smina Vina | 4.0 / 14.0 | 11.5 / 29.5 | 14.5 / 39.5 | 20.0 / 45.0 |
+| smina Vina, Glide's box | 2.5 / 10.5 | 9.0 / 27.0 | 12.0 / 33.0 | 17.5 / 40.0 |
+
+**The intervals in Table 3 assume the instances are independent, and §2.6 says
+they are not.** Table 11 gives the same rates with 20 000 bootstrap resamples of
+whole quadruplex sequences, which is the unit §2.6 clusters on elsewhere. The
+intervals widen, but not by much — Glide SP's top-1 interval goes from
+15.5–27.3 to 14.2–28.1 — so the independence assumption was not carrying the
+headline. We report both: Wilson because it is the convention and is exact for
+the stated model, the clustered interval because the stated model is wrong.
+
+**Table 11.** Headline rates with 95% intervals from resampling whole
+quadruplex sequences rather than instances. Compare with the Wilson intervals
+in Table 3.
+
+| arm | top-1 | best-of-10 |
+|---|---:|---:|
+| Glide SP | 14.2–28.1 | 33.7–55.6 |
+| Glide SP + NA | 12.8–29.1 | 32.2–54.9 |
+| Glide XP | 10.9–23.7 | 24.9–43.8 |
+| Glide XP + NA | 12.7–26.9 | 24.1–42.3 |
+| RxDock | 10.0–21.3 | 39.1–57.3 |
+| DOCK 6 grid | 12.1–24.9 | 25.0–44.8 |
+| DOCK 6 GB/SA | 11.3–23.1 | 24.5–44.4 |
+| smina Vinardo | 8.6–20.6 | 23.8–40.8 |
+| smina Vinardo, Glide's box | 5.7–14.9 | 23.1–39.3 |
+| smina Vina | 7.0–16.9 | 21.5–38.3 |
+| smina Vina, Glide's box | 5.6–12.9 | 19.3–36.6 |
+
+**No equivalence is claimed anywhere.** Where this paper says two settings
+cannot be told apart it means no statistically significant difference was
+detected, not that their performance is equal. With 178 to 206 instances a
+difference of a few points would not be detected reliably, and the intervals
+above show how wide the compatible range is. Establishing equivalence would
+need a pre-stated margin and an equivalence test, and we ran neither.
+
 ---
 
 ## 4. Discussion
@@ -849,7 +1025,7 @@ The central result of this work is a confirmation, and a bounded one.
 Dickerhoff et al. inferred from eight complexes that quadruplex docking is
 limited by scoring rather than sampling. On 206 instances, eleven settings and
 five programs, the scoring half holds in the precise sense set out in §3.2: no
-setting converts more than 58.3% of its own successful sampling into a
+setting converts more than 58.3% of its own retained correct poses into a
 first-ranked pose, and the loss that causes is larger than any available change
 of program. The sampling half does not hold, and we do not claim it. Thirty-one
 per cent of the benchmark is never found by any program even at best-of-10,
@@ -1133,6 +1309,45 @@ Stated in full, and each is in the repository record:
     protein–ligand benchmarking treats this as mandatory and our success rates
     should be read as upper bounds for that reason.
 
+18. **Retained poses are not all generated poses (§3.2).** Every program here
+    uses its scoring function inside the search as well as after it, to steer
+    optimisation, prune conformers, cluster and decide which ten poses are
+    written out. A correct pose may therefore have been built and dropped on
+    score before it reached us. What §3.2 measures is the loss at the final
+    ranking of the retained poses; the "never retained" column is not a clean
+    measure of search failure, and we cannot say how much of it scoring
+    caused. Settling this needs re-docking at 20, 50 and 100 retained poses on
+    at least a representative subset, which we did not run. For the same
+    reason the paper says *retained-pose recovery* and *final ranking* where it
+    means the quantities measured, and reserves *sampling* and *scoring* for
+    the mechanisms.
+
+19. **Five programs, four engines (§2.3).** Vina and Vinardo are distinct
+    scoring functions sharing smina's search, so where a count of five
+    programs is used — §3.3's unsolved set and §3.4's consensus — the two
+    contribute independent *rankings* but not independent *searches*. A pose
+    both retain is one search finding it, not two. The 64-instance hard set is
+    therefore slightly more pessimistic than a five-engine count would make it,
+    and §3.4's consensus ceiling slightly more optimistic.
+
+20. **No topology annotation.** The benchmark records sequences, not folds.
+    Forty-three of the 123 entries name a topology in their title and all
+    three classes appear among them, but we did not classify the remaining 80,
+    so no per-topology success rate can be reported and the §3.6 result is a
+    statement about sequences rather than about parallel, hybrid or
+    antiparallel structures. Loop arrangement, groove accessibility and
+    terminal-tetrad exposure differ between the classes and plausibly affect
+    docking difficulty; annotating them is the single most useful extension to
+    this benchmark and it does not need any re-docking.
+
+21. **Experimental reference uncertainty.** The set mixes X-ray and NMR
+    references and scores against one model. §2.4 raises the cutoff for the 11
+    instances whose NMR ensemble moves further than 2.0 Å, but crystallographic
+    resolution, ligand occupancy and alternative conformations are not recorded
+    and recovery is not reported by experimental method. For the reversal
+    analysis in particular, an orientation we score as wrong may in some cases
+    be compatible with the experimental restraints.
+
 ---
 
 ## 6. References
@@ -1273,8 +1488,10 @@ entries, so no shared experiment explains their agreement. Permutation test,
 **Figure 7.** A ranking failure is often the ligand laid down backwards.
 Across Glide SP, Glide XP, Vina and RxDock, 65 of 173 ranking failures (38%)
 place the ligand on the correct face but end for end. Flips are 29% of all
-poses generated, so scoring favours them only slightly (p = 0.010, resampling
-the 110 distinct complexes); no single arm reaches significance. Potassium in
+poses generated, so scoring favours them only slightly: p = 0.010 resampling
+the 110 distinct complexes, and p = 0.027 resampling the 44 quadruplex
+sequences, which is the coarser unit and the figure the Abstract quotes. No
+single arm reaches significance. Potassium in
 purple. Both complexes are unflagged, so neither can be dismissed as a broken
 entry. In A all ten generated poses lie on the same face as the deposited
 ligand; the top-ranked one is reversed within it.

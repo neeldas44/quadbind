@@ -539,9 +539,21 @@ def fig7(path="fig7.svg"):
     s.sub("correct face but end for end. Flips are %s%% of all poses "
                      "generated, so scoring favours them only"
                      % f["pool_pct"])
-    s.sub("slightly (p = %s, resampling the %s distinct complexes); "
-                     "no single arm reaches significance."
+    # Two p-values, and they must be told apart: the by-complex one is what
+    # flips.py derives, the by-sequence one is the coarser cluster the Abstract
+    # quotes. A caption giving only one of them invites the reader to match it
+    # against the other.
+    st = read_summary("stats_summary.tsv")
+    seq, nseq = st.get("flips_sequence_p"), st.get("flips_sequence_clusters")
+    if seq is None or nseq is None:
+        raise SystemExit("fig7: stats_summary.tsv lacks the sequence-clustered "
+                         "reversal p; run stats_audit.py first")
+    s.sub("slightly: p = %s resampling the %s distinct complexes, and"
                      % (f["cluster_p"], f["complexes"]))
+    s.sub("p = %s resampling the %s quadruplex sequences, which is the coarser"
+                     % (seq, nseq))
+    s.sub("unit and the figure the Abstract quotes. No single arm reaches "
+                     "significance.")
 
     xa, xb = HEAD, HEAD + pw + 14
     for x, letter, cap in ((xa, "A", "7X8O, ranking failure"),
