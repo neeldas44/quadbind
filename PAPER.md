@@ -466,12 +466,12 @@ ranking failures, 20 000 times, which is what stops a complex docked by several
 arms from counting as several independent observations; the pooled binomial
 that ignores this is reported alongside, and rejected, in §3.8.
 
-Forty-one p-values appear in the body. They are of three kinds — exact
+Forty-two p-values appear in the body. They are of three kinds — exact
 binomial tests on discordant pairs, permutation tests, and the cluster
 bootstraps described above — and they are reported without multiplicity
 correction except where a Holm-adjusted value is given beside them. The
 Abstract repeats three and one figure caption one more; those repeats are not
-further comparisons and are not counted. One of the forty-one, the pooled
+further comparisons and are not counted. One of the forty-two, the pooled
 binomial in §3.8, is reported only in order to be set aside as invalid. P-values near 0.05 are treated as describing the data rather than
 establishing a difference, and one such comparison is reported as not a
 difference in §3.5.
@@ -789,12 +789,18 @@ problems of different kinds — an absent channel cation, an ambiguous reference
 and a coordinated ruthenium are not the same difficulty — so the chemically
 defined exclusion is reported separately: every metal-containing and
 covalently bound instance removed, 42 of 206, leaving **164 instances with no
-metal and no covalent bond** (Table 6b). Every headline conclusion re-derived on this subset
-survives it, and two sharpen. Glide SP rises
+metal and no covalent bond** (Table 6b). Most headline conclusions re-derive on this subset,
+two sharpen, and one weakens; the weakening is reported here rather than left
+to the point estimate. Glide SP rises
 from 20.8% to **24.1%** at top-1 and RxDock falls from 15.5% to **11.6%**, so
 the top-1 gap between them widens rather than closing; RxDock's ranking deficit
-grows from 32.5 to **34.1 points** and the headline difference of §3.2 remains
-positive at **10.0 points**. The result that moves most is the hard set, and it
+grows from 32.5 to **34.1 points**. The headline difference of §3.2 stays
+positive at **10.0 points** but **its interval now crosses zero, −4.6 to 18.0
+(p = 0.096)**, against 1.5 to 18.6 on the full set. Dropping 42 of 206
+instances costs enough precision that the comparison is no longer established
+on what remains, so on this subset we report the direction and not the
+finding. The inter-arm spread also widens, from 20.6 to 24.1 points, which is
+most of why: the quantity being exceeded grows while the sample shrinks. The result that moves most is the hard set, and it
 moves the wrong way for the comfortable reading: with the metal complexes gone,
 the share of the benchmark no program solves **rises from 31.1% to 35.4%**, and
 on the subset all five answered from 29.3% to 32.4%. So the metal complexes do not explain the
@@ -1412,6 +1418,54 @@ report replicate runs.
    references differs by up to twenty points for the same program (§S2), so
    a rate quoted without the composition of its reference set is not
    comparable with anyone else's.
+
+### What the benchmark gives someone building a method
+
+The practice points above are addressed to people running docking. The set
+was assembled so that it could also be used by people improving it, and that
+use is worth stating rather than leaving to be inferred.
+
+**A target set and a test set, already separated.** The 64 instances no
+representative configuration recovers (§3.3, listed in §S4) are a test set for
+any method claiming to do better; they are not a random sample of difficulty
+but the residue that defeats four engines. Separately, the instances where an
+arm retained a correct pose and ranked a wrong one first are a training set
+for reranking specifically, because in each the correct answer demonstrably
+was in the pose list — 42 of them for Glide SP alone. The two sets answer
+different questions and should not be pooled.
+
+**A ceiling, before any work is done.** A method that reorders an existing
+pose set cannot exceed that set's best-of-10 rate, so on these inputs it is
+bounded by 44.4% for Glide SP's poses and 48.1% for RxDock's. A reranker
+reaching 40% on this benchmark is near the attainable limit rather than
+underperforming, and that distinction is not available from top-1 rates alone.
+The 12.0-point figure of §3.2 is the gain from *perfect* reordering: an oracle,
+not a demonstrated improvement.
+
+**A failure mode specific enough to target.** 62 of 152 validated ranking
+failures (40.8%) are the deposited pose end for end, most of them on the
+correct tetrad face and within 3.0 Å of its centroid (§3.8). This is narrower
+than "the scoring function is inaccurate" and suggests a specific intervention
+— a term sensitive to direction within the stacking plane — which §3.8's own
+negative result does not test and does not license us to claim will work.
+`flips.tsv` carries the per-pose geometry needed to build labels for it.
+
+**Inputs that make a new arm comparable.** The prepared receptors and ligands
+are hash-frozen (§2.2), so a twelfth configuration can be run against the same
+files and compared without re-preparing anything. Two cautions transfer with
+them. Denominators are not interchangeable: Table 4 gives every arm on its own
+answered instances, on all 206 with an unanswered instance counted as a
+failure, and on the 164 every arm answered, and a program that declines the
+awkward cases will flatter itself on the first. And 206 instances are not 206
+independent observations — they come from 62 quadruplexes, and an uncorrected
+test over all 206 returns a p-value that is too small (§2.6).
+
+**Two defects worth checking against one's own results.** The
+`sphere_selector` parse fault silently truncated the binding site on ten of
+126 receptors, and the GB/SA path had never produced a pose on any instance
+(§2.5, §S1). Neither announced itself. Anyone holding DOCK 6 results on
+nucleic acids has reason to re-run them with the patch, which is in the
+repository.
 
 ### What this work does not show
 

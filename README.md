@@ -16,7 +16,7 @@ generated. The best top-1 pose recovery is 20.8% (Glide SP), the best
 best-of-10 is 48.1% (RxDock), and **64 of 206 complexes are solved by no
 program at all**, even allowing ten poses.
 
-This confirms and quantifies, on a set 26 times larger and across 123
+This confirms and quantifies, on a set 26 times larger and across 62
 quadruplexes rather than one, the inference drawn from eight complexes by
 Dickerhoff et al. (*Int. J. Mol. Sci.* **2021**, 22, 10801).
 

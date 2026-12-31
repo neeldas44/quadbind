@@ -27,6 +27,7 @@ import supp_tables
 
 DOC = "RESULTS.md"
 import re
+import sys
 PAPER = "PAPER.md"
 SUPP = "SUPPLEMENTARY.md"
 
@@ -1978,6 +1979,141 @@ def run(c):
     else:
         for _ph, _why in _still:
             c.bad.append("retired phrase is back: %r (%s)" % (_ph, _why))
+
+    # EXPLAINER.md is the viva sheet, and until now nothing checked it at all,
+    # so a number in it could contradict the paper indefinitely. It is
+    # generated from the same tables, but generation is not proof: check that
+    # every figure it states appears in the manuscript or its tables.
+    try:
+        _exp = io.open("EXPLAINER.md", encoding="utf-8").read()
+    except FileNotFoundError:
+        _exp = None
+    if _exp is None:
+        c.bad.append("EXPLAINER.md is missing")
+    else:
+        if re.search(r"\{[a-z0-9_]+\}", _exp):
+            c.bad.append("EXPLAINER.md has unsubstituted placeholders; run"
+                         " python3 explainer.py")
+        else:
+            c.ok += 1
+        # The exact check is regeneration. Two weaker ones were tried first
+        # and both let a wrong top-1 rate of 27.3 through: "does the number
+        # exist anywhere in the manuscript" (27.3 is Glide SP's interval
+        # bound) and "does the traced value appear anywhere in the explainer"
+        # (20.8 appears in several sentences). Only comparing the file with
+        # what the tables produce asks the right question.
+        import subprocess
+        try:
+            _r = subprocess.run([sys.executable, "explainer.py", "--check"],
+                                capture_output=True, text=True, timeout=90)
+            _rc, _out = _r.returncode, (_r.stdout or "").strip()
+        except Exception as _e:
+            _rc, _out = None, str(_e)
+        if _rc == 0:
+            c.ok += 1
+        elif _rc is None:
+            c.bad.append("could not check EXPLAINER.md against the tables: %s"
+                         % _out)
+        else:
+            c.bad.append("EXPLAINER.md is not what the tables produce -- %s"
+                         % " / ".join(_out.split("\n"))[:240])
+        try:
+            _prov = [l.rstrip("\n").split("\t")
+                     for l in io.open("explainer_values.tsv",
+                                      encoding="utf-8")][1:]
+        except FileNotFoundError:
+            _prov = None
+        if _prov is None:
+            c.bad.append("explainer_values.tsv is missing; run"
+                         " python3 explainer.py")
+        elif not _prov:
+            c.bad.append("explainer_values.tsv traces no values")
+        else:
+            _tbl, _bad_prov = {}, []
+            for _ph, _val, _src, _key in _prov:
+                if _src not in _tbl:
+                    _tbl[_src] = {}
+                    for _i, _l in enumerate(io.open(_src, encoding="utf-8")):
+                        if _i:
+                            _k, _v = _l.rstrip("\n").split("\t")
+                            _tbl[_src][_k] = _v
+                _now = _tbl[_src].get(_key)
+                if _now != _val:
+                    _bad_prov.append("%s: %s is now %s, not %s"
+                                     % (_ph, _key, _now, _val))
+                elif _val not in _exp:
+                    _bad_prov.append("%s: %s absent from EXPLAINER.md"
+                                     % (_ph, _val))
+            if not _bad_prov:
+                c.ok += 1
+            else:
+                for _b in _bad_prov[:8]:
+                    c.bad.append("EXPLAINER value out of date -- %s" % _b)
+
+        _hay = " ".join((_paper_src + " " + _supp_src).split())
+        _hayf = _hay.replace(",", "").replace(" ", "")
+        # Section numbers, years and list markers are not claims about data.
+        _skip = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12",
+                 "13", "14", "15", "16", "17", "18", "2021", "2022", "95",
+                 "0.5", "1.0", "2.0", "2.5", "3.0", "5"}
+        _miss = []
+        for _x in re.findall(r"\d+(?:\.\d+)?", _exp):
+            if _x in _skip or _x in _miss:
+                continue
+            if _x in _hay or _x in _hayf:
+                continue
+            _miss.append(_x)
+        if not _miss:
+            c.ok += 1
+        else:
+            c.bad.append("EXPLAINER.md states figures the manuscript does"
+                         " not: %s" % ", ".join(_miss[:12]))
+
+    # The README is the repository's front page and nothing checked it, which
+    # is how it came to claim 123 quadruplexes where there are 62 in 123
+    # entries -- doubling the headline count on the first thing a reader sees.
+    import collections as _coll
+    _rr = round2.rows()
+    _per = _coll.defaultdict(dict)
+    for _r in _rr:
+        _per[_r["instance"]][_r["arm"]] = _r
+    _FIVE = ("sp", "default", "vina", "vinardo", "d6_eem")
+    _n_inst = len(_per)
+    _n_entry = len({i.split("_")[0] for i in _per})
+    _n_lig = len({i.split("_")[1] for i in _per})
+    _n_quad = len(set(__import__("figures").sequences().values()))
+    _n_hard = sum(1 for _d in _per.values()
+                  if any(a in _d for a in _FIVE)
+                  and not any(_d[a]["hit_best"] == "1"
+                              for a in _FIVE if a in _d))
+    try:
+        _rd = " ".join(io.open("README.md", encoding="utf-8").read().split())
+    except FileNotFoundError:
+        _rd = None
+    if _rd is None:
+        c.bad.append("README.md is missing")
+    else:
+        for _lab, _txt in (
+                ("instances", "**%d binding instances" % _n_inst),
+                ("entries", "from %d PDB entries" % _n_entry),
+                ("ligands", "covering %d distinct ligands" % _n_lig),
+                ("quadruplexes", "across %d quadruplexes rather than one"
+                 % _n_quad),
+                ("hard set", "**%d of %d complexes are solved by no program"
+                 % (_n_hard, _n_inst)),
+        ):
+            if _txt in _rd:
+                c.ok += 1
+            else:
+                c.bad.append("README's %s figure is not what the tables give"
+                             " (expected %r)" % (_lab, _txt))
+
+    # 4's training-set count, new with that section, derived rather than typed
+    _rf = sum(1 for _d in _per.values()
+              if "sp" in _d and _d["sp"]["hit_best"] == "1"
+              and _d["sp"]["hit_top1"] == "0")
+    c.flow("4 Glide SP ranking failures as a training set",
+           "%d of them for Glide SP alone" % _rf)
 
     c.skipped = [
         "anything sourced from a run log rather than a scored table: pose counts,"
