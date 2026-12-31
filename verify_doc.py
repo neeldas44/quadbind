@@ -1529,6 +1529,42 @@ def run(c):
             c.ok += 1
         else:
             c.bad.append("S6's published column does not match 3.2")
+    # Table S8: the eleven per-arm intervals, and the two claims made about
+    # them. The flip is the point -- a rerun that removed it, or added a
+    # second one, must not leave the prose saying "one pair moves".
+    if _cs:
+        import supp_tables as _sx
+        _kd = _sx.clust()
+        _s8, _worst8, _at8 = _sx.s2_table(_kd)
+        _fl8 = _sx.s2_flips(_kd)
+        _w8 = _sx.s2_widths(_kd)
+        # every arm of Table S2 must appear in Table S8
+        if len(_s8) - 2 == len(_sx.S2_ARMS):
+            c.ok += 1
+        else:
+            c.bad.append("Table S8 lists %d arms; Table S2 has %d"
+                         % (len(_s8) - 2, len(_sx.S2_ARMS)))
+        c.flow("S8 largest width change",
+               "width by more than **%.1f points**" % _worst8)
+        c.flow("S8 how many widen",
+               "widens %d of the %d at top-1" % _w8["top-1"])
+        c.flow("S8 how many widen at best-of-10",
+               "and %d of the %d at best-of-10" % _w8["best-of-10"])
+        if len(_fl8) == 1:
+            c.flow("S8 the pair that moves",
+                   "One pair moves. %s and %s, compared at %s"
+                   % (_fl8[0][0], _fl8[0][1], _fl8[0][2]))
+            c.flow("S8 the overlap it moves from",
+                   "overlap by %.1f points" % _fl8[0][4])
+            c.flow("S8 the gap it moves to",
+                   "clear each other by %.1f" % _fl8[0][5])
+        elif not _fl8:
+            c.flow("S8 no pair moves",
+                   "No pair of arms changes whether their intervals")
+        else:
+            c.bad.append("Table S8 has %d pairs moving; the prose is written"
+                         " for one" % len(_fl8))
+
     c.skipped = [
         "anything sourced from a run log rather than a scored table: pose counts,"
         " timings, crash diagnoses, the premetal XP test, the 0-pose first run",

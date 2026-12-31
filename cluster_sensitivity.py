@@ -29,6 +29,12 @@ import tempfile
 OUT = "cluster_sensitivity.tsv"
 # every table one of these runs rewrites, and so every table to put back
 WRITES = ("stats_summary.tsv", "topology_summary.tsv", "sensitivity_summary.tsv")
+# every script run_unit invokes must have its output table in WRITES, or a
+# coarse-unit run leaves coarse numbers in a table the paper quotes
+RUNS = {"topology.py": "topology_summary.tsv",
+        "sensitivity.py": "sensitivity_summary.tsv",
+        "stats_audit.py": "stats_summary.tsv"}
+assert set(RUNS.values()) <= set(WRITES)
 ENV = "QUADBIND_CLUSTER_UNIT"
 
 
@@ -102,18 +108,24 @@ def run_unit(coarse):
         out["var_resid_pct"] = "%.1f" % v["resid_pct"]
         out["gee_seq"] = "%.3f" % v["gee_seq"]
         out["gee_lig"] = "%.3f" % v["gee_lig"]
-        for script, keys in (
-                ("topology.py", ("spread", "spread_p", "spread_clusters",
-                                 "split_sequences")),
-                ("sensitivity.py", ("vina_gain_lo", "vina_gain_hi",
-                                    "vina_gain_clusters", "vinardo_gain_lo",
-                                    "vinardo_gain_hi"))):
-            subprocess.run([sys.executable, script], capture_output=True,
-                           text=True, env=env)
-            src = ("topology_summary.tsv" if script == "topology.py"
-                   else "sensitivity_summary.tsv")
+        for script, src, keys in (
+                ("topology.py", "topology_summary.tsv",
+                 ("spread", "spread_p", "spread_clusters", "split_sequences")),
+                ("sensitivity.py", "sensitivity_summary.tsv",
+                 ("vina_gain_lo", "vina_gain_hi", "vina_gain_clusters",
+                  "vinardo_gain_lo", "vinardo_gain_hi")),
+                # Table S2's eleven per-arm clustered intervals. stats_audit
+                # writes them as <arm>_top1_seqci / <arm>_best_seqci, so the
+                # keys are discovered rather than listed: an arm added later
+                # is then picked up instead of silently missing.
+                ("stats_audit.py", "stats_summary.tsv", None)):
+            r = subprocess.run([sys.executable, script], capture_output=True,
+                               text=True, env=env)
+            if r.returncode:
+                raise SystemExit("%s failed:\n%s" % (script, r.stderr[-800:]))
             d = _read(src)
-            for k in keys:
+            for k in (keys if keys is not None
+                      else sorted(x for x in d if x.endswith("_seqci"))):
                 out[k] = d.get(k, "")
         return out
     finally:

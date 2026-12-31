@@ -23,6 +23,7 @@ from the data and are not maintained by hand.
 import collections
 import csv
 import io
+import re
 import sys
 
 TABLE = "pose_rmsd.tsv"
@@ -192,6 +193,100 @@ CLUST_ROWS = [
 ]
 
 
+# Table S2's arms, in the order Table S2 lists them, against the keys
+# stats_audit writes.
+S2_ARMS = [("glide_sp", "Glide SP"), ("glide_sp+na", "Glide SP + NA"),
+           ("glide_xp", "Glide XP"), ("glide_xp+na", "Glide XP + NA"),
+           ("rxdock", "RxDock"), ("dock_6_grid", "DOCK 6 grid"),
+           ("dock_6_gbsa", "DOCK 6 GB/SA"), ("vinardo", "smina Vinardo"),
+           ("vinardo_tight", "smina Vinardo, Glide's box"),
+           ("vina", "smina Vina"), ("vina_tight", "smina Vina, Glide's box")]
+
+
+def _width(span):
+    """The width of a 'lo-hi' interval, for comparing two of them.
+
+    Split on the hyphen only where it separates the two numbers: a negative
+    lower bound makes a plain split("-") give three fields and silently
+    mis-parse, and some clustered intervals elsewhere in the analysis do go
+    negative.
+    """
+    m = re.match(r"^\s*(-?\d+(?:\.\d+)?)\s*-\s*(-?\d+(?:\.\d+)?)\s*$",
+                 span or "")
+    return float(m.group(2)) - float(m.group(1)) if m else None
+
+
+def s2_flips(d):
+    """Arm pairs whose intervals stop or start overlapping under the coarse unit.
+
+    Overlap of two marginal intervals is not a test of difference -- the
+    paired tests of 3.1 are, and those are unchanged -- but a reader will
+    read the table that way, so any pair that moves is named rather than
+    left to be noticed.
+    """
+    out = []
+    for which, lab in (("top1", "top-1"), ("best", "best-of-10")):
+        arms = []
+        for k, name in S2_ARMS:
+            key = "%s_%s_seqci" % (k, which)
+            if key in d:
+                f, c = _span(d[key][0]), _span(d[key][1])
+                if f and c:
+                    arms.append((name, f, c))
+        for i in range(len(arms)):
+            for j in range(i + 1, len(arms)):
+                (na, fa, ca), (nb, fb, cb) = arms[i], arms[j]
+                dis_f = fa[1] < fb[0] or fb[1] < fa[0]
+                dis_c = ca[1] < cb[0] or cb[1] < ca[0]
+                if dis_f != dis_c:
+                    # how far they overlap / clear, under each unit
+                    gap = lambda x, y: (max(x[0], y[0]) - min(x[1], y[1]))
+                    out.append((na, nb, lab, dis_c,
+                                abs(gap(fa, fb)), abs(gap(ca, cb))))
+    return out
+
+
+def s2_widths(d):
+    """(wider, total) under the coarse unit, per step."""
+    res = {}
+    for which, lab in (("top1", "top-1"), ("best", "best-of-10")):
+        wider = tot = 0
+        for k, _ in S2_ARMS:
+            key = "%s_%s_seqci" % (k, which)
+            if key in d:
+                f, c = _width(d[key][0]), _width(d[key][1])
+                if f is not None and c is not None:
+                    tot += 1
+                    wider += c > f
+        res[lab] = (wider, tot)
+    return res
+
+
+def _span(s):
+    m = re.match(r"^\s*(-?\d+(?:\.\d+)?)\s*-\s*(-?\d+(?:\.\d+)?)\s*$",
+                 s or "")
+    return (float(m.group(1)), float(m.group(2))) if m else None
+
+
+def s2_table(d):
+    """Table S2's eleven arms under both units, with the largest shift."""
+    out = ["| arm | top-1, published | top-1, sequence alone |"
+           " best-of-10, published | best-of-10, sequence alone |",
+           "|---|---|---|---|---|"]
+    worst, worst_at = 0.0, ""
+    for key, label in S2_ARMS:
+        t, b = d.get(key + "_top1_seqci"), d.get(key + "_best_seqci")
+        if not t or not b:
+            continue
+        out.append("| %s | %s | %s | %s | %s |"
+                   % (label, t[0], t[1], b[0], b[1]))
+        for span, which in ((t, "top-1"), (b, "best-of-10")):
+            wf, wc = _width(span[0]), _width(span[1])
+            if wf is not None and wc is not None and abs(wc - wf) > worst:
+                worst, worst_at = abs(wc - wf), "%s at %s" % (label, which)
+    return out, worst, worst_at
+
+
 def clust():
     d = {}
     try:
@@ -325,12 +420,55 @@ def build():
         body.append("thing \u2014 arriving from the other direction, and it is why")
         body.append("the finer unit is the one reported.")
         body.append("")
+        _s2, _worst, _at = s2_table(kd)
+        _fl = s2_flips(kd)
+        _w = s2_widths(kd)
+        if len(_s2) > 2:
+            body.append("**Table S2's own intervals.** The eleven per-arm")
+            body.append("clustered intervals are the one clustered result not")
+            body.append("in Table S7, because they are a table rather than a")
+            body.append("figure; Table S8 gives them under both units. No")
+            body.append("interval changes width by more than **%.1f points**"
+                        % _worst)
+            body.append("(%s). The coarser unit widens %s of the %s at top-1"
+                        % (_at, _w["top-1"][0], _w["top-1"][1]))
+            body.append("and %s of the %s at best-of-10, which is the"
+                        % (_w["best-of-10"][0], _w["best-of-10"][1]))
+            body.append("direction fewer clusters predict, but not uniformly:")
+            body.append("the intervals shift as well as widen.")
+            body.append("")
+            if _fl:
+                _n, _m, _step, _now, _gf, _gc = _fl[0]
+                body.append("One pair moves. %s and %s, compared at %s, go"
+                            % (_n, _m, _step))
+                body.append("from intervals that overlap by %.1f points to"
+                            % _gf)
+                body.append("intervals that clear each other by %.1f \u2014 a"
+                            % _gc)
+                body.append("change of side for two intervals that essentially")
+                body.append("touch under either unit. We name it because a")
+                body.append("reader will read Table S8 for overlap, and note")
+                body.append("that overlap between two marginal intervals is")
+                body.append("not a test of the difference between them: the")
+                body.append("paired tests of \u00a73.1 are, and those are")
+                body.append("identical under both units, arm for arm.")
+            else:
+                body.append("No pair of arms changes whether their intervals")
+                body.append("overlap.")
+            body.append("")
         body.append("**Table S7.** Every clustered figure under both units.")
         body.append("Generated by `cluster_sensitivity.py`, which runs the whole")
         body.append("analysis twice and restores the paper's own tables")
         body.append("afterwards.")
         body.append("")
         body.extend(kt)
+        if len(_s2) > 2:
+            body.append("")
+            body.append("**Table S8.** Table S2's per-arm clustered intervals")
+            body.append("under both units, as 95% intervals in percentage")
+            body.append("points.")
+            body.append("")
+            body.extend(_s2)
     return "\n".join(body) + "\n"
 
 
@@ -347,6 +485,10 @@ def write(path=SUPP):
 
 
 def _selftest():
+    assert abs(_width("14.2-28.1") - 13.9) < 1e-9
+    assert abs(_width("-44.0-7.4") - 51.4) < 1e-9, _width("-44.0-7.4")
+    assert _width("") is None and _width(None) is None
+    assert _width("not an interval") is None
     rs = [{"instance": "A_X_1", "arm": a, "hit_best": "0", "hit_top1": "0",
            "pdb_id": "A"} for a in FIVE]
     assert hard_set(rs) == ["A_X_1"], hard_set(rs)
