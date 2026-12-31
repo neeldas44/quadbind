@@ -212,7 +212,7 @@ not the deposited structure near the ligand. Three lose site atoms (`7OTB`,
 `7QVQ`, `8G2N`, 5–34 atoms each) and one has no channel cation where one is
 required (`26JR`). The scored benchmark is therefore **206 instances / 123
 entries / 77 distinct ligands**, listed entry by entry in §S5. Sensitivity to this exclusion is reported in
-§S2.
+§3.10, with the full treatment in §S2.
 
 Four further instances are flagged but **kept**: their deposited pose does not
 contact its own receptor. Measured as the closest heavy-atom distance from the
@@ -385,8 +385,8 @@ made **38 of 199 rows in the grid arm and 35 of 196 in the GB/SA arm**
 unscoreable — every metal instance either arm answered — and it left bond
 records pointing at bonds that no longer existed, which made a further seven
 instances unreadable rather than merely unscored. Both are corrected and both
-are documented in §S1, with the evidence that the correction touched no other
-arm.
+are documented in §2.5 and §S1, with the evidence that the correction touched
+no other arm.
 
 ### 2.5 Silent defects in the docking toolchain
 

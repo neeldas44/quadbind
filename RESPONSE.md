@@ -316,6 +316,14 @@ referred to somewhere and every reference must resolve. That last check found
 three tables — 10, S5 and S6 — that no sentence pointed a reader to, and they
 now have their pointers.
 
+Section cross-references are checked the same way in both directions: every
+§ reference must resolve to a section that exists, and every numbered
+subsection must be referred to somewhere. That found §2.5 and §3.10 — the two
+short summaries whose detail sits in §S1 and §S2 — reachable only by reading
+straight through, because every pointer in the paper went to the
+supplementary and skipped them. Both are now referenced from the methods
+sections they summarise.
+
 Two smaller caption corrections: Figure 5 listed the flagged strata as
 including "multi-position", which names a flag (`MULTI_POSITION`, more than
 one occupancy) that is **not** one of §3.5's six; the stratum meant is

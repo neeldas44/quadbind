@@ -1801,6 +1801,48 @@ def run(c):
     else:
         c.bad.append("no table captions found to check")
 
+    # Section cross-references, both directions. A reference into thin air
+    # misdirects a reader; a numbered subsection nothing points at reads as
+    # though it is not there, which is how 3.10 and 2.5 came to look missing.
+    # Top-level narrative sections are exempt: nobody cross-references
+    # "Introduction".
+    _EXEMPT = {"1", "2", "6", "7"}
+    _heads, _doc2 = set(), ""
+    for _path in (PAPER, SUPP):
+        try:
+            _src = io.open(_path, encoding="utf-8").read()
+        except FileNotFoundError:
+            continue
+        _doc2 += _src + "\n"
+        for _m in re.finditer(r"^#{2,3} (S?\d+(?:\.\d+)?[a-z]?)[.\uff0e]?\s",
+                              _src, re.M):
+            _heads.add(_m.group(1))
+    # Headings carry no section sign, so a heading cannot cite itself; the
+    # assertion below keeps that true if the heading style ever changes.
+    assert not re.search(r"^#{2,3} \u00a7", _doc2, re.M), \
+        "a heading now carries a section sign, so headings would self-cite"
+    _refs = set(re.findall(r"\u00a7+\s?(S?\d+(?:\.\d+)?[a-z]?)", _doc2))
+    for _m in re.finditer(
+            r"\u00a7\u00a7\s?(S?\d+(?:\.\d+)?)[,\s]+(?:and\s+)?(S?\d+(?:\.\d+)?)",
+            _doc2):
+        _refs.add(_m.group(1))
+        _refs.add(_m.group(2))
+    if not _heads or not _refs:
+        c.bad.append("the section-reference check found nothing to check")
+    else:
+        _ghost2 = sorted(_refs - _heads)
+        if not _ghost2:
+            c.ok += 1
+        else:
+            c.bad.append("references point at sections that do not exist: %s"
+                         % ", ".join("\u00a7" + x for x in _ghost2))
+        _orph2 = sorted(x for x in _heads - _refs if x not in _EXEMPT)
+        if not _orph2:
+            c.ok += 1
+        else:
+            c.bad.append("sections nothing refers to: %s"
+                         % ", ".join("\u00a7" + x for x in _orph2))
+
     c.skipped = [
         "anything sourced from a run log rather than a scored table: pose counts,"
         " timings, crash diagnoses, the premetal XP test, the 0-pose first run",
