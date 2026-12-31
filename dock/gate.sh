@@ -26,6 +26,7 @@ for m in pose_bonds d6_names frame_audit; do
   if python3 "$m.py" >/dev/null 2>&1; then echo "  $m ok"; else echo "  $m FAILED"; fi
 done
 for m in d6_rescore d6_clustercmp mksurf dock6_mol2 figures flips svg2pdf \
-         structfig stats_audit bio_audit refs_check refs_verify md2docx; do
+         structfig stats_audit bio_audit topology refs_check refs_verify \
+         md2docx; do
   if python3 "$m.py" --self-test >/dev/null 2>&1; then echo "  $m ok"; else echo "  $m FAILED"; fi
 done

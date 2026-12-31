@@ -27,6 +27,8 @@ TABLE = "pose_rmsd.tsv"
 SUMMARY = []            # (label, b, c, exact p, obs, lo, hi, boot p)
 SEQP = [None]           # 3.7 re-clustered by sequence
 SEQN = [None]           # how many sequences that clustering used
+SEQP_ADJ = [None]       # the same, with the correct pose out of the baseline
+GAP = []                # 3.6 receptor-vs-ligand gap: (gap, p, p_seq, p_lig)
 WILSON = []             # (arm, n, best, lo, hi, top1, lo, hi)
 DECOMP = []             # (arm, n, top1, recoverable, never-retained)
 POPUL = []              # (arm, conditional, full-benchmark, common-subset)
@@ -290,31 +292,46 @@ if __name__ == "__main__":
     try:
         import flips
         frows = list(csv.DictReader(io.open("flips.tsv", encoding="utf-8"), delimiter="\t"))
-        by = collections.defaultdict(list)
-        for r in frows:
-            key = inst_seq.get(r["instance"].split("_")[0].upper(), r["instance"])
-            by[key].append((r["top1_class"] == "flip",
-                            int(r["n_flip_pool"]) / float(r["n_poses"])))
-        keys = list(by)
-        obs = sum(1 for v in by.values() for f, _ in v if f)
-        total = sum(len(v) for v in by.values())
-        rng = np.random.default_rng(SEED)
-        ge = 0
-        for _ in range(REPS):
-            hit = cnt = 0
-            for i in rng.integers(0, len(keys), len(keys)):
-                for _f, pr_ in by[keys[i]]:
-                    hit += rng.random() < pr_
-                    cnt += 1
-            if hit * total / float(cnt) >= obs:
-                ge += 1
+        # Two pool baselines, and the difference between them is the result.
+        # drop=0 counts every retained pose; drop=1 removes one per row,
+        # because every row here is a ranking failure and therefore has at
+        # least one correct pose in its pool. A correct pose is in the
+        # deposited orientation and so is counted as "same", which pads the
+        # denominator and makes the enrichment easier to show than it is.
+        for drop in (0, 1):
+            by = collections.defaultdict(list)
+            for r in frows:
+                key = inst_seq.get(r["instance"].split("_")[0].upper(), r["instance"])
+                by[key].append((r["top1_class"] == "flip",
+                                int(r["n_flip_pool"])
+                                / float(max(1, int(r["n_poses"]) - drop))))
+            keys = list(by)
+            obs = sum(1 for v in by.values() for f, _ in v if f)
+            total = sum(len(v) for v in by.values())
+            rng = np.random.default_rng(SEED)
+            ge = 0
+            for _ in range(REPS):
+                hit = cnt = 0
+                for i in rng.integers(0, len(keys), len(keys)):
+                    for _f, pr_ in by[keys[i]]:
+                        hit += rng.random() < pr_
+                        cnt += 1
+                if hit * total / float(cnt) >= obs:
+                    ge += 1
+            if drop:
+                SEQP_ADJ[0] = ge / float(REPS)
+            else:
+                SEQP[0] = ge / float(REPS)
         print()
-        print("  3.7 reversal preference, resampling %d distinct SEQUENCES "
-              "rather than %d complexes:" % (len(keys), len({r["instance"] for r in frows})))
-        SEQP[0] = ge / float(REPS)
+        print("  3.8 reversal preference, resampling %d distinct SEQUENCES "
+              "rather than %d complexes:"
+              % (len(keys), len({r["instance"] for r in frows})))
+        print("    p = %.3f counting every retained pose in the baseline"
+              % SEQP[0])
+        print("    p = %.3f with one assumed-correct pose removed per row"
+              % SEQP_ADJ[0])
         SEQN[0] = len(keys)
-        print("    p = %.3f   (the paper reports %.3f, clustered by complex)"
-              % (ge / float(REPS), flips.derive()["cluster_p"]))
+
     except Exception as e:
         print("  3.7 recheck skipped: %s" % e)
 
@@ -403,6 +420,26 @@ if __name__ == "__main__":
         print("  %-16s   [%4.1f, %5.1f]    [%4.1f, %5.1f]"
               % (NAME[a], tlo, thi, blo, bhi))
 
+    # ---- the direct receptor-versus-ligand comparison ---------------------
+    # 3.6 reports one significant and one non-significant p-value and reads a
+    # difference into the pair. That is not what those two tests establish, so
+    # the gap between the two group means is tested directly, under the same
+    # shuffle, and reported whatever it says.
+    try:
+        import figures
+        _by = figures.load()
+        _g, _ps, _pl, _gap, _pgap = figures.difficulty_pairs(_by)
+        GAP[:] = [_gap, _pgap, _ps, _pl]
+        print()
+        print("  3.6 receptor against ligand, tested directly")
+        for _lab, _m, _n in _g:
+            print("    %-32s %.2f  (%d pairs)" % (_lab, _m, _n))
+        print("    same-sequence p = %.4f, same-ligand p = %.4f" % (_ps, _pl))
+        print("    gap between the two means = %.2f programs, p = %.4f"
+              % (_gap, _pgap))
+    except Exception as e:
+        print("  3.6 direct comparison skipped: %s" % e)
+
     adj = {l: a for l, _, a, _ in holm([(l, p) for l, p, _ in res])}
     with io.open(OUT, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("key\tvalue\n")
@@ -418,6 +455,7 @@ if __name__ == "__main__":
         if SEQP[0] is not None:
             fh.write("flips_sequence_p\t%.3f\n" % SEQP[0])
             fh.write("flips_sequence_clusters\t%d\n" % SEQN[0])
+            fh.write("flips_sequence_p_adj\t%.3f\n" % SEQP_ADJ[0])
         for nm, n, b, blo, bhi, t, tlo, thi in WILSON:
             k = nm.lower().replace(" ", "_").replace("/", "")
             fh.write("%s_n\t%d\n" % (k, n))
@@ -443,6 +481,11 @@ if __name__ == "__main__":
         for nm, tlo, thi, blo, bhi, nseq in CLUSTCI:
             fh.write("%s_top1_seqci\t%.1f-%.1f\n" % (_k(nm), tlo, thi))
             fh.write("%s_best_seqci\t%.1f-%.1f\n" % (_k(nm), blo, bhi))
+        if GAP:
+            fh.write("pair_gap\t%.2f\n" % GAP[0])
+            fh.write("pair_gap_p\t%.4f\n" % GAP[1])
+            fh.write("pair_seq_p\t%.4f\n" % GAP[2])
+            fh.write("pair_lig_p\t%.4f\n" % GAP[3])
         fh.write("common_subset_n\t%d\n" % len(_common))
         fh.write("benchmark_n\t%d\n" % len(_all))
     print()

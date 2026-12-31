@@ -28,9 +28,12 @@ from math import comb
 
 import numpy as np
 
+import bio_audit
+
 OUT = "flips.tsv"
 SUMMARY = "flips_summary.tsv"
 CUT = 2.0
+STRICT_A = 3.0          # centroid bound for a reversal to count as in place
 FLIP, SAME = -0.8, 0.8
 # arm key -> (program, arm) in pose_rmsd.tsv. Only arms whose top-ranked pose
 # can be read from their own output format; DOCK 6 and the rescored arms do
@@ -78,6 +81,16 @@ def long_axis(ref):
     return c, np.linalg.svd(c, full_matrices=False)[2][0]
 
 
+def corr(ref, pose, axis, tref):
+    """The projection correlation for one pose, or None if atoms do not match."""
+    if pose.shape != ref.shape:
+        return None
+    t = (pose - pose.mean(axis=0)) @ axis
+    if t.std() == 0 or tref.std() == 0:
+        return None
+    return float(np.corrcoef(tref, t)[0, 1])
+
+
 def classify(ref, pose, axis, tref):
     """'flip', 'same' or 'other' for one pose, or None if atoms do not match."""
     if pose.shape != ref.shape:
@@ -87,6 +100,43 @@ def classify(ref, pose, axis, tref):
         return None
     c = float(np.corrcoef(tref, t)[0, 1])
     return "flip" if c < FLIP else ("same" if c > SAME else "other")
+
+
+def pose_geometry(ref, pose, pdb):
+    """How far the pose moved, and whether it stayed in the stacking plane.
+
+    The correlation test alone is translation-invariant, so a ligand displaced
+    off the site can satisfy it without preserving the binding position --
+    peer review raised exactly this. These four measurements are what decide
+    whether a "reversal" is the same pose turned round or a different pose
+    altogether:
+
+      centroid  how far the centre of mass moved, in angstrom
+      axial     that displacement's component along the channel axis
+      face      1 when the pose sits on the same side of the stack midpoint
+                as the deposited ligand, 0 when it crossed to the other face
+      normal    angle between the two ligands' least-squares plane normals,
+                folded to at most 90 degrees
+
+    Returns None where the receptor gives no channel axis, so face and axial
+    cannot be defined. centroid and normal do not need one, but reporting a
+    partial row invites it to be read as a complete one.
+    """
+    ch = bio_audit.channel(pdb)
+    if ch is None:
+        return None
+    axis, mid, _o6 = ch
+    cr, cp = ref.mean(axis=0), pose.mean(axis=0)
+    d = cp - cr
+    nr = np.linalg.svd(ref - cr, full_matrices=False)[2][2]
+    npz = np.linalg.svd(pose - cp, full_matrices=False)[2][2]
+    return {
+        "centroid": float(np.linalg.norm(d)),
+        "axial": abs(float(d @ axis)),
+        "face": int((float((cr - mid) @ axis) >= 0) ==
+                    (float((cp - mid) @ axis) >= 0)),
+        "normal": float(np.degrees(np.arccos(min(1.0, abs(float(nr @ npz)))))),
+    }
 
 
 def pose_file(inst, key):
@@ -129,11 +179,23 @@ def build():
             good = [k for k in ks if k]
             if not good or ks[0] is None:
                 continue
-            out.append({"arm": key, "instance": inst, "top1_class": ks[0],
-                        "n_poses": len(good),
-                        "n_flip_pool": good.count("flip"),
-                        "top1_rmsd": r["top1_rmsd"], "best_rmsd": r["best_rmsd"]})
+            # the correlation itself, so the threshold can be varied after the
+            # fact instead of re-reading every pose file
+            cs = [corr(ref, heavy(*atoms(q)), axis, tref) for q in poses]
+            row = {"arm": key, "instance": inst, "top1_class": ks[0],
+                   "n_poses": len(good),
+                   "n_flip_pool": good.count("flip"),
+                   "top1_corr": "%.3f" % cs[0] if cs[0] is not None else "",
+                   "pool_corr": ",".join("%.3f" % c for c in cs
+                                         if c is not None),
+                   "top1_rmsd": r["top1_rmsd"], "best_rmsd": r["best_rmsd"]}
+            g = pose_geometry(ref, heavy(*atoms(poses[0])),
+                              "prep/rec/%s.pdb" % inst.split("_")[0])
+            for f in ("centroid", "axial", "face", "normal"):
+                row[f] = ("%.2f" % g[f] if f != "face" else g[f]) if g else ""
+            out.append(row)
     cols = ["arm", "instance", "top1_class", "n_poses", "n_flip_pool",
+            "top1_corr", "pool_corr", "centroid", "axial", "face", "normal",
             "top1_rmsd", "best_rmsd"]
     with io.open(OUT, "w", encoding="utf-8", newline="\n") as fh:
         w = csv.DictWriter(fh, cols, delimiter="\t", lineterminator="\n")
@@ -156,6 +218,23 @@ def write_summary(d):
             ("flipped_entries", d["flipped_entries"]),
             ("naive_p", "%.4f" % d["naive_p"]),
             ("cluster_p", "%.3f" % d["cluster_p"])]
+    if "geom_n" in d:
+        flat += [("geom_n", d["geom_n"]),
+                 ("centroid_med", "%.2f" % d["centroid_med"]),
+                 ("centroid_p90", "%.2f" % d["centroid_p90"]),
+                 ("centroid_max", "%.2f" % d["centroid_max"]),
+                 ("axial_med", "%.2f" % d["axial_med"]),
+                 ("axial_p90", "%.2f" % d["axial_p90"]),
+                 ("normal_med", "%.1f" % d["normal_med"]),
+                 ("normal_p90", "%.1f" % d["normal_p90"]),
+                 ("same_face", d["same_face"]),
+                 ("strict", d["strict"]), ("strict_bound", STRICT_A)]
+    for th, cnt in sorted(d.get("thresholds", {}).items()):
+        flat.append(("flips_at_%s"
+                     % ("%.1f" % th).replace("-", "m").replace(".", ""), cnt))
+    flat += [("pool_adj_pct", round(100 * d["pool_adj"])),
+             ("naive_p_adj", "%.4f" % d["naive_p_adj"]),
+             ("cluster_p_adj", "%.3f" % d["cluster_p_adj"])]
     for k, (n, f, pool, p) in d["per_arm"].items():
         flat += [("%s_n" % k, n), ("%s_flips" % k, f),
                  ("%s_p" % k, "%.3f" % p)]
@@ -198,6 +277,47 @@ def derive(rows=None):
     d["flipped_ligands"] = len({i.split("_")[1] for i in flipped})
     d["flipped_entries"] = len({i.split("_")[0] for i in flipped})
     d["cluster_p"] = cluster_p(rows)
+
+    # ---- what peer review asked of this classification ---------------------
+    # 1. Is a "reversal" in the same place, or just correlated? Four geometric
+    #    measurements decide it, and they are reported rather than assumed.
+    fl = [r for r in rows if r["top1_class"] == "flip" and r.get("centroid")]
+    if fl:
+        cen = np.array([float(r["centroid"]) for r in fl])
+        axl = np.array([float(r["axial"]) for r in fl])
+        nrm = np.array([float(r["normal"]) for r in fl])
+        d["geom_n"] = len(fl)
+        d["centroid_med"] = float(np.median(cen))
+        d["centroid_p90"] = float(np.percentile(cen, 90))
+        d["centroid_max"] = float(cen.max())
+        d["axial_med"] = float(np.median(axl))
+        d["axial_p90"] = float(np.percentile(axl, 90))
+        d["normal_med"] = float(np.median(nrm))
+        d["normal_p90"] = float(np.percentile(nrm, 90))
+        d["same_face"] = sum(int(r["face"]) for r in fl)
+        # A reversal worth the name is in the same place and on the same face.
+        # 3.0 A is about one base-stacking rise: a pose further than that has
+        # moved to a different position, whatever its correlation says.
+        d["strict"] = sum(1 for r in fl
+                          if float(r["centroid"]) <= STRICT_A and int(r["face"]))
+    # 2. Does the -0.8 threshold carry the result? Recount at three others.
+    d["thresholds"] = {}
+    for th in (-0.7, -0.8, -0.9):
+        d["thresholds"][th] = sum(
+            1 for r in rows
+            if r.get("top1_corr") not in (None, "") and float(r["top1_corr"]) < th)
+    # 3. The pool rate counts every retained pose, the correct one included.
+    #    A correct pose is in the deposited orientation, so it is counted as
+    #    "same" and pads the denominator, which makes the enrichment test
+    #    slightly too easy to pass. Every row here is a ranking failure, so at
+    #    least one retained pose IS correct: dropping one per row gives a pool
+    #    rate that is certainly no lower than the truth, and a p-value that is
+    #    conservative rather than anti-conservative.
+    adj = [int(r["n_flip_pool"]) / float(max(1, int(r["n_poses"]) - 1))
+           for r in rows]
+    d["pool_adj"] = float(np.mean(adj))
+    d["naive_p_adj"] = exact_ge(d["k"], d["n"], d["pool_adj"])
+    d["cluster_p_adj"] = cluster_p(rows, adjust=True)
     return d
 
 
@@ -206,7 +326,7 @@ def exact_ge(k, n, p):
     return sum(comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k, n + 1))
 
 
-def cluster_p(rows, reps=20000, seed=1):
+def cluster_p(rows, reps=20000, seed=1, adjust=False):
     """The arms dock the same complexes, so resample COMPLEXES, not rows.
 
     Under the null the ranker is indifferent: each top pose is drawn from its
@@ -215,8 +335,9 @@ def cluster_p(rows, reps=20000, seed=1):
     """
     by = collections.defaultdict(list)
     for r in rows:
+        n = int(r["n_poses"]) - (1 if adjust else 0)
         by[r["instance"]].append((r["top1_class"] == "flip",
-                                  int(r["n_flip_pool"]) / float(r["n_poses"])))
+                                  int(r["n_flip_pool"]) / float(max(1, n))))
     keys = list(by)
     obs = sum(1 for v in by.values() for f, _ in v if f)
     total = sum(len(v) for v in by.values())

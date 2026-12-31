@@ -24,31 +24,32 @@ because it finds fewer. The present title claims only what the
 ## Abstract
 
 For most reported G-quadruplex ligands the binding mode on record is a docked
-pose, produced by programs parameterised on protein–ligand complexes. The one
+pose, from programs parameterised on protein–ligand complexes. The one
 systematic test of those programs on a quadruplex [Dickerhoff et al., *Int. J.
-Mol. Sci.* **2021**, 22, 10801] used eight complexes of one quadruplex and
-called for a larger set. We assembled **QuadBind**: **206 quadruplex–ligand
-binding instances from 123 PDB entries, 62 sequences and 77 ligands**, prepared
-uniformly and re-docked under eleven settings of five programs.
+Mol. Sci.* **2021**, 22, 10801] used eight complexes of one quadruplex. We
+assembled **QuadBind**: **206 quadruplex–ligand binding instances from 123 PDB
+entries, 62 sequences and 77 ligands**, prepared uniformly and re-docked under
+eleven settings of five programs.
 
 All eleven perform poorly. The best top-1 pose recovery is **20.8%** (Glide
-SP, 95% CI 15.5–27.3) and the best best-of-10 recovery **48.1%** (RxDock,
-41.3–54.9); at top-1, **eight settings including the leader cannot be told
-apart**. The gap between the two metrics is the result: **no setting ranks
-first more than 58.3% of the correct poses it retained**, so perfect ranking
-would buy more than any available change of program — though for every arm the
-larger loss is still the instances no correct pose was retained for. **64 of
-206 (31.1%) are solved by none of the five independent programs**, 57 by none
-of the eleven arms. This confirms the 2021 inference on a set 26 times larger;
-DOCK 6, the best performer then, places mid-table.
+SP) and the best best-of-10 recovery **48.1%** (RxDock); at top-1, **eight settings including
+the leader cannot be told apart**. The gap between the two metrics is the
+result: **no setting ranks first more than 58.3% of the correct poses it
+retained**, so perfect ranking would buy more than any change of program —
+though for every arm the larger loss is still the instances no correct pose
+was retained for. **64 of 206 (31.1%) are solved by none of the five
+independent programs.** This confirms the 2021 inference on a set 26 times
+larger; DOCK 6, the best performer then, places mid-table.
 
 We then ask what the wrongly ranked pose is. Across four arms, **65 of 173
 ranking failures (38%) place the ligand on the correct tetrad face but end for
-end**; reversals are 29% of retained poses, so the functions favour them only
-slightly (p = 0.027). Orientation within the stacking plane is close to
-invisible to scoring — a narrower deficiency than general inaccuracy. Difficulty
-tracks the quadruplex more closely than the ligand (p = 0.0001 against
-p = 0.17 for ligand identity). Vina-family results are **not reproducible per
+end**, a median of 1.68 Å from the deposited centroid. Against a baseline that
+excludes the correct pose the functions show **no preference** for reversals
+(p = 0.15): they do not favour the wrong orientation, they fail to distinguish
+it — a narrower deficiency than general inaccuracy. Difficulty tracks the
+quadruplex rather than the ligand, tested as a difference rather than as two
+separate verdicts (gap 0.36 programs, p = 0.027); fold, annotated from
+coordinates, does not account for it at this set's size. Vina-family results are **not reproducible per
 complex** across identical re-runs; Glide, RxDock and DOCK 6 are.
 
 ---
@@ -188,7 +189,7 @@ not the deposited structure near the ligand. Three lose site atoms (`7OTB`,
 `7QVQ`, `8G2N`, 5–34 atoms each) and one has no channel cation where one is
 required (`26JR`). The scored benchmark is therefore **206 instances / 123
 entries / 77 distinct ligands**. Sensitivity to this exclusion is reported in
-§3.9.
+§3.10.
 
 Four further instances are flagged but **kept**: their deposited pose does not
 contact its own receptor. Measured as the closest heavy-atom distance from the
@@ -329,7 +330,7 @@ reference itself does not meet. The raised values run from 2.2 to 5.3 Å and
 are carried per instance in `dock/instances.tsv`, so every rate can be
 recomputed with or without them. **This has nothing to do with ligand
 symmetry**, which `obrms` handles separately by graph matching and which
-needs no threshold change; §3.9 reports every rate again at uniform
+needs no threshold change; §3.10 reports every rate again at uniform
 thresholds with these raised cuts set aside, and the headline rates move by
 about a point.
 
@@ -470,12 +471,12 @@ ranking failures, 20 000 times, which is what stops a complex docked by several
 arms from counting as several independent observations; the pooled binomial
 that ignores this is reported alongside, and rejected, in §3.8.
 
-Thirty-eight p-values appear in the body. They are of three kinds — exact
+Forty-three p-values appear in the body. They are of three kinds — exact
 binomial tests on discordant pairs, permutation tests, and the cluster
 bootstraps described above — and they are reported without multiplicity
 correction except where a Holm-adjusted value is given beside them. The
 Abstract repeats three and one figure caption one more; those repeats are not
-further comparisons and are not counted. One of the thirty-eight, the pooled
+further comparisons and are not counted. One of the forty-three, the pooled
 binomial in §3.8, is reported only in order to be set aside as invalid. P-values near 0.05 are treated as describing the data rather than
 establishing a difference, and one such verdict is explicitly withdrawn in
 §3.5.
@@ -772,6 +773,18 @@ not** (p = 0.17). The asymmetry is the result: knowing which quadruplex you are
 docking into predicts whether docking will work; knowing which ligand you are
 docking does not.
 
+**Those two p-values do not by themselves establish the asymmetry, so it is
+tested directly.** A significant result for one factor beside a
+non-significant result for the other is not a significant difference between
+them — the two could sit either side of 0.05 with overlapping effects. The
+quantity the claim needs is the **gap between the two group means**, which is
+**0.36 programs** (1.76 for same-ligand pairs against 1.41 for
+same-quadruplex pairs), and under the same shuffle that gap is reached by
+chance with **p = 0.027**. The asymmetry is therefore established as a
+difference and not only as two separate verdicts. It is the weaker of the two
+statements available: the sequence effect itself is far stronger (p = 0.0001)
+than the margin by which it beats the ligand effect.
+
 The same-quadruplex pairs are deliberately restricted to *different* PDB
 entries. Two ligands in one deposited structure share an experiment, a
 resolution and a preparation, and that would explain their agreement without
@@ -789,7 +802,9 @@ scoring particular chemotypes.
 
 This is a statement about ligand *identity*, which is the only thing a paired
 design can test. It does not say that nothing about the ligand matters, and
-§3.7 shows that two of its continuous properties do.
+§3.7 shows that two of its continuous properties do. Nor does it say which
+property of the quadruplex carries the effect: §3.9 annotates the fold and
+finds that this set cannot establish it as the carrier.
 
 ### 3.7 Which ligands are hard: size and flexibility, not flatness
 
@@ -909,14 +924,48 @@ from its own pool at that pool's own rate, over 20 000 replicates, returns
 program returned fewer: 130 of the 173 hold ten and the smallest holds two.
 Complexes are not the coarsest unit available either. Resampling the 44
 distinct quadruplex *sequences* behind them, which is the clustering §2.6
-applies elsewhere, gives **p = 0.027**, and that is the figure we would
-defend. The
-preference is therefore real and small: these functions favour the reversed
-orientation slightly, and no single arm demonstrates it.
+applies elsewhere, gives **p = 0.027**.
+
+**And that baseline is still too generous, which is what settles the
+question.** Every pool counted above includes the correct pose, because every
+row here is a ranking failure and therefore has one. A correct pose is in the
+deposited orientation, so it is counted as *not* reversed; it pads the
+denominator of the baseline and makes the reversal rate in the pool look lower
+than it is. Removing one assumed-correct pose per row — which is certainly an
+over-correction of at most one, and therefore conservative — raises the pool
+rate from **29% to 33%** and moves every p-value with it: the naive binomial
+to 0.096, clustering by complex to **0.098**, clustering by sequence to
+**0.153**.
+
+**We therefore report no preference.** On the evidence here these functions do
+not demonstrably favour the reversed orientation; what they do is fail to
+distinguish it. That is a weaker inferential claim than the earlier draft of
+this section made, and it is the one the data support. It also loses the paper
+nothing, because indifference is the mechanism either way: a function that
+cannot tell a pose from its reverse will rank the wrong one about half the
+time it has both, which is what the pool rates and the top-1 rates jointly
+show.
+
+**What a reversal actually is, measured rather than asserted.** The
+classification correlates each atom's position along the ligand's long axis in
+the two poses, and that correlation is invariant to translation: in principle a
+ligand shifted off the site entirely could satisfy it. So the 65 were measured
+four more ways against the deposited pose, using the same channel axis and
+tetrad planes as §3.7 and §3.9. They are not displaced poses. The centroid
+moves a **median of 1.68 Å** (90th percentile 3.26, maximum 4.85); the
+component of that along the channel axis is a **median of 0.31 Å** (90th
+percentile 1.49), so the pose stays in the plane it started in; the two
+ligands' least-squares planes differ by a **median of 6.3°**; and **63 of the
+65 sit on the same tetrad face** as the deposited ligand. Requiring a
+reversal to be *in place* — centroid within 3.0 Å, about one stacking rise,
+and on the same face — keeps **53 of the 65**, and relaxing that bound to
+4.0 Å keeps 62. The −0.8 correlation threshold is not load-bearing either:
+−0.9 gives 59 reversals and −0.7 gives 68, against 65 at −0.8.
 
 What this changes is the shape of the problem rather than its size. In a
 reversed pose the ligand is on the correct face, in the correct plane, making
-contact of the correct kind, and only its direction is wrong. The exemplar in
+contact of the correct kind, and only its direction is wrong. That is now a
+measurement and not a description. The exemplar in
 Figure 7A, `7X8O_KPT_X101`, is unflagged and carries no metal: Glide SP
 generated the deposited pose to 0.45 A and ranked a reversal of it first at
 8.00 A, the two differing by 0.29 A along the channel axis and 1.60 A in
@@ -928,10 +977,74 @@ stacking plane could be expected to reach.
 <!--FIG 7-->
 
 The test covers the four arms whose top-ranked pose could be read from their
-own output format rather than all eleven, and it classifies on a fixed
-threshold; both limits are stated in §5.
+own output format rather than all eleven; that limit is stated in §5. The
+fixed threshold is no longer a limitation, since the counts above are given at
+three of them.
 
-### 3.9 Robustness
+### 3.9 What fold the quadruplex adopts, and whether it predicts difficulty
+
+*(From `topology.py`, tables `topology.tsv` and `topology_summary.tsv`.)* §3.6
+says difficulty follows the quadruplex. The obvious next question is *what*
+about the quadruplex, and the first candidate is its fold. The set recorded
+sequences, not folds: 43 of the 123 entries name a topology in their title and
+the rest name none, which is enough to say all three classes are present and
+nothing more.
+
+**Topology is now derived from coordinates.** A quadruplex's class is defined
+by the relative directions of its four G-tracts — all four the same way is
+parallel, two up and two down antiparallel, three against one hybrid — and
+that is measurable once the tetrads are located. Using the same channel axis
+and tetrad planes §3.7 uses, the guanines whose O6 lies in a resolved plane are
+grouped into tracts by chain and consecutive residue, and each tract's
+direction is the sign of its rise along the axis. A fold is reported only when
+all four tracts are complete, equal in length to the number of resolved
+planes, and each rises at least 2.0 Å; anything else is **unresolved** and is
+excluded rather than guessed.
+
+**The classifier agrees with every deposited title that states a class.** Of
+the 82 entries behind the instances all five programs answered, 67 classify
+and 15 do not. Twenty-two of the 67 state a class in their PDB title, and
+**22 of 22 agree** — including the (3+1) and hybrid-2 entries, the
+anti-parallel *Oxytricha nova* series and the parallel human-telomeric crystal
+forms. The two guards above were added because one entry, `6KXZ`, titled
+parallel, came out antiparallel on an axis fixed by only two ions with one
+tetrad plane unresolved; it is now unresolved, which is the right answer for a
+structure that will not support the measurement.
+
+**Table 10.** Fold, annotated from coordinates, over the 104 entries behind
+the 167 instances all five independent programs answered. Difficulty is the
+number of those five recovering a correct pose.
+
+| fold | entries | instances | mean tetrads | mean difficulty |
+|---|---:|---:|---:|---:|
+| parallel | 38 | 69 | 3.1 | **1.80** / 5 |
+| hybrid | 11 | 12 | 3.2 | **3.17** / 5 |
+| antiparallel | 18 | 23 | 3.2 | 2.52 / 5 |
+| unresolved | 15 | 32 | 3.7 | 2.03 / 5 |
+
+**The apparent effect does not survive the right clustering, and we report it
+as not established.** Parallel structures look much the hardest and hybrids
+much the easiest — a spread of 1.37 programs out of five between the class
+means. Permuting the class labels across instances gives p = 0.017, and that
+number is wrong: every instance of one quadruplex sequence shares a fold by
+construction, so permuting instances counts a shared fold as independent
+evidence. Permuting the labels across the **31 distinct quadruplex sequences**
+instead gives **p = 0.134**. With three classes over 31 sequences, and 38 of
+the 67 classified entries parallel, this set cannot separate fold from the
+other things that travel with it — the parallel class is dominated by
+human-telomeric and *MYC* crystal forms and carries their ligand chemotypes
+with it. The annotation is released so that a larger set can answer the
+question; we do not answer it here.
+
+**Four sequences are deposited in more than one fold.** `TAGGGTTAGGGTTAGGG`
+`TTAGGG` (human telomeric) appears as both parallel and unresolved across
+entries, and three others likewise. That is direct evidence for the caveat
+§5 has carried since §2.6 was written — sequence is a proxy for fold, not the
+same thing — and it cuts both ways here: clustering by sequence is the
+conservative choice, and it is also slightly wrong, since two depositions of
+one polymorphic sequence are two folds and not one.
+
+### 3.10 Robustness
 
 - **Exclusions.** Over all 210 against the 206 benchmark, no figure moves more
   than 1.2 points and the best-of-10 ordering is identical.
@@ -954,7 +1067,7 @@ threshold; both limits are stated in §5.
 
 **The 2.0 Å threshold, uniformly applied.** The headline rates use each
 instance's own cutoff, which is 2.0 Å for 195 of 206 and that entry's NMR
-ensemble spread for the other 11 (§2.4). Table 10 reports every arm again at
+ensemble spread for the other 11 (§2.4). Table 11 reports every arm again at
 four uniform thresholds with those raised cuts set aside, so the headline
 definition is not load-bearing. It is not: at a uniform 2.0 Å no arm's top-1
 rate moves by more than 0.5 points and no best-of-10 rate by more than 1.0
@@ -965,7 +1078,7 @@ reported on eight complexes of one quadruplex, and our best arm at 2.5 Å
 recovers 25.3%. The ranking gap is present at every threshold and widens with
 it — RxDock's is 13.1 points at 1.0 Å, 32.1 at 2.0, 38.8 at 2.5 and 37.8 at 3.0.
 
-**Table 10.** Recovery at uniform thresholds, top-1 / best-of-10, with the 11
+**Table 11.** Recovery at uniform thresholds, top-1 / best-of-10, with the 11
 raised cutoffs set aside so every instance is judged at the same distance.
 
 | arm | 1.0 Å | 2.0 Å | 2.5 Å | 3.0 Å |
@@ -983,14 +1096,14 @@ raised cutoffs set aside so every instance is judged at the same distance.
 | smina Vina, Glide's box | 2.5 / 10.5 | 9.0 / 27.0 | 12.0 / 33.0 | 17.5 / 40.0 |
 
 **The intervals in Table 3 assume the instances are independent, and §2.6 says
-they are not.** Table 11 gives the same rates with 20 000 bootstrap resamples of
+they are not.** Table 12 gives the same rates with 20 000 bootstrap resamples of
 whole quadruplex sequences, which is the unit §2.6 clusters on elsewhere. The
 intervals widen, but not by much — Glide SP's top-1 interval goes from
 15.5–27.3 to 14.2–28.1 — so the independence assumption was not carrying the
 headline. We report both: Wilson because it is the convention and is exact for
 the stated model, the clustered interval because the stated model is wrong.
 
-**Table 11.** Headline rates with 95% intervals from resampling whole
+**Table 12.** Headline rates with 95% intervals from resampling whole
 quadruplex sequences rather than instances. Compare with the Wilson intervals
 in Table 3.
 
@@ -1117,10 +1230,15 @@ because at that size almost everything found is also ranked.
 What the mis-ranked pose turns out to *be* narrows the problem further. §3.8
 classifies the top-ranked pose of every ranking failure, and 38% of them are
 the deposited pose reversed end for end: the ligand on the correct face, in
-the correct plane, pointing the wrong way. The excess over the reversals these
-programs generate anyway is modest and only reaches significance once the four
-arms are combined, so this is not a function being actively misled towards the
-wrong orientation; it is one that barely registers the difference. That is a
+the correct plane, pointing the wrong way. That description is measured rather
+than inferred — the centroid moves a median of 1.68 Å and only 0.31 Å of that
+along the channel axis, the ligand planes differ by 6°, and 63 of the 65 are
+on the same tetrad face. Against a baseline that excludes the correct pose
+from the pool, the functions show **no established preference** for the
+reversed orientation. That is the right way round for the argument: this is
+not a function being actively misled towards the wrong orientation, it is one
+that does not register the difference at all, and indifference between a pose
+and its reverse is enough to lose about half of the pairs it is offered. That is a
 more tractable deficiency than general inaccuracy. A ligand stacked on a
 terminal tetrad presents a similar face to the quadruplex either way round,
 and what separates the two orientations is where its substituents fall against
@@ -1267,17 +1385,22 @@ Stated in full, and each is in the repository record:
     adopt more than one topology, and the comparison does not detect that.
     The null for the ligand half is also a null from 218 pairs, not evidence
     of no effect.
-14. **The reversal classification is a geometric proxy over four arms
-    (§3.8).** A pose is read as reversed when the correlation between an
-    atom's position along the ligand's long axis in the deposited and the
-    docked pose falls below -0.8. That threshold is fixed and no sensitivity
-    analysis stands behind it, and the intermediate band is a heterogeneous
-    remainder rather than a third class -- it holds 20 of Vina's 36 failures.
-    The comparison assumes each program writes poses in the input ligand's
-    atom order, which was confirmed for the exemplar but not row by row, and
-    it covers the four arms whose top-ranked pose could be read from their own
-    output, not all eleven. The direction of the effect is consistent across
-    those four; its significance rests on one combined test.
+14. **The reversal classification covers four arms, and no preference is
+    established (§3.8).** A pose is read as reversed when the correlation
+    between an atom's position along the ligand's long axis in the deposited
+    and the docked pose falls below -0.8. The threshold is now supported by a
+    sensitivity analysis (59, 65 and 68 reversals at -0.9, -0.8 and -0.7) and
+    the geometry of the 65 is measured rather than assumed, but three limits
+    remain. The intermediate band is a heterogeneous remainder rather than a
+    third class -- it holds 20 of Vina's 36 failures. The comparison assumes
+    each program writes poses in the input ligand's atom order, which was
+    confirmed for the exemplar but not row by row. And it covers the four arms
+    whose top-ranked pose could be read from their own output, not all eleven,
+    so the reversal rate is a property of those four. On the statistics, once
+    the correct pose is removed from the baseline pool no preference for the
+    reversed orientation is established at any clustering level, and §3.8
+    reports none; what the section establishes is what the mis-ranked pose
+    *is*, not that scoring is drawn to it.
 15. **The ligand-descriptor result is correlational (§3.7).** Size and
     flexibility are measured on the deposited ligand and correlated with how
     many programs recover it; nothing here establishes that either causes the
@@ -1330,15 +1453,22 @@ Stated in full, and each is in the repository record:
     therefore slightly more pessimistic than a five-engine count would make it,
     and §3.4's consensus ceiling slightly more optimistic.
 
-20. **No topology annotation.** The benchmark records sequences, not folds.
-    Forty-three of the 123 entries name a topology in their title and all
-    three classes appear among them, but we did not classify the remaining 80,
-    so no per-topology success rate can be reported and the §3.6 result is a
-    statement about sequences rather than about parallel, hybrid or
-    antiparallel structures. Loop arrangement, groove accessibility and
-    terminal-tetrad exposure differ between the classes and plausibly affect
-    docking difficulty; annotating them is the single most useful extension to
-    this benchmark and it does not need any re-docking.
+20. **The fold is annotated but the set cannot test it (§3.9).** Topology is
+    now derived from coordinates for 67 of the 82 entries behind the
+    five-program analysis set, and agrees with all 22 deposited titles that
+    state a class. Three things still limit it. Fifteen entries do not
+    resolve, and they are not a random fifteen -- they average more tetrad
+    layers than the rest, so the unresolved group is enriched in the larger
+    and more unusual structures. The per-class difficulty spread of 1.37
+    programs does not survive clustering by sequence (p = 0.13), and with
+    three classes over 31 sequences, 38 of 67 entries parallel, and the
+    parallel class dominated by human-telomeric and *MYC* crystal forms, fold
+    is confounded with deposition era, crystal form and ligand chemotype.
+    Molecularity, tetrad count and channel cation are recorded in
+    `topology.tsv` but are not analysed here. Syn/anti glycosidic angles are
+    not computed: tract direction is the definition the classes are named for,
+    and a torsion profile would be a second and partly redundant line of
+    evidence.
 
 21. **Experimental reference uncertainty.** The set mixes X-ray and NMR
     references and scores against one model. §2.4 raises the cutoff for the 11
@@ -1488,13 +1618,14 @@ entries, so no shared experiment explains their agreement. Permutation test,
 **Figure 7.** A ranking failure is often the ligand laid down backwards.
 Across Glide SP, Glide XP, Vina and RxDock, 65 of 173 ranking failures (38%)
 place the ligand on the correct face but end for end. Flips are 29% of all
-poses generated, so scoring favours them only slightly: p = 0.010 resampling
-the 110 distinct complexes, and p = 0.027 resampling the 44 quadruplex
-sequences, which is the coarser unit and the figure the Abstract quotes. No
-single arm reaches significance. Potassium in
-purple. Both complexes are unflagged, so neither can be dismissed as a broken
-entry. In A all ten generated poses lie on the same face as the deposited
-ligand; the top-ranked one is reversed within it.
+poses generated, so scoring favours them only slightly on that baseline (p =
+0.010 resampling the 110 complexes), and not at all once the correct pose is
+taken out of the pool: the rate rises to 33% and p to 0.153. In the 65
+reversals the centroid moves a median 1.68 A, 0.31 A of it along the channel
+axis, and 63 of 65 stay on the deposited tetrad face. Potassium in purple.
+Both complexes are unflagged, so neither can be dismissed as a broken entry.
+In A all ten generated poses lie on the same face as the deposited ligand;
+the top-ranked one is reversed within it.
 
 ---
 
@@ -1566,7 +1697,10 @@ is cited by DOI.
 - **Two p-values that print the same are how the §3.1 error survived.** The
   false "separable from all nine" claim stood because 0.7905 and 0.7914 both
   round to 0.791 and read as one comparison. There is now a second such
-  collision: **p = 0.027** is the Holm-corrected clean-subset claim in §3.5
-  *and*, separately, the sequence-clustered reversal preference in §3.8. They
-  are different quantities and both are correct. The Abstract's 0.027 is
-  §3.8's. Before merging or moving either, check which one you are holding.
+  collision: **p = 0.027** now names three different quantities — the
+  Holm-corrected clean-subset claim in §3.5, the receptor-against-ligand gap
+  in §3.6, and the sequence-clustered reversal count in §3.8 under the
+  generous baseline that §3.8 goes on to reject. All three are correct and
+  none is the other. **The Abstract's 0.027 is §3.6's**, and its reversal
+  figure is now 0.15. Before merging or moving any of them, check which one
+  you are holding; this collision is how the §3.1 error survived once already.

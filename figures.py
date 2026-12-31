@@ -215,9 +215,16 @@ def difficulty_pairs(by, shuffles=10000, seed=1):
     experiment, a resolution and a preparation, and that would explain their
     agreement without the fold explaining anything.
 
-    Returns (groups, p_seq, p_lig). The p-values are a permutation test --
-    difficulty shuffled across instances with the design held fixed -- which
-    asks how often chance alone is this concordant.
+    Returns (groups, p_seq, p_lig, gap, p_gap). The p-values are a permutation
+    test -- difficulty shuffled across instances with the design held fixed --
+    which asks how often chance alone is this concordant.
+
+    p_gap is the comparison peer review asked for and the first two do not
+    make: a significant result for the sequence and a non-significant one for
+    the ligand is not a significant DIFFERENCE between them. The statistic is
+    the gap between the two group means, and the null is the same shuffle, so
+    it answers directly whether difficulty follows the quadruplex more closely
+    than the ligand or whether the two are indistinguishable.
     """
     answered = [set(r["instance"] for r in by[a]) for a in INDEP]
     common = sorted(set.intersection(*answered))
@@ -252,15 +259,21 @@ def difficulty_pairs(by, shuffles=10000, seed=1):
     rnd = random.Random(seed)
     vals = [ns[i] for i in common]
     obs_s, obs_l = mean(same_seq), mean(same_lig)
-    cs = cl = 0
+    obs_gap = obs_l - obs_s
+    cs = cl = cg = 0
     for _ in range(shuffles):
         rnd.shuffle(vals)
         sc = dict(zip(common, vals))
-        if sum(abs(sc[a] - sc[b]) for a, b in same_seq) / float(len(same_seq)) <= obs_s:
+        ms = sum(abs(sc[a] - sc[b]) for a, b in same_seq) / float(len(same_seq))
+        ml = sum(abs(sc[a] - sc[b]) for a, b in same_lig) / float(len(same_lig))
+        if ms <= obs_s:
             cs += 1
-        if sum(abs(sc[a] - sc[b]) for a, b in same_lig) / float(len(same_lig)) <= obs_l:
+        if ml <= obs_l:
             cl += 1
-    return groups, (cs + 1.0) / (shuffles + 1), (cl + 1.0) / (shuffles + 1)
+        if ml - ms >= obs_gap:
+            cg += 1
+    return (groups, (cs + 1.0) / (shuffles + 1), (cl + 1.0) / (shuffles + 1),
+            obs_gap, (cg + 1.0) / (shuffles + 1))
 
 
 def rate(rows, key):
@@ -462,7 +475,7 @@ def fig2(by, path="fig2.svg"):
 
 def fig6(by, path="fig6.svg"):
     """Does difficulty follow the quadruplex or the ligand? The quadruplex."""
-    groups, p_seq, p_lig = difficulty_pairs(by)
+    groups, p_seq, p_lig, gap, p_gap = difficulty_pairs(by)
     L, R, T, rowh, gap = 196, 54, 92, 24, 14
     w = CANVAS
     plotw = w - L - R
@@ -545,15 +558,18 @@ def fig7(path="fig7.svg"):
     # against the other.
     st = read_summary("stats_summary.tsv")
     seq, nseq = st.get("flips_sequence_p"), st.get("flips_sequence_clusters")
-    if seq is None or nseq is None:
+    seqadj = st.get("flips_sequence_p_adj")
+    if seq is None or nseq is None or seqadj is None:
         raise SystemExit("fig7: stats_summary.tsv lacks the sequence-clustered "
                          "reversal p; run stats_audit.py first")
-    s.sub("slightly: p = %s resampling the %s distinct complexes, and"
+    s.sub("slightly on that baseline (p = %s resampling the %s complexes), and"
                      % (f["cluster_p"], f["complexes"]))
-    s.sub("p = %s resampling the %s quadruplex sequences, which is the coarser"
-                     % (seq, nseq))
-    s.sub("unit and the figure the Abstract quotes. No single arm reaches "
-                     "significance.")
+    s.sub("not at all once the correct pose is taken out of the pool: the rate"
+                     " rises to %s%% and p to %s." % (f["pool_adj_pct"], seqadj))
+    s.sub("In the %s reversals the centroid moves a median %s A, %s A of it "
+                     "along the" % (f["geom_n"], f["centroid_med"], f["axial_med"]))
+    s.sub("channel axis, and %s of %s stay on the deposited tetrad face."
+                     % (f["same_face"], f["geom_n"]))
 
     xa, xb = HEAD, HEAD + pw + 14
     for x, letter, cap in ((xa, "A", "7X8O, ranking failure"),

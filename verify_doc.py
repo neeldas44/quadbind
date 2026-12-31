@@ -19,6 +19,8 @@ rather than a scored table. Those are named rather than left implicit.
 import csv, re, sys, collections
 from math import comb
 
+import flips
+
 DOC = "RESULTS.md"
 import re
 PAPER = "PAPER.md"
@@ -787,8 +789,14 @@ def run(c):
            "grid arm recovers **%s%%** at top-1" % _st["dock_6_grid_cut25_top1"])
     c.flow("3.9 gives the best arm at 2.5 A",
            "recovers %s%%." % _st["glide_sp_cut25_top1"])
-    c.flow("abstract reversal p matches the sequence clustering",
-           "only slightly (p = %s)" % _st["flips_sequence_p"])
+    # The Abstract quotes the conservative reversal p and 3.6's gap p; both
+    # must come from the scripts, and they are different quantities that have
+    # printed the same before now.
+    c.flow("abstract quotes the conservative reversal p",
+           "functions show **no preference** for reversals (p = %s)"
+           % _st["flips_sequence_p_adj"][:4])
+    c.flow("abstract quotes the receptor-vs-ligand gap",
+           "(gap %s programs,\np = %s)" % (_st["pair_gap"], _st["pair_gap_p"][:5]))
     # Arithmetic done by hand in the prose, re-done here so it cannot drift.
     _f = lambda k: float(_st[k])
     c.flow("3.1 costs of counting unanswered instances as failures",
@@ -810,6 +818,71 @@ def run(c):
            "from %.1f%% to %.1f%%, while RxDock's barely moves (%.1f%% to %.1f%%)"
            % (_f("glide_sp_top1"), _f("glide_sp_sub_top1"),
               _f("rxdock_top1"), _f("rxdock_sub_top1")))
+
+    # ---- tier 2: topology, reversal geometry, the direct pair comparison ---
+    _tp = {}
+    for _i, _ln in enumerate(open("topology_summary.tsv", encoding="utf-8")):
+        if _i:
+            _a, _b = _ln.rstrip("\n").split("\t")
+            _tp[_a] = _b
+    _fl = flips.read_summary()
+    # Table 12, one row per fold.
+    _b12 = table_body(_paper_doc, "| fold | entries | instances |")
+    if _b12 is None or len(_b12) != 4:
+        c.bad.append("Table 12: no unique header, or not four rows")
+    else:
+        for _t, _line in zip(("parallel", "hybrid", "antiparallel",
+                              "unresolved"), _b12):
+            want = [float(_tp["%s_entries" % _t]), float(_tp["%s_instances" % _t])]
+            got = [round(v, 2) for v in nums(_line)]
+            if got[:2] != want or ("%s" % _tp["%s_difficulty" % _t]) not in _line:
+                c.bad.append("Table 12, %s: row says %s, topology.py says %s + %s"
+                             % (_t, got, want, _tp["%s_difficulty" % _t]))
+            else:
+                c.ok += 1
+    for _what, _text in (
+            ("3.9 classified and unresolved counts",
+             "the 82 entries behind the instances all five programs answered,\n%s classify\nand %s do not"
+             % (_tp["classified"], _tp["unresolved"])),
+            ("3.9 title agreement",
+             "**%s of %s agree**" % (_tp["title_agree"], _tp["title_checked"])),
+            ("3.9 the class-mean spread",
+             "a spread of %s programs out of five" % _tp["spread"]),
+            ("3.9 the sequence-clustered p",
+             "instead gives **p = %s**" % _tp["spread_p"]),
+            ("3.9 how many sequences that clustering used",
+             "across the **%s distinct quadruplex sequences**" % _tp["spread_clusters"]),
+            ("3.9 sequences deposited in more than one fold",
+             "**%s sequences are deposited in more than one fold.**"
+             % {4: "Four"}.get(int(_tp["split_sequences"]), _tp["split_sequences"])),
+            ("3.8 centroid displacement",
+             "median of %s \u00c5** (90th percentile %s, maximum %s)"
+             % (_fl["centroid_med"], _fl["centroid_p90"], _fl["centroid_max"])),
+            ("3.8 axial displacement",
+             "**median of %s \u00c5** (90th\npercentile %s)"
+             % (_fl["axial_med"], _fl["axial_p90"])),
+            ("3.8 plane-normal angle",
+             "**median of %s\u00b0**" % _fl["normal_med"]),
+            ("3.8 same-face count",
+             "**%s of the\n%s sit on the same tetrad face**"
+             % (_fl["same_face"], _fl["geom_n"])),
+            ("3.8 the in-place subset",
+             "centroid within %s \u00c5" % ("%.1f" % float(_fl["strict_bound"]))),
+            ("3.8 how many stay in place",
+             "keeps **%s of the %s**" % (_fl["strict"], _fl["geom_n"])),
+            ("3.8 threshold sensitivity",
+             "\u22120.9 gives %s reversals and \u22120.7 gives %s, against %s at \u22120.8"
+             % (_fl["flips_at_m09"], _fl["flips_at_m07"], _fl["k"])),
+            ("3.8 the corrected pool rate",
+             "rate from **%s%% to %s%%**" % (_fl["pool_pct"], _fl["pool_adj_pct"])),
+            ("3.8 the corrected p-values",
+             "clustering by complex to **%s**, clustering by sequence to\n**%s**"
+             % (_fl["cluster_p_adj"], _st["flips_sequence_p_adj"])),
+            ("3.6 the gap between the pair means",
+             "**%s programs**" % _st["pair_gap"]),
+            ("3.6 the gap's p-value",
+             "chance with **p = %s**" % _st["pair_gap_p"][:5])):
+        c.flow(_what, _text)
 
     # ---- figures: captions against captions.tsv, and citation order -------
     # The manuscript claims its captions come from captions.tsv, which

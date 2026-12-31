@@ -50,6 +50,7 @@ sp_vs_rxdock_bestof10_obs	-1.7
 sp_vs_rxdock_bestof10_holm	1.000
 flips_sequence_p	0.027
 flips_sequence_clusters	44
+flips_sequence_p_adj	0.153
 glide_sp_n	178
 glide_sp_best	44.4
 glide_sp_best_ci	37.3-51.7
@@ -292,5 +293,9 @@ dock_6_grid_top1_seqci	12.1-24.9
 dock_6_grid_best_seqci	25.0-44.8
 dock_6_gbsa_top1_seqci	11.3-23.1
 dock_6_gbsa_best_seqci	24.5-44.4
+pair_gap	0.36
+pair_gap_p	0.0272
+pair_seq_p	0.0001
+pair_lig_p	0.1699
 common_subset_n	164
 benchmark_n	206
