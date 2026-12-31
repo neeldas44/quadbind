@@ -19,7 +19,7 @@ because scoring also operates inside the search (§5) and because eleven
 configurations of five programs is what was tested. What remains is exactly
 what §3.2 licenses: RxDock discards 32.5 points of accuracy by mis-ranking
 poses it had already found, against a 20.6-point spread between the best and
-worst search in the study, and §S2 puts an interval on that
+worst search in the study, and §3.2 puts an interval on that
 difference.
 
 ---
@@ -156,7 +156,7 @@ programs on a quadruplex target.
 | topologies | parallel only | parallel, hybrid and antiparallel all presentⁱ |
 | experimental method | NMR, first model | X-ray and NMR |
 | success cutoff | 2.5 Å | **2.0 Å** (stricter) |
-| statistical test | none | paired exact binomial, clustered by sequence, Holm-corrected |
+| statistical test | none | paired exact binomial, clustered by quadruplex, Holm-corrected |
 | replicate runs | triplicate (Vina only) | three passes, all stochastic arms |
 
 ⁱ By PDB entry title, 43 of the 123 entries name a topology — all three
@@ -216,9 +216,10 @@ entries / 77 distinct ligands**, listed entry by entry in §S5. Sensitivity to t
 
 Four further instances are flagged but **kept**: their deposited pose does not
 contact its own receptor. Measured as the closest heavy-atom distance from the
-reference pose to the prepared receptor, the set is sharply bimodal — 206
-instances lie between 1.30 and 3.38 Å (median 3.03), nothing at all falls
-between 3.4 and 5.0 Å, and four sit at 5.07–6.30 Å. The gap, not the 5.0 Å
+reference pose to the prepared receptor, the set is sharply bimodal — 206 of
+the 210 lie between 1.30 and 3.38 Å (median 3.03), nothing at all falls
+between 3.4 and 5.0 Å, and four sit at 5.07–6.30 Å. (That 206 is a count over
+the 210, and not the 206-instance scored benchmark above; the two coincide.) The gap, not the 5.0 Å
 line drawn through it, is what identifies them. All four (`3CCO_NII_A3`,
 `3TVB_DM1_A10`, `3TVB_DM1_B11`, `3TVB_DM1_B12`) are entries whose true binding
 partner is a symmetry mate that the deposited asymmetric unit does not
@@ -418,7 +419,7 @@ same structure as the same sequence folded as a monomer — and a
 sequence contributing several instances contributes correlated ones. An exact
 McNemar test over all 206 ignores this and returns a p-value that is too
 small. Every comparison this paper calls significant is therefore repeated
-with a bootstrap that resamples whole sequences, 20 000 times, and both
+with a bootstrap that resamples whole quadruplexes, 20 000 times, and both
 figures are given where they disagree. The separability verdicts of §3.1 do
 not change under it — three of ten arms separable from the leader at top-1 and
 eight of ten at best-of-10, by either test — but two individual claims do, and
@@ -490,7 +491,7 @@ SP against SP+NA 8:6, p = 0.7905). **RxDock is separable from each of the remain
 so when whole quadruplexes are resampled instead of instances
 (RxDock against DOCK 6 51:21, p = 0.0005, clustered p = 0.002). **Glide SP is
 separable from six of those eight.** Its margin over the two DOCK 6 arms
-(38:20, p = 0.025) does not survive: resampling sequences puts the difference
+(38:20, p = 0.025) does not survive: resampling quadruplexes puts the difference
 at +10.5 points with an interval from −1.1 to +22.2 (p = 0.084), and Holm
 correction across this family of comparisons leaves it at 0.099. So the search
 step does distinguish programs, more securely for RxDock than for Glide SP,
@@ -723,13 +724,15 @@ two, in percentage points.
 **Figure 5** plots both subsets for every arm. **Glide SP is the outlier, not
 the rule.** It loses 29 points between the
 subsets; RxDock loses three, and DOCK 6, Vinardo and Vina lose nothing at all —
-DOCK 6 and Vina are marginally *better* on the flagged subset. The headline tie
+DOCK 6 and Vina are marginally *better* on the flagged subset. Vina has no row
+in Table 6, which gives one arm per independent program; its drop is −3.8,
+the largest of the three. The headline tie
 is therefore two opposite effects cancelling, though only one of the two is
 established. **SP beats RxDock on clean complexes at top-1** (25:8,
-p = 0.005), and that survives both resampling by sequence (p = 0.012) and
+p = 0.005), and that survives both resampling by quadruplex (p = 0.012) and
 Holm correction (0.027). The opposite effect on the flagged subset points the
 same way but is not established: RxDock leads SP there at best-of-10 by 4:13,
-p = 0.049 on the exact test, but resampling sequences gives an interval from
+p = 0.049 on the exact test, but resampling quadruplexes gives an interval from
 −43.2 to +6.8 points (p = 0.194) and Holm leaves it at 0.147. Seventeen
 discordant pairs over a 63-instance subset cannot carry a conclusion. Since 41
 of those 63 are metal complexes, the reading we favour is that Glide's
@@ -821,7 +824,7 @@ quantity the claim needs is the **gap between the two group means**, which is
 same-quadruplex pairs), and under the same shuffle that gap is reached by
 chance with **p = 0.027**. The asymmetry is therefore established as a
 difference and not only as two separate verdicts. It is the weaker of the two
-statements available: the sequence effect itself is far stronger (p = 0.0001)
+statements available: the quadruplex effect itself is far stronger (p = 0.0001)
 than the margin by which it beats the ligand effect.
 
 The same-quadruplex pairs are deliberately restricted to *different* PDB
@@ -837,14 +840,14 @@ test on pairwise agreement establishes an association but estimates no share
 of variance. Fitting
 the outcome directly — recovery at best-of-10 for each of the five independent
 programs on each of the 167 instances they all answered, 835 observations,
-with quadruplex sequence, ligand and PDB entry entered together as crossed
-random effects — gives variance components of **0.053 for the sequence and
+with quadruplex, ligand and PDB entry entered together as crossed
+random effects — gives variance components of **0.053 for the quadruplex and
 0.030 for the ligand**, a ratio of **1.75 to 1**, with the entry contributing
 nothing once the other two are in. The direction agrees with the paired test.
 The magnitude does not support much: those components are **22.1% and 12.6%**
 of the total, and **65.3% is residual** — neither the quadruplex nor the
 ligand. Seen marginally rather than as variance, the two are not separable at
-all: a binomial GEE gives an exchangeable within-sequence correlation of
+all: a binomial GEE gives an exchangeable within-quadruplex correlation of
 **0.201** against a within-ligand correlation of **0.219**, which is the wrong
 way round. The ratio is also sensitive to the
 clustering unit: grouping on the sequence alone rather than on sequence and
@@ -921,7 +924,7 @@ end-stacked complexes, 23 in a groove or off the side, and 9 within the stack.
 End-stacked complexes are easier, 2.36 of five programs against 1.26, which is
 the expected direction. The difference is not significant (p = 0.410), and the
 reason matters more than the number: binding mode is nearly constant within a
-given quadruplex, so permuting at the sequence level leaves almost nothing to
+given quadruplex, so permuting at the quadruplex level leaves almost nothing to
 permute. Mode is confounded with the receptor, and §3.6 has already shown that
 difficulty follows the receptor. This set cannot separate them, and a larger
 set of the same construction would not either.
@@ -975,7 +978,7 @@ but the four dock the same complexes — the 173 arm-instances come from only
 and the pooled figure overstates the evidence. Resampling those 110 complexes
 returns **p = 0.010**; a pool holds at most ten poses and sometimes fewer,
 130 of the 173 hold ten and the smallest holds two. Resampling the 44
-distinct quadruplex *sequences* behind them, the clustering §2.6 applies
+distinct quadruplexes behind them, the clustering §2.6 applies
 elsewhere, gives **p = 0.027**.
 
 **That baseline is still too generous, which settles the question.** Every
@@ -985,7 +988,7 @@ padding the denominator. Removing one per row raises the pool rate from 29% to
 33%, but a pool holds **2.25 correct poses on average**, so removing one still
 under-corrects. Discarding *every* correct pose and counting reversals among
 the incorrect ones alone raises the pool rate to **34.6%** against an observed
-**37.6%**, an enrichment of 1.09-fold, and the sequence-clustered p-value to
+**37.6%**, an enrichment of 1.09-fold, and the quadruplex-clustered p-value to
 **0.395**.
 
 **The projection criterion also needs the pose order it assumes.** Correlating
@@ -1105,7 +1108,7 @@ question; we do not answer it here.
 `TTAGGG` (human telomeric) appears as both parallel and unresolved across
 entries, and three others likewise. That is direct evidence for the caveat
 §5 has carried since §2.6 was written — sequence is a proxy for fold, not the
-same thing — and it cuts both ways here: clustering by sequence is the
+same thing — and it cuts both ways here: clustering on it is the
 conservative choice, and it is also slightly wrong, since two depositions of
 one polymorphic sequence are two folds and not one.
 
@@ -1119,7 +1122,7 @@ reproduce exactly, and the Vina family does not — 73 of 800 rows move between
 identical re-runs, which is why the smina figures carry replicate ranges
 rather than single values. Uniform cutoffs of 1.0 to 3.0 Å leave the ordering
 of the arms unchanged and no top-1 rate moves by more than 0.5 points.
-Resampling whole sequences rather than instances widens every interval but
+Resampling whole quadruplexes rather than instances widens every interval but
 changes no conclusion. Recovery differs by experimental method, by up to
 twenty points for some arms, which §4 treats as an association and not a
 cause. The full treatment, with all three tables, is §S2.
@@ -1383,9 +1386,10 @@ where a Holm-adjusted value is given beside them (§2.6). The
 receptor-versus-ligand result of §3.6 is observational and unbalanced — 269
 same-quadruplex against 218 same-ligand pairs, from whatever the PDB holds —
 so the ligand-side null is a null from 218 pairs and not evidence of no
-effect. Two entries count as one quadruplex when their chain sequences match,
-a proxy for the fold that §3.9 shows demonstrably fails: four sequences are
-deposited in more than one fold. Clustering inherits that imprecision both
+effect. Two entries count as one quadruplex when their chain sequences and
+stoichiometries match, a proxy for the fold that §3.9 shows demonstrably
+fails: four sequences are deposited in more than one fold. §S6 reports every
+clustered result under the coarser unit that ignores stoichiometry as well. Clustering inherits that imprecision both
 ways, pooling one sequence across two topologies while treating two sequences
 sharing a topology as independent, which leaves the clustered intervals
 narrower than a fold-level analysis would.
@@ -1647,7 +1651,7 @@ is cited by DOI.
   round to 0.791 and read as one comparison. There is now a second such
   collision: **p = 0.027** now names three different quantities — the
   Holm-corrected clean-subset claim in §3.5, the receptor-against-ligand gap
-  in §3.6, and the sequence-clustered reversal count in §3.8 under the
+  in §3.6, and the quadruplex-clustered reversal count in §3.8 under the
   generous baseline that §3.8 goes on to reject. All three are correct and
   none is the other. **The Abstract's 0.027 is §3.6's**, and its reversal
   figure is now 0.15. Before merging or moving any of them, check which one

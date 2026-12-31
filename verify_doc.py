@@ -622,7 +622,7 @@ def run(c):
     c.text("3.6 same-entry mean", "same entry agree most of all (%.2f)" % _m["entry"][0])
     c.text("3.6 sequence p", "with the design held fixed, p = %.4f)" % _pseq)
     c.text("3.6 sequence effect is the stronger",
-           "the sequence effect itself is far stronger (p = %.4f)" % _pseq)
+           "the quadruplex effect itself is far stronger (p = %.4f)" % _pseq)
     c.text("3.6 ligand pair count", "its ligand null rested on %d pairs." % _m["ligand"][1])
     # 3.6 reports this count only in its table; the prose phrasing this check
     # used to match lived in 5, so cutting 5 silently removed its only guard.
@@ -787,7 +787,7 @@ def run(c):
            % (_R["rev_valid_strict"], _R["rev_valid_n"], _R["rev_valid_strict_pct"]))
     c.text("3.8 strict p", "baseline, p = **%s**." % _R["rev_valid_p_strict"])
     c.text("3.6 variance components",
-           "**%.3f for the sequence and\n%.3f for the ligand**"
+           "**%.3f for the quadruplex and\n%.3f for the ligand**"
            % (float(_R["vc_seq"]), float(_R["vc_lig"])))
     c.text("3.6 variance ratio", "a ratio of **%s to 1**"
            % _R["vc_ratio"].rstrip("0").rstrip("."))
@@ -1002,7 +1002,7 @@ def run(c):
         c.flow("paper 3.1 RxDock clustered",
                "p = 0.0005, clustered p = %s" % _st["rxdock_vs_dock_6_bestof10_boot"])
         c.flow("paper 3.5 clean clustered",
-               "resampling by sequence (p = %s)" % _st["sp_vs_rxdock_top1_clean_boot"])
+               "resampling by quadruplex (p = %s)" % _st["sp_vs_rxdock_top1_clean_boot"])
         c.flow("paper 3.5 clean Holm",
                "Holm correction (%s)" % _st["sp_vs_rxdock_top1_clean_holm"])
         c.flow("paper 3.5 flagged clustered",
@@ -1564,6 +1564,23 @@ def run(c):
         else:
             c.bad.append("Table S8 has %d pairs moving; the prose is written"
                          " for one" % len(_fl8))
+
+    # 3.5 states Vina's clean-minus-flagged drop in the text because Vina has
+    # no row in Table 6. A figure in prose with no table behind it is exactly
+    # what this gate exists for.
+    _six = {"METAL", "NO_CHANNEL_ION", "AMBIGUOUS_REF", "ASSEMBLY_NEEDED",
+            "SPECIAL", "COVALENT"}
+    _fl6 = set()
+    for _r in csv.DictReader(io.open("flags.tsv", encoding="utf-8"),
+                             delimiter="\t"):
+        if _r["flag"] in _six:
+            _fl6.add(_r["instance"])
+    _v = [r for r in rs if r["arm"] == "vina"]
+    _cl = [r for r in _v if r["instance"] not in _fl6]
+    _fg = [r for r in _v if r["instance"] in _fl6]
+    _rate = lambda v: 100.0 * sum(x["hit_best"] == "1" for x in v) / len(v)
+    c.flow("3.5 Vina's drop on the flagged subset",
+           "its drop is \u2212%.1f" % (_rate(_fg) - _rate(_cl)))
 
     c.skipped = [
         "anything sourced from a run log rather than a scored table: pose counts,"
