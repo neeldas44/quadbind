@@ -714,7 +714,7 @@ def run(c):
     _nseq = len({tuple(sorted(_seqs[e])) for e in _ents if e in _seqs})
     assert len(_ents) >= _nseq, (len(_ents), _nseq)
     c.flow("abstract entries, sequences and ligands",
-           "from %d PDB entries, %d sequences and %d ligands"
+           "from %d PDB entries, %d quadruplexes and %d ligands"
            % (len(_ents), _nseq, len(_ligs)))
 
     # 3.2's prose restates Table 5's decomposition in points of benchmark, and
@@ -747,7 +747,7 @@ def run(c):
     c.text("3.2 share of replicates at or below zero",
            "and %.1f%% of replicates" % (100 * float(_R["headline_all_p"])))
     c.text("3.2 clusters behind the interval",
-           "the %s sequence clusters" % _R["headline_all_clusters"])
+           "the %s quadruplex clusters" % _R["headline_all_clusters"])
     c.flow("3.5 chemical exclusion size",
            "%s\nof 206, leaving **%s instances with no metal and no covalent bond**"
            % (_R["chem_dropped"], _R["chem_kept"]))
@@ -970,7 +970,7 @@ def run(c):
         c.flow("3.7 subset is %d of %d" % (_bio, len(_full)),
                "%d of the %d instances" % (_bio, len(_full)))
         c.flow("discussion gives the same subset",
-               "the %d\ninstances all five programs answered span %d sequences and %d ligands"
+               "the %d\ninstances all five programs answered span %d quadruplexes and %d ligands"
                % (len(_full), len(_sq), len(_lg)))
         c.flow("3.7 states how many were dropped",
                "The %d excluded are" % (len(_full) - _bio))
@@ -1217,7 +1217,7 @@ def run(c):
             ("3.9 the sequence-clustered p",
              "instead gives **p = %s**" % _tp["spread_p"]),
             ("3.9 how many sequences that clustering used",
-             "across the **%s distinct quadruplex sequences**" % _tp["spread_clusters"]),
+             "across the **%s distinct quadruplexes**" % _tp["spread_clusters"]),
             ("3.9 sequences deposited in more than one fold",
              "**%s sequences are deposited in more than one fold.**"
              % {4: "Four"}.get(int(_tp["split_sequences"]), _tp["split_sequences"])),
@@ -1368,7 +1368,7 @@ def run(c):
         c.bad.append("Table 5b's caption allows at most a point between it and"
                      " Table 5; the gap is %.1f" % _gap)
     c.flow("3.2 both gains share one cluster count",
-           "over %s sequence clusters" % _sv["vina_gain_clusters"])
+           "over %s quadruplex clusters" % _sv["vina_gain_clusters"])
     if _sv["vina_gain_clusters"] == _sv["vinardo_gain_clusters"]:
         c.ok += 1
     else:
@@ -1451,6 +1451,36 @@ def run(c):
     else:
         c.bad.append("S5 covers %d entries; the scored table holds %d"
                      % (_nent, len({r["pdb_id"].upper() for r in rs})))
+
+    # S2 claims the coarser clustering (sequence alone) leaves 3.2's headline
+    # at 12.0 with an interval of 1.1-18.4. Derived, so it is derived here too.
+    import collections as _co
+    import figures as _fg
+    import round2 as _r2
+    _sq = _fg.sequences()
+
+    def _seq_only(instances):
+        d = _co.defaultdict(list)
+        for i in instances:
+            k = _sq.get(i.split("_")[0])
+            d[tuple(sorted({x.split()[0] for x in k})) if k else (i,)].append(i)
+        return d
+
+    _keep = _r2.clusters_of
+    try:
+        _r2.clusters_of = _seq_only
+        _n55 = len(_seq_only([r["instance"] for r in rs]))
+        _o55 = _r2.headline_interval(rs)
+    finally:
+        _r2.clusters_of = _keep
+    c.flow("S2 coarser clustering leaves the headline",
+           "stays at **%.1f points** and its interval" % _o55["d"])
+    c.flow("S2 coarser clustering interval",
+           "moves from **1.5\u201318.6 to %.1f\u2013%.1f**" % (_o55["lo"], _o55["hi"]))
+    c.flow("2.6 distinct sequences behind the clusters",
+           "62 distinct quadruplexes \u2014 %d distinct" % _n55)
+    c.flow("S2 key and sequence counts",
+           "which gives 62 keys over %d distinct" % _n55)
 
     c.skipped = [
         "anything sourced from a run log rather than a scored table: pose counts,"

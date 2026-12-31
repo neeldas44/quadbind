@@ -31,7 +31,7 @@ for most of them any binding mode on record comes from docking programs
 parameterised on proteins. The one systematic test of those
 programs on a quadruplex (Dickerhoff et al., 2021) used eight complexes of one
 quadruplex. We assembled **QuadBind**: **206 quadruplex–ligand binding
-instances from 123 PDB entries, 62 sequences and 77 ligands**, re-docked under
+instances from 123 PDB entries, 62 quadruplexes and 77 ligands**, re-docked under
 eleven settings of five programs.
 
 All eleven perform poorly. The best top-1 pose recovery is **20.8%** (Glide
@@ -411,7 +411,10 @@ with the pairing design held fixed over 10 000 replicates, which needs no
 distributional assumption.
 
 **Clustering.** The 206 instances are not 206 independent observations: they
-come from 123 PDB entries and only 62 distinct quadruplex sequences, and a
+come from 123 PDB entries and only 62 distinct quadruplexes — 55 distinct
+sequences, seven of which appear at more than one chain stoichiometry and are
+counted once per stoichiometry, since a sequence folded as a dimer is not the
+same structure as the same sequence folded as a monomer — and a
 sequence contributing several instances contributes correlated ones. An exact
 McNemar test over all 206 ignores this and returns a p-value that is too
 small. Every comparison this paper calls significant is therefore repeated
@@ -484,7 +487,7 @@ the choice.
 tests alone make it look. Three settings form a top group that cannot be told
 apart: Glide SP, Glide SP+NA and RxDock (SP against RxDock 27:30, p = 0.7914;
 SP against SP+NA 8:6, p = 0.7905). **RxDock is separable from each of the remaining eight**, and stays
-so when whole quadruplex sequences are resampled instead of instances
+so when whole quadruplexes are resampled instead of instances
 (RxDock against DOCK 6 51:21, p = 0.0005, clustered p = 0.002). **Glide SP is
 separable from six of those eight.** Its margin over the two DOCK 6 arms
 (38:20, p = 0.025) does not survive: resampling sequences puts the difference
@@ -565,8 +568,8 @@ better ranking of what one program already finds.
 
 **That difference carries an interval.** Setting 32.5 beside 20.6 compares two
 uncertain numbers, so their difference was bootstrapped directly, resampling
-whole quadruplex sequences and recomputing both terms inside every replicate.
-Over 20 000 replicates of the 62 sequence clusters the difference is **12.0
+whole quadruplexes and recomputing both terms inside every replicate.
+Over 20 000 replicates of the 62 quadruplex clusters the difference is **12.0
 points, 95% CI 1.5 to 18.6**, and 1.4% of replicates put it at or below zero.
 The interval excludes zero, so the comparison is not an artefact of reading
 two independent intervals side by side; its lower bound says only that the
@@ -633,7 +636,7 @@ be raised without re-searching, so one search per scoring function was read at
 four depths (Table 5b); read at ten it reproduces the main arms to within half
 a point. Vina's best-of-N rises from 30.0% to 51.0% and Vinardo's from 31.5%
 to 44.0%, gains of 21.0 points (95% CI 14.3 to 28.7) and 12.5 points (8.3 to
-17.5) over 61 sequence clusters, with no bootstrap replicate at or below zero.
+17.5) over 61 quadruplex clusters, with no bootstrap replicate at or below zero.
 For 42 Vina instances and 25 Vinardo instances the first correct pose lies
 beyond rank 10. Two cautions. Both caps moved: the default energy window of 3
 kcal/mol returns about thirty poses however many are requested, so this
@@ -782,7 +785,7 @@ answered within the stated set.
 §3.5 shows that difficulty tracks pre-specified flags. That leaves the more
 basic question open: is a hard instance hard because of the *fold* it is
 docked into, or because of the *ligand* being docked? The set can answer it,
-because the two are crossed — 26 quadruplex sequences carry more than one
+because the two are crossed — 26 quadruplexes carry more than one
 ligand, and 22 ligands appear against more than one quadruplex.
 
 Take difficulty to be the number of the five independent programs that recover
@@ -870,13 +873,13 @@ that all five independent programs answered** — the 136 for which at least
 two tetrad layers resolve from the receptor, so that position relative to the
 stack is measured rather than guessed — and each correlated against
 difficulty, the number of those five recovering a correct pose, with
-intervals from resampling whole quadruplex sequences. The 31 excluded are
+intervals from resampling whole quadruplexes. The 31 excluded are
 those whose stack could not be resolved; they are not a random sample of the
 set, and §5 carries the caveat. The four are given in **Table 8**.
 
 **Table 8.** Ligand descriptors against difficulty, over the 136 instances
 whose tetrad stack resolves. ρ is Spearman's rank correlation; intervals come
-from resampling whole quadruplex sequences.
+from resampling whole quadruplexes.
 
 | descriptor | median | Spearman ρ | 95% CI | p |
 |---|---|---|---|---|
@@ -1086,7 +1089,7 @@ much the easiest — a spread of 1.37 programs out of five between the class
 means. Permuting the class labels across instances gives p = 0.023, and that
 number is wrong: every instance of one quadruplex sequence shares a fold by
 construction, so permuting instances counts a shared fold as independent
-evidence. Permuting the labels across the **31 distinct quadruplex sequences**
+evidence. Permuting the labels across the **31 distinct quadruplexes**
 instead gives **p = 0.134**. With three classes over 31 sequences, and 38 of
 the 67 classified entries parallel, this set cannot separate fold from the
 other things that travel with it — the parallel class is dominated by
@@ -1256,7 +1259,7 @@ to predict which complexes dock well has to represent the receptor as well as
 the ligand.
 
 We state §3.6 as a result about this benchmark and not a law: the 167
-instances all five programs answered span 50 sequences and 70 ligands, which
+instances all five programs answered span 50 quadruplexes and 70 ligands, which
 is enough to separate the two effects here and not enough to say how either
 behaves outside the PDB's sampling of quadruplex folds. §3.9 is a first
 attempt at the obvious next question, which property of the quadruplex

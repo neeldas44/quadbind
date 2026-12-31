@@ -56,6 +56,40 @@ def flags(path="flags.tsv"):
     return d
 
 
+def topology(path="topology.tsv"):
+    """PDB id -> its coordinate-derived fold row, for the entries that have one.
+
+    3.9 computed the annotation over the entries behind the instances all five
+    programs answered, so it covers 82 of the 123 and not the whole set. An
+    entry without a row is not an entry whose fold is unresolved; it is one the
+    annotation was never attempted on, and the table distinguishes the two.
+    """
+    try:
+        return {r["pdb"].upper(): r for r in
+                csv.DictReader(io.open(path, encoding="utf-8"), delimiter="\t")
+                if r["pdb"] != "pdb"}
+    except FileNotFoundError:
+        return {}
+
+
+def seqs_of(pdb, tri):
+    """The distinct chain sequences of an entry, without the chain multiplicity.
+
+    triage.tsv stores each as "<sequence> x<n>", n being how many chains carry
+    it. The multiplicity is what makes 62 clustering keys out of 55 distinct
+    sequences, so it is dropped here: this column is the sequence.
+    """
+    raw = (tri.get(pdb, {}).get("sequences") or "").strip()
+    if not raw:
+        return ""
+    out = []
+    for part in raw.split(";"):
+        sq = part.strip().split()[0] if part.strip() else ""
+        if sq and sq not in out:
+            out.append(sq)
+    return ", ".join(out)
+
+
 def triage(path="triage.tsv"):
     return {r["pdb_id"].upper(): r for r in
             csv.DictReader(io.open(path, encoding="utf-8"), delimiter="\t")}
@@ -113,15 +147,23 @@ def composition_table():
     per = collections.defaultdict(set)
     for r in rs:
         per[r["pdb_id"].upper()].add(r["instance"])
-    out = ["| entry | method | resolution (Å) | instances | ligands |",
-           "|---|---|---:|---:|---|"]
+    top = topology()
+    out = ["| entry | method | resolution (Å) | fold | tetrads | cation |"
+           " instances | ligands | sequence |",
+           "|---|---|---:|---|---:|---|---:|---|---|"]
     for pdb in sorted(per):
         t = tri.get(pdb, {})
         res = (t.get("resolution") or "").strip()
         ligs = sorted({i.split("_")[1] for i in per[pdb] if "_" in i})
-        out.append("| %s | %s | %s | %d | %s |"
+        g = top.get(pdb, {})
+        # "not attempted" and "attempted and unresolved" are different facts
+        fold = g.get("topology") or "not annotated"
+        out.append("| %s | %s | %s | %s | %s | %s | %d | %s | `%s` |"
                    % (pdb, (t.get("method") or "?").split()[0],
-                      res if res else "—", len(per[pdb]), ", ".join(ligs)))
+                      res if res else "—", fold,
+                      g.get("tetrads") or "—", g.get("cation") or "—",
+                      len(per[pdb]), ", ".join(ligs),
+                      seqs_of(pdb, tri) or "—"))
     return out, len(per), sum(len(v) for v in per.values())
 
 
@@ -170,7 +212,17 @@ def build():
     body.append("All **%d entries** and **%d instances** of the scored benchmark."
                 % (nent, ninst))
     body.append("Resolution is given for X-ray entries only; an NMR entry has")
-    body.append("none. An instance is one ligand copy in one chain at one")
+    body.append("none. Fold, tetrad count and channel cation are the")
+    body.append("coordinate-derived annotation of §3.9, which was computed over")
+    body.append("the entries behind the instances all five programs answered and")
+    body.append("so covers **%d of the %d**; an entry marked *not annotated* is"
+                % (len(topology()), len(composition_table()[0]) - 2))
+    body.append("one the annotation was not attempted on, which is a different")
+    body.append("thing from a fold it could not resolve. The sequence column")
+    body.append("gives the distinct chain sequences with the chain multiplicity")
+    body.append("dropped; §2.6 clusters on sequence *and* multiplicity, which is")
+    body.append("why there are 62 clustering keys over 55 distinct sequences.")
+    body.append("An instance is one ligand copy in one chain at one")
     body.append("residue number (§2.1), so an entry with several symmetry-related")
     body.append("copies contributes several rows to the benchmark and one row")
     body.append("here.")
