@@ -157,11 +157,18 @@ narrowings, so neither is reversed later.
 
 ## 5. Outstanding
 
-- **Pose-count sensitivity** at 20, 50 and 100 retained poses, and
-  **preparation and charge-model sensitivity**: both need re-docking, and the
-  reviewer lists them as optional for this manuscript. Not run.
+- **Charge-model sensitivity**: not run for the Vina-family arms, and it
+  would be uninformative there — Vina and Vinardo score on atom types and do
+  not read partial charges, so varying the charge model cannot change their
+  output. It remains untested for DOCK 6, which does read charges.
+- **Pose-count sensitivity for the other nine arms**: the experiment of §3.2
+  varies the retained-pose count for the two smina arms only, because that is
+  where it can be varied without re-gridding or re-licensing. The bound it
+  gives on the "never retained" column does not transfer to Glide, RxDock or
+  DOCK 6.
 - **Full physical validity**: the clash screen covers intermolecular overlap
-  only; internal geometry and stereochemistry were not tested.
+  only; internal geometry and stereochemistry were not tested. It now covers
+  the deep poses of §3.2 as well as the top-ranked ones.
 - **Independent topology annotation** by DSSR or manual inspection. Ours
   agrees with all 22 deposited titles that state a class, but the reviewer is
   right that this is not fully independent, since the classifier guards were
@@ -178,7 +185,53 @@ rate moves by more than 0.5 points, so no conclusion depends on the choice.
 
 ---
 
-## 6. On the previous letter
+## 6. The two optional re-docking experiments
+
+Both are now run, over all 206 instances rather than the subset the reviewer
+allowed, since at about 74 s an instance the full set costs under an hour and
+a subset would raise a question about selection.
+
+**Pose count.** Smina's `--num_modes` governs only how many poses are
+written, not the search, so we ran one search per scoring function at 100
+poses and truncated to 10, 20, 50 and 100. Four separate searches would have
+mixed the pose count with the irreproducibility of §3.10; one search read at
+four depths does not. Read at ten it reproduces the main arms to within half
+a point. Recovery rises from 30.0% to 51.0% for Vina and 31.5% to 44.0% for
+Vinardo, gains of 21.0 points (95% CI 14.3 to 28.7) and 12.5 (8.3 to 17.5)
+over 61 sequence clusters, no replicate at or below zero.
+
+One trap is worth reporting because it would have produced a confident wrong
+answer. `--num_modes` is not the only cap: the default energy window of 3
+kcal/mol returns about thirty poses however many are asked for. A sweep run
+at the defaults would have shown recovery flattening after thirty and we
+would have reported a ceiling that was an artefact of the window. We raised
+the window to 15 kcal/mol and say so in the text, since both caps moved.
+
+**The conclusion survives.** Never-retained is still the largest of the three
+components at a hundred poses — 49.0% against 39.5% for Vina, 56.0% against
+31.0% for Vinardo. What grows is the value of ranking, which more than
+doubles for Vina. The claim the reviewer asked us to test holds, and §3.2 is
+if anything conservative at ten poses.
+
+**Preparation.** Two variants, each re-docked through both smina arms and
+compared on the instances both runs answered: the channel cations stripped
+from the receptor, and the ligand re-protonated at pH 7.4. No comparison
+moves by more than 2.0 points at either top-1 or best-of-10, all inside the
+replicate noise of §3.10. The difficulty we report is not an artefact of our
+preparation. We note in §3.10 that the identical Vina figures under ion
+stripping are a coincidence of counts, not stability: three instances are
+gained and three lost.
+
+**A by-product worth recording.** Stripping the cations let the six
+Sr/Ba/Tl instances dock that AutoDock cannot otherwise type, which localises
+that limitation to the receptor. We report it as a diagnosis and not a
+remedy, since the deleted ion is the one the fold is built around, and the
+six are excluded from every comparison above because the main arms never
+answered them.
+
+---
+
+## 7. On the previous letter
 
 The reviewer found it defensive and recommended a rewrite. This is that
 rewrite: the phrases they quoted are gone, and the conditional offers to run

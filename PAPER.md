@@ -678,6 +678,23 @@ correct among the ten to rank. The three sum to 100%.
 | smina Vina | 11.5% | 18.0% | 70.5% |
 | smina Vina, Glide's box | 9.0% | 18.5% | 72.5% |
 
+**Table 5b.** The same decomposition as Table 5, read at four pose counts
+from one search, for the two arms whose retained-pose count can be varied
+directly. Columns as in Table 5. Top-1 cannot move with the pose count — the
+first pose is the same pose at every depth — which is a check on the
+truncation rather than a result.
+
+| arm | poses retained | top-1 | ranking | never retained |
+|---|---:|---:|---:|---:|
+| smina Vina | 10 | 11.5% | 18.5% | 70.0% |
+| smina Vina | 20 | 11.5% | 26.0% | 62.5% |
+| smina Vina | 50 | 11.5% | 35.0% | 53.5% |
+| smina Vina | 100 | 11.5% | **39.5%** | **49.0%** |
+| smina Vinardo | 10 | 13.0% | 18.5% | 68.5% |
+| smina Vinardo | 20 | 13.0% | 25.5% | 61.5% |
+| smina Vinardo | 50 | 13.0% | 29.5% | 57.5% |
+| smina Vinardo | 100 | 13.0% | **31.0%** | **56.0%** |
+
 **And "retained" is not "generated".** Every program here uses its scoring
 function during the search as well as after it — to steer optimisation, to
 prune conformers, to cluster and to decide which ten poses survive to the
@@ -688,9 +705,38 @@ program's output, and the "never retained" column is **not** a clean measure of
 search failure: scoring contributes to it by an amount we cannot separate. We
 use *retained-pose recovery* and *final ranking* for the two quantities we
 actually measure, and treat *sampling* and *scoring* as the mechanisms they
-bear on rather than as synonyms for them. §5 carries this as a limitation, and
-testing it properly needs re-docking at 20, 50 and 100 retained poses, which we
-did not do.
+bear on rather than as synonyms for them.
+
+**How much of that column is the pose count, and not the search.** We tested
+this directly by reading deeper into the same search. Smina's `--num_modes`
+governs only how many poses are written, so we re-ran both smina arms over all
+206 instances asking for 100 poses and truncated the list to 10, 20, 50 and
+100 (Table 5b). Running four separate searches would have confounded the pose
+count with the irreproducibility of §3.10; one search read at four depths does
+not. Read at ten, the run reproduces the main arms to within half a point
+(Vina 11.5% top-1 and 30.0% best, against 11.5% and 29.5%).
+
+The retained-pose column moves a long way. Vina's best-of-N rises from 30.0%
+to 51.0% and Vinardo's from 31.5% to 44.0%, gains of 21.0 points (95% CI 14.3
+to 28.7) and 12.5 points (8.3 to 17.5) over 61 sequence clusters, with no
+bootstrap replicate at or below zero. For 42 Vina instances and 25 Vinardo
+instances the first correct pose lies beyond rank 10. Two cautions. Both caps
+moved, not one: the default energy window of 3 kcal/mol returns about thirty
+poses however many are requested, so this compares 100 poses within 15 kcal/mol
+against 10 within 3, and we raised the window rather than leave the sweep
+measuring its own ceiling. And a pose at rank 73 is only interesting if it is
+real: the closest receptor contact among those 67 deep poses is 2.18 Å, median
+3.09 to 3.20 Å, and none falls below the 2.0 Å screen of §3.10, so they are
+genuine alternatives rather than artefacts.
+
+**The conclusion holds at ten times the pose count.** Never-retained remains
+the largest of the three components for both arms — 49.0% against 39.5% lost
+to ranking for Vina, 56.0% against 31.0% for Vinardo. What grows is the value
+of ranking: Vina's recoverable share more than doubles. So the reading above
+survives the test, and the deficit it describes is if anything understated at
+ten poses. Whether the same holds for the Glide, RxDock and DOCK 6 arms is
+untested; the experiment is specific to the two arms whose pose count we can
+vary without re-licensing or re-gridding.
 
 **Where DOCK 6 qualifies this.** Adding a fifth program makes the claim more
 precise rather than weaker. DOCK 6 is among the *better* rankers here — it puts
@@ -1171,6 +1217,19 @@ one polymorphic sequence are two folds and not one.
 
 - **Exclusions.** Over all 210 against the 206 benchmark, no figure moves more
   than 1.2 points and the best-of-10 ordering is identical.
+- **Preparation.** Two alternative preparations, each re-docked through both
+  smina arms over the full set and compared on the instances both runs
+  answered, leave the result where it was. Stripping the channel cations from
+  the receptor moves Vina by 0.0 points at top-1 and 0.0 at best-of-10, and
+  Vinardo by +0.5 and −0.5; re-protonating the ligand at pH 7.4 rather than as
+  prepared moves Vina by −2.0 and −2.0 and Vinardo by −1.0 and +0.5. Every
+  shift is inside the replicate noise reported above. The identical Vina
+  figures under ion stripping are a coincidence of counts and not a stable
+  result: three instances are gained and three lost. Charge models are not
+  varied here, because Vina and Vinardo score on atom types and do not read
+  partial charges, so the test would be vacuous for these two arms by
+  construction. What this establishes is narrow but useful: the difficulty
+  reported throughout is not an artefact of the preparation choices of §2.2.
 - **Reproducibility.** Glide, RxDock and DOCK 6 are exactly reproducible: 738
   Glide pose files byte-identical across two independent runs, RxDock identical
   in all coordinates and score fields, and DOCK 6 byte-identical on 24 of 24
@@ -1514,7 +1573,10 @@ program.
 **What the set does not contain.** Three entries (`26JR`, `6PNK`, `7QVQ`) fail
 the preparation check for genuine atom loss and are excluded. Six instances
 cannot be typed by AutoDock at all, which has no Sr, Ba or Tl, so the
-Vina-family arms are blind to them. Two covalent complexes were docked
+Vina-family arms are blind to them; the failure is in the *receptor*, and
+those six dock normally once the offending cation is deleted, which is a
+diagnosis rather than a remedy, since deleting it removes the ion the fold is
+built around. Two covalent complexes were docked
 non-covalently. Fourteen instances carry no channel cation and are kept but
 reported apart. The 206 are what the PDB holds rather than a designed sample,
 and the fold classes fall very unevenly within them.
@@ -1525,10 +1587,14 @@ conformers, cluster, and decide which ten poses are written out — so a correct
 pose may have been built and discarded on score before it reached us. §3.2
 therefore measures the loss at the *final ranking of retained poses*, and its
 "never retained" column is not a clean measure of search failure; we cannot
-say how much of that column scoring caused. Separating the two needs
-re-docking at 20, 50 and 100 retained poses, which we did not run. For the
-same reason the paper reserves *sampling* and *scoring* for mechanisms and
-uses *retained-pose recovery* and *final ranking* for what it measures.
+say how much of that column scoring caused. Reading one search at four pose
+counts bounds it for the two smina arms (§3.2): the column falls by 21.0 and
+12.5 points between ten retained poses and a hundred, and still ends as the
+largest component. That bound does not transfer to Glide, RxDock or DOCK 6,
+whose retained-pose counts we did not vary, so for nine of the eleven arms the
+separation remains untested. For the same reason the paper reserves *sampling*
+and *scoring* for mechanisms and uses *retained-pose recovery* and *final
+ranking* for what it measures.
 Relatedly, the five programs run on four engines: Vina and Vinardo are
 distinct functions sharing smina's search, so a pose both retain is one search
 finding it, not two, which makes §3.3's hard set marginally pessimistic and
@@ -1539,7 +1605,8 @@ contradict their positive one and should not be read as doing so. The
 metal-bond rule of §2.4 can only lower an RMSD, so the direction of every
 figure it touches is favourable to us. And physical validity is only partly
 checked: §3.10 screens every top-ranked pose for intermolecular clash and none
-falls below 2.0 Å, but internal geometry, bond lengths, planarity and
+falls below 2.0 Å — nor does any of the 67 deep poses of §3.2 — but internal
+geometry, bond lengths, planarity and
 stereochemistry were not tested in the manner of PoseBusters (Buttenschoen et
 al., 2024), so the rates should still be read as upper bounds.
 

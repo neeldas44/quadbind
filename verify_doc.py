@@ -21,6 +21,7 @@ from math import comb
 
 import flips
 import round2
+import sensitivity
 
 DOC = "RESULTS.md"
 import re
@@ -1263,6 +1264,94 @@ def run(c):
         _ms = [i for i, _x in enumerate(_mark) if _x == _n]
         if not _ms:
             c.bad.append("figure %d is cited but has no placement marker" % _n)
+    # ---- pose-count and preparation sensitivity (sensitivity.py) ----------
+    # Every figure 3.2, Table 5b and 3.10 state for these runs is re-derived
+    # from sensitivity_summary.tsv, so a hand-edited number cannot survive.
+    _sv = sensitivity.read_summary()
+    _sf = lambda k: float(_sv[k])
+    for _a, _lab in (("vina", "Vina"), ("vinardo", "Vinardo")):
+        c.flow("3.2 %s instances with the first hit past rank ten" % _lab,
+               "%s %s instances" % (_sv[_a + "_first_hit_beyond_10"], _lab))
+        # Table 5b: the three columns must sum to 100 at every depth, and the
+        # top-1 column must not move -- the check the truncation itself needs.
+        _t1 = {n: _sf("%s_at%d_top1" % (_a, n)) for n in sensitivity.LEVELS}
+        if len(set(_t1.values())) == 1:
+            c.ok += 1
+        else:
+            c.bad.append("Table 5b %s top-1 moves with the pose count: %s"
+                         % (_lab, _t1))
+        for _n in sensitivity.LEVELS:
+            _t = _sf("%s_at%d_top1" % (_a, _n))
+            _b = _sf("%s_at%d_best" % (_a, _n))
+            c.row("Table 5b %s at %d poses" % (_lab, _n),
+                  "| smina %s | %d |" % (_lab, _n),
+                  [_t, _b - _t, 100 - _b])
+        # never-retained must still be the largest component, or 3.2's
+        # conclusion is overturned and the prose is wrong
+        _b100 = _sf(_a + "_at100_best")
+        if (100 - _b100) > (_b100 - _sf(_a + "_at100_top1")):
+            c.ok += 1
+        else:
+            c.bad.append("3.2 says never-retained stays largest for %s; at 100"
+                         " poses it is not" % _lab)
+        if _sf(_a + "_gain_frac_le0") == 0.0:
+            c.ok += 1
+        else:
+            c.bad.append("3.2 says no %s bootstrap replicate is at or below"
+                         " zero; %s are" % (_lab, _sv[_a + "_gain_frac_le0"]))
+    c.flow("3.2 the four pose-count recovery rates",
+           "Vina's best-of-N rises from %.1f%% to %.1f%% and Vinardo's from"
+           " %.1f%% to %.1f%%"
+           % (_sf("vina_at10_best"), _sf("vina_at100_best"),
+              _sf("vinardo_at10_best"), _sf("vinardo_at100_best")))
+    c.flow("3.2 both gains and both intervals",
+           "gains of %.1f points (95%% CI %.1f to %.1f) and %.1f points"
+           " (%.1f to %.1f)"
+           % (_sf("vina_gain_obs"), _sf("vina_gain_lo"), _sf("vina_gain_hi"),
+              _sf("vinardo_gain_obs"), _sf("vinardo_gain_lo"),
+              _sf("vinardo_gain_hi")))
+    c.flow("3.2 both gains share one cluster count",
+           "over %s sequence clusters" % _sv["vina_gain_clusters"])
+    if _sv["vina_gain_clusters"] == _sv["vinardo_gain_clusters"]:
+        c.ok += 1
+    else:
+        c.bad.append("3.2 quotes one cluster count for two arms that differ")
+    # the deep poses: 67 is the sum, and none may clash
+    _deep = int(_sv["vina_deep_n"]) + int(_sv["vinardo_deep_n"])
+    c.flow("3.2 counts the deep poses it clash-screened", "those %d deep poses" % _deep)
+    c.flow("5 repeats that deep-pose count",
+           "nor does any of the %d deep poses" % _deep)
+    c.flow("3.2 closest contact among the deep poses",
+           "is %.2f \u00c5" % min(_sf("vina_deep_min_contact"),
+                                  _sf("vinardo_deep_min_contact")))
+    c.flow("3.2 median contact range",
+           "median\n%.2f to %.2f \u00c5" % (_sf("vinardo_deep_median_contact"),
+                                            _sf("vina_deep_median_contact")))
+    if int(_sv["vina_deep_below_cut"]) == 0 and int(_sv["vinardo_deep_below_cut"]) == 0:
+        c.ok += 1
+    else:
+        c.bad.append("3.2 says no deep pose falls below the 2.0 A screen; some do")
+    # 3.10's preparation paragraph: every shift, derived, not typed
+    for _a, _lab in (("vina", "Vina"), ("vinardo", "Vinardo")):
+        for _v, _word in (("noion", "ion stripping"), ("ph74", "pH 7.4")):
+            _dt = _sf("%s_%s_paired_var_top1" % (_a, _v)) - _sf("%s_%s_paired_main_top1" % (_a, _v))
+            _db = _sf("%s_%s_paired_var_best" % (_a, _v)) - _sf("%s_%s_paired_main_best" % (_a, _v))
+            if abs(_dt) <= 2.0 and abs(_db) <= 2.0:
+                c.ok += 1
+            else:
+                c.bad.append("3.10 calls every preparation shift small, but %s"
+                             " under %s moves %.1f / %.1f"
+                             % (_lab, _word, _dt, _db))
+    c.flow("3.10 the pH 7.4 shift for Vina",
+           ("moves Vina by %.1f and %.1f"
+            % (_sf("vina_ph74_paired_var_top1") - _sf("vina_ph74_paired_main_top1"),
+               _sf("vina_ph74_paired_var_best") - _sf("vina_ph74_paired_main_best"))
+            ).replace("-", "\u2212"))
+    c.flow("3.10 the Vinardo shift under ion stripping",
+           "Vinardo by +%.1f and \u2212%.1f"
+           % (_sf("vinardo_noion_paired_var_top1") - _sf("vinardo_noion_paired_main_top1"),
+              _sf("vinardo_noion_paired_main_best") - _sf("vinardo_noion_paired_var_best")))
+
     c.skipped = [
         "anything sourced from a run log rather than a scored table: pose counts,"
         " timings, crash diagnoses, the premetal XP test, the 0-pose first run",
