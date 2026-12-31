@@ -324,6 +324,16 @@ straight through, because every pointer in the paper went to the
 supplementary and skipped them. Both are now referenced from the methods
 sections they summarise.
 
+The reference checks were put through the same treatment, on the manuscript
+itself rather than on a synthetic example. A citation with no entry, an entry
+nothing cites, a year that disagrees with its entry and a list out of
+alphabetical order are all caught. One fault was not: **the same work entered
+twice passed silently**, because the citation sets still match and the entry
+and DOI counts rise together. A repeated entry is an ordinary editing
+accident and an obvious one to a referee, so it is now checked, with the
+proviso that two genuinely different works by one author in one year carry
+APA's a/b suffixes and so are not flagged.
+
 Two smaller caption corrections: Figure 5 listed the flagged strata as
 including "multi-position", which names a flag (`MULTI_POSITION`, more than
 one occupancy) that is **not** one of §3.5's six; the stratum meant is

@@ -1,8 +1,8 @@
 """Check PAPER.md's citations against its reference list, APA 7 style.
 
-Three failures this catches, all of which a reader would notice before a
-referee did: a citation with no entry, an entry nothing cites, and a list
-that is not in alphabetical order. It also extracts the DOIs so they can be
+Four failures this catches, all of which a reader would notice before a
+referee did: a citation with no entry, an entry nothing cites, a list that is
+not in alphabetical order, and the same work entered twice. It also extracts the DOIs so they can be
 resolved against Crossref (refs_verify.py).
 
 Run:  python3 refs_check.py            python3 refs_check.py --self-test
@@ -98,6 +98,19 @@ def check(path=PAPER):
     dois = re.findall(r"https://doi\.org/(\S+)", reflist)
     if len(dois) != len(ents):
         bad.append("%d entries but %d DOIs" % (len(ents), len(dois)))
+    # Two entries sharing a surname and year slip past everything above: the
+    # citation sets still match, and the entry and DOI counts rise together.
+    # A repeated entry is a common editing accident and an obvious one to a
+    # referee. Where two different works genuinely share author and year APA
+    # requires 2020a / 2020b, which makes the years differ, so this cannot
+    # fire on correctly formatted entries.
+    seen = {}
+    for sur, yr, _full in ents:
+        seen[(sur, yr)] = seen.get((sur, yr), 0) + 1
+    for (sur, yr), n in sorted(seen.items()):
+        if n > 1:
+            bad.append("the list holds %d entries for %s (%s): a repeat, or"
+                       " two works needing %sa / %sb" % (n, sur, yr, yr, yr))
     return ents, sorted(set(cites)), dois, bad
 
 
@@ -124,6 +137,19 @@ def _selftest():
                           "Smith, C., Doe, D., & Roe, E. (2020). U. *J*, 2, 3. https://doi.org/10.1/b\n\n"
                           "Jones, A., & Lee, B. (1999). T. *J*, 1, 2. https://doi.org/10.1/a\n")
     assert any("alphabetical" in b for b in check_text(swapped)[3])
+    # a repeated entry must be caught: nothing above sees it, because the
+    # citation sets still match and entries and DOIs rise together
+    dup = doc + ("\nSmith, C., Doe, D., & Roe, E. (2020). U. *J*, 2, 3."
+                 " https://doi.org/10.1/c\n")
+    assert any("a repeat" in b for b in check_text(dup)[3]), check_text(dup)[3]
+    # and a legitimate 2020a / 2020b pair must NOT be caught
+    ok = ("x\nSmith et al. (2020a) said so, and others agreed "
+          "(Jones & Lee, 1999; Smith et al., 2020b).\n"
+          "## 6. References\n\n"
+          "Jones, A., & Lee, B. (1999). T. *J*, 1, 2. https://doi.org/10.1/a\n\n"
+          "Smith, C., Doe, D., & Roe, E. (2020a). U. *J*, 2, 3. https://doi.org/10.1/b\n\n"
+          "Smith, C., Doe, D., & Roe, E. (2020b). V. *J*, 4, 5. https://doi.org/10.1/d\n")
+    assert not any("a repeat" in b for b in check_text(ok)[3]), check_text(ok)[3]
     print("refs_check self-test ok")
 
 
@@ -152,4 +178,5 @@ if __name__ == "__main__":
         for b in bad:
             print("  PROBLEM: %s" % b)
         raise SystemExit(1)
-    print("  every citation resolves, every entry is cited, list in order")
+    print("  every citation resolves, every entry is cited, list in order,"
+          " no entry twice")
