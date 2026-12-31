@@ -559,8 +559,10 @@ def run(c):
     c.text("3.2 RxDock finds and ranks",
            "RxDock finds a correct pose for %d of %d" % (_rx[1], len(arms["default"])))
     c.text("3.2 RxDock puts first", "instances and puts it first for %d" % _rx[0])
-    c.text("3.2 DOCK 6 converts best",
-           "%.1f%% of its correct poses first, above Glide SP's %.1f%%" % (_d6[2], _sp[2]))
+    c.flow("3.2 DOCK 6 converts best",
+           "putting %.1f%% of its correct poses first" % _d6[2])
+    c.flow("3.2 Glide SP and RxDock conversion rates",
+           "Glide SP ranks %.1f%%, RxDock %.1f%%" % (_sp[2], _rx[2]))
     c.text("3.2 DOCK 6 best-of-10 against RxDock",
            "(best-of-10 %.1f%% against RxDock's %.1f%%)"
            % (100.0 * _d6[1] / len(arms["d6_eem"]), 100.0 * _rx[1] / len(arms["default"])))
@@ -668,8 +670,8 @@ def run(c):
     c.text("3.8 distinct complexes", "**%s distinct ones**" % _fs["complexes"])
     c.text("3.8 arms per complex", "%.1f arms apiece"
            % (int(_fs["n"]) / int(_fs["complexes"])))
-    c.text("3.8 one-correct-removed pool rate",
-           "from %.0f%% to %.0f%% and moves every p-value"
+    c.flow("3.8 one-correct-removed pool rate",
+           "raises the pool rate from %.0f%% to\n%.0f%%"
            % (float(_fs["pool_pct"]), float(_fs["pool_adj_pct"])))
     _ts = {}
     with open("topology_summary.tsv", encoding="utf-8") as fh:
@@ -726,7 +728,7 @@ def run(c):
     # ---- second-round analyses, all from round2_summary.tsv ----
     import round2 as _r2
     _R = _r2.read_summary()
-    c.text("3.2 headline difference and interval",
+    c.flow("3.2 headline difference and interval",
            "**%s points, 95%% CI %s to %s**"
            % (_R["headline_all_d"], _R["headline_all_lo"], _R["headline_all_hi"]))
     c.text("3.2 share of replicates at or below zero",
@@ -748,22 +750,23 @@ def run(c):
            % (_R["hard_all_pct"], _R["hard_chem_pct"]))
     c.text("3.5 hard common subset without metals",
            "from %s%% to %s%%." % (_R["hard_all_common_pct"], _R["hard_chem_common_pct"]))
-    c.text("3.8 correct poses per pool",
-           "**%s\ncorrect poses on average**" % _R["rev_all_correct_per_pool"])
-    c.text("3.8 exact baseline, all rows",
+    c.flow("3.8 correct poses per pool",
+           "**%s correct poses on average**" % _R["rev_all_correct_per_pool"])
+    c.flow("3.8 exact baseline, all rows",
            "to **%s%%** against an observed **%s%%**"
            % (_R["rev_all_pool_exact"], _R["rev_all_flip_pct"]))
-    c.text("3.8 exact baseline p, all rows",
+    c.flow("3.8 exact baseline p, all rows",
            "p-value to **%s**." % _R["rev_all_p_flip"])
-    c.text("3.8 mis-ordered pools",
-           "**%s of the %s pools, every one of them\nsmina**"
+    c.flow("3.8 mis-ordered pools",
+           "**%s of the %s pools, every one of them smina**"
            % (_R["order_bad"], _R["order_checked"]))
     c.text("3.8 reversals in the mis-ordered pools",
            "only **%s of the %s**" % (_R["order_bad_flips"], _R["rev_all_flips"]))
     c.text("3.8 validated subset",
            "**%s validated rows**" % _R["rev_valid_n"])
-    c.text("3.8 validated subset figures",
-           "%s reversals, **%s%%**, against an exact pool\nbaseline of **%s%%**, p = **%s**"
+    c.flow("3.8 validated subset figures",
+           "%s reversals, **%s%%**, against an exact pool baseline of"
+           " **%s%%**, p = **%s**"
            % (_R["rev_valid_flips"], _R["rev_valid_flip_pct"],
               _R["rev_valid_pool_exact"], _R["rev_valid_p_flip"]))
     c.text("3.8 strict definition",

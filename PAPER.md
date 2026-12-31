@@ -571,18 +571,15 @@ accuracy on poses it had already generated**, which is more than the entire
 discards 23.6 points the same way. No change of program recovers as much as a
 better ranking of what one program already finds.
 
-**That difference carries an interval, not just two point estimates.** Setting
-32.5 beside 20.6 compares two numbers each of which has its own uncertainty, so
-the difference between them was bootstrapped directly: inside every replicate,
-whole quadruplex sequences are resampled and *both* terms are recomputed — the
-ranking deficit and the spread between the best and worst best-of-10 rate — and
-their difference retained. Over 20 000 replicates of the 62 sequence clusters
-the difference is **12.0 points, 95% CI 1.5 to 18.6**, and 1.4% of replicates
-put it at or below zero. The interval excludes zero, so the comparison the
-title rests on is not an artefact of reading two independent intervals side by
-side. It is also the weakest form of the claim that survives: the lower bound
-says only that the ranking deficit exceeds the inter-arm spread by at least a
-point and a half.
+**That difference carries an interval.** Setting 32.5 beside 20.6 compares two
+uncertain numbers, so their difference was bootstrapped directly, resampling
+whole quadruplex sequences and recomputing both terms inside every replicate.
+Over 20 000 replicates of the 62 sequence clusters the difference is **12.0
+points, 95% CI 1.5 to 18.6**, and 1.4% of replicates put it at or below zero.
+The interval excludes zero, so the comparison is not an artefact of reading
+two independent intervals side by side; its lower bound says only that the
+ranking deficit exceeds the inter-arm spread by at least a point and a
+half.
 
 **That is a comparison between two remedies, not a budget of all failure.**
 Decomposing each arm's instances into the three things that can happen to them
@@ -631,60 +628,42 @@ truncation rather than a result.
 | smina Vinardo | 50 | 13.0% | 29.5% | 57.5% |
 | smina Vinardo | 100 | 13.0% | **31.0%** | **56.0%** |
 
-**And "retained" is not "generated".** Every program here uses its scoring
-function during the search as well as after it — to steer optimisation, to
-prune conformers, to cluster and to decide which ten poses survive to the
-output file. A correct pose may have been built and then dropped on score
-before it ever reached us. What we measure is therefore the loss at the
-**final ranking of the retained poses**, which is the only step visible from a
-program's output, and the "never retained" column is **not** a clean measure of
-search failure: scoring contributes to it by an amount we cannot separate. We
-use *retained-pose recovery* and *final ranking* for the two quantities we
-actually measure, and treat *sampling* and *scoring* as the mechanisms they
-bear on rather than as synonyms for them.
+**And "retained" is not "generated".** Every program uses its scoring function
+during the search as well as after it, so a correct pose may have been built
+and dropped on score before it reached us. The "never retained" column is
+therefore not a clean measure of search failure, and the paper reserves
+*retained-pose recovery* and *final ranking* for what it measures.
 
-**How much of that column is the pose count, and not the search.** We tested
-this directly by reading deeper into the same search. Smina's `--num_modes`
-governs only how many poses are written, so we re-ran both smina arms over all
-206 instances asking for 100 poses and truncated the list to 10, 20, 50 and
-100 (Table 5b). Running four separate searches would have confounded the pose
-count with the irreproducibility of §S2; one search read at four depths does
-not. Read at ten, the run reproduces the main arms to within half a point
-(Vina 11.5% top-1 and 30.0% best, against 11.5% and 29.5%).
-
-The retained-pose column moves a long way. Vina's best-of-N rises from 30.0%
-to 51.0% and Vinardo's from 31.5% to 44.0%, gains of 21.0 points (95% CI 14.3
-to 28.7) and 12.5 points (8.3 to 17.5) over 61 sequence clusters, with no
-bootstrap replicate at or below zero. For 42 Vina instances and 25 Vinardo
-instances the first correct pose lies beyond rank 10. Two cautions. Both caps
-moved, not one: the default energy window of 3 kcal/mol returns about thirty
-poses however many are requested, so this compares 100 poses within 15 kcal/mol
-against 10 within 3, and we raised the window rather than leave the sweep
-measuring its own ceiling. And a pose at rank 73 is only interesting if it is
-real: the closest receptor contact among those 67 deep poses is 2.18 Å, median
-3.09 to 3.20 Å, and none falls below the 2.0 Å screen of §S2, so they are
-genuine alternatives rather than artefacts.
+**How much of that column is the pose count.** Smina's retained-pose count can
+be raised without re-searching, so one search per scoring function was read at
+four depths (Table 5b); read at ten it reproduces the main arms to within half
+a point. Vina's best-of-N rises from 30.0% to 51.0% and Vinardo's from 31.5%
+to 44.0%, gains of 21.0 points (95% CI 14.3 to 28.7) and 12.5 points (8.3 to
+17.5) over 61 sequence clusters, with no bootstrap replicate at or below zero.
+For 42 Vina instances and 25 Vinardo instances the first correct pose lies
+beyond rank 10. Two cautions. Both caps moved: the default energy window of 3
+kcal/mol returns about thirty poses however many are requested, so this
+compares 100 poses within 15 kcal/mol against 10 within 3. And a deep pose is
+only interesting if it is real — the closest receptor contact among those 67
+deep poses is 2.18 Å, median 3.09 to 3.20 Å, and none falls below the 2.0 Å
+screen of §S2.
 
 **The conclusion holds at ten times the pose count.** Never-retained remains
 the largest of the three components for both arms — 49.0% against 39.5% lost
-to ranking for Vina, 56.0% against 31.0% for Vinardo. What grows is the value
-of ranking: Vina's recoverable share more than doubles. So the reading above
-survives the test, and the deficit it describes is if anything understated at
-ten poses. Whether the same holds for the Glide, RxDock and DOCK 6 arms is
-untested; the experiment is specific to the two arms whose pose count we can
-vary without re-licensing or re-gridding.
+to ranking for Vina, 56.0% against 31.0% for Vinardo — while the value of
+ranking more than doubles for Vina. The deficit is if anything understated at
+ten poses. The other nine arms, whose pose counts cannot be varied without
+re-gridding or re-licensing, are untested.
 
-**Where DOCK 6 qualifies this.** Adding a fifth program makes the claim more
-precise rather than weaker. DOCK 6 is among the *better* rankers here — it puts
-52.2% of its correct poses first, above Glide SP's 46.8% and far above RxDock's
-32.3% — and it still lands mid-table, because its search finds less
-(best-of-10 34.7% against RxDock's 48.1%). So the two steps fail
-independently, and a program can be sampling-limited: DOCK 6 is. The claim this
-work supports is therefore not that sampling is adequate everywhere, but that
-**no setting tested converts more than 58.3% of its own retained correct poses
-into a first-ranked pose**, and that for the strongest arms this ceiling costs
-more accuracy than any available change of program. That is the sense in which
-the 2021 inference holds.
+**Where DOCK 6 qualifies this.** DOCK 6 is among the *better* rankers here,
+putting 52.2% of its correct poses first, and still lands mid-table because
+its search finds less (best-of-10 34.7% against RxDock's 48.1%). The two steps
+therefore fail independently, and a program can be sampling-limited: DOCK 6
+is. What this work supports is not that sampling is adequate everywhere, but
+that **no setting tested converts more than 58.3% of its own retained correct
+poses into a first-ranked pose**, and that for the strongest arms this ceiling
+costs more accuracy than any available change of program. That is the sense in
+which the 2021 inference holds.
 
 ### 3.3 Just under a third of the benchmark defeats every program
 
@@ -955,10 +934,8 @@ its ligand null rested on 218 pairs.
 
 ### 3.8 A recurrent wrongly ranked pose: the ligand laid down backwards
 
-§3.2 established that more
-accuracy is lost when a correct pose is generated and not ranked first than to
-any available change of program. The rates do not say what the pose that *was*
-ranked first looks like. This section does.
+The rates of §3.2 do not say what the wrongly ranked pose looks like. This
+section does.
 
 Call an instance a **ranking failure** for an arm when that arm generated a
 pose within 2.0 A and put one beyond 2.0 A first. For each, the top-ranked
@@ -989,48 +966,37 @@ best symmetry mapping that exists.
 
 **Interpreting the table requires a baseline.** A reversal rate of 38% says
 nothing about preference without knowing how often a reversal was available to
-be chosen, and **29% of all generated poses are already reversed**.
-Against that baseline 38% is an enrichment of about 1.3-fold, not of two or
-three. Tested arm by arm, no arm establishes it: the exact binomial
-probabilities of seeing at least that many reversals at each arm's own pool
+be chosen, and **29% of all generated poses are already reversed**. Against
+that naive baseline 38% is an enrichment of about 1.3-fold, and no arm
+establishes it alone: the exact binomial probabilities at each arm's own pool
 rate are p = 0.099 for Glide SP, p = 0.196 for Glide XP, p = 0.227 for Vina
-and p = 0.068 for RxDock.
+and p = 0.068 for RxDock. Pooling the four over 173 trials returns p = 0.0071,
+but the four dock the same complexes — the 173 arm-instances come from only
+**110 distinct ones**, 1.6 arms apiece — so the trials are not independent
+and the pooled figure overstates the evidence. Resampling those 110 complexes
+returns **p = 0.010**; a pool holds at most ten poses and sometimes fewer,
+130 of the 173 hold ten and the smallest holds two. Resampling the 44
+distinct quadruplex *sequences* behind them, the clustering §2.6 applies
+elsewhere, gives **p = 0.027**.
 
-Pooling the four into a single binomial over 173 trials returns p = 0.0071,
-which overstates the evidence. The four arms dock the same complexes: the 173
-arm-instances come from only **110 distinct ones**, 1.6 arms apiece, so the
-trials are not independent and the pooled test overstates the evidence.
-Resampling those 110 complexes instead, with each top pose drawn at random
-from its own pool at that pool's own rate, over 20 000 replicates, returns
-**p = 0.010**. A pool holds at most ten poses and sometimes fewer, where the
-program returned fewer: 130 of the 173 hold ten and the smallest holds two.
-Complexes are not the coarsest unit available either. Resampling the 44
-distinct quadruplex *sequences* behind them, which is the clustering §2.6
-applies elsewhere, gives **p = 0.027**.
-
-**And that baseline is still too generous, which is what settles the
-question.** Every pool counted above includes the correct pose, because every
-row here is a ranking failure and therefore has one. A correct pose is in the
-deposited orientation, so it is counted as *not* reversed; it pads the
-denominator of the baseline and makes the reversal rate in the pool look lower
-than it is. Removing one assumed-correct pose per row raises the pool rate
-from 29% to 33% and moves every p-value with it. But a pool holds **2.25
-correct poses on average**, not one, so removing one still under-corrects. The
-exact baseline is available, because the RMSD of every pose to its reference
-was computed for this purpose: discard *every* correct pose from every pool
-and count reversals among the incorrect ones alone. That raises the pool rate
-to **34.6%** against an observed **37.6%**, an enrichment of 1.09-fold, and
-the sequence-clustered p-value to **0.395**.
+**That baseline is still too generous, which settles the question.** Every
+pool above contains the correct pose, since every row is a ranking failure; a
+correct pose is in the deposited orientation and so counts as *not* reversed,
+padding the denominator. Removing one per row raises the pool rate from 29% to
+33%, but a pool holds **2.25 correct poses on average**, so removing one still
+under-corrects. Discarding *every* correct pose and counting reversals among
+the incorrect ones alone raises the pool rate to **34.6%** against an observed
+**37.6%**, an enrichment of 1.09-fold, and the sequence-clustered p-value to
+**0.395**.
 
 **The projection criterion also needs the pose order it assumes.** Correlating
-atom *i* of the pose with atom *i* of the reference is only meaningful if the
-two orders agree. That was confirmed for one exemplar and assumed for the
-rest; checking all 1600 poses finds **21 of the 173 pools, every one of them
-smina**, in which at least one pose carries the reference's atoms in a
-different order. Those pools are excluded. They hold only **3 of the 65**
+atom *i* of the pose with atom *i* of the reference is meaningful only if the
+two orders agree. Checking all 1600 poses finds **21 of the 173 pools, every
+one of them smina**, in which at least one pose carries the reference's atoms
+in a different order. Those pools are excluded; they hold only **3 of the 65**
 reversals, and on the remaining **152 validated rows** the finding is slightly
-stronger rather than weaker: 62 reversals, **40.8%**, against an exact pool
-baseline of **37.9%**, p = **0.388**.
+stronger: 62 reversals, **40.8%**, against an exact pool baseline of
+**37.9%**, p = **0.388**.
 
 **Under the strict geometric definition the picture is the same.** Requiring a
 reversal to be in place as well as reversed — same tetrad face and centroid
@@ -1048,13 +1014,11 @@ reversed poses compared within a pool, which the stored output does not carry
 for every arm. What is established is the absence of a detected preference and
 the recurrence of the orientation, and the second is the finding.
 
-**What a reversal is, geometrically.** The classification correlates each
-atom's position along the ligand's long axis in the two poses, and that
-correlation is invariant to translation: a ligand shifted off the site
-entirely could in principle satisfy it. The 65 were therefore measured four
-further ways against the deposited pose, using the same channel axis and
-tetrad planes as §3.7 and §3.9. They are not displaced poses. The centroid
-moves a **median of 1.68 Å** (90th percentile 3.26, maximum 4.85); the
+**What a reversal is, geometrically.** The correlation is invariant to
+translation, so a ligand shifted off the site entirely could in principle
+satisfy it. Measured four further ways against the deposited pose, using the
+same channel axis and tetrad planes as §3.7 and §3.9, the 65 are not displaced
+poses. The centroid moves a **median of 1.68 Å** (90th percentile 3.26, maximum 4.85); the
 component of that along the channel axis is a **median of 0.31 Å** (90th
 percentile 1.49), so the pose stays in the plane it started in; the two
 ligands' least-squares planes differ by a **median of 6.3°**; and **63 of the
@@ -1079,9 +1043,7 @@ stacking plane could be expected to reach.
 <!--FIG 7-->
 
 The test covers the four arms whose top-ranked pose could be read from their
-own output format rather than all eleven; that limit is stated in §5. The
-fixed threshold is no longer a limitation, since the counts above are given at
-three of them.
+own output format rather than all eleven; that limit is stated in §5.
 
 ### 3.9 What fold the quadruplex adopts, and whether it predicts difficulty
 
