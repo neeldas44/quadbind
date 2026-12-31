@@ -231,7 +231,7 @@ def sequences(path="triage.tsv"):
 def difficulty_pairs(by, shuffles=10000, seed=1):
     """How much two instances differ in difficulty, by what they share.
 
-    Difficulty is the number of the five independent programs that recover a
+    Difficulty is the number of the five representative configurations that recover a
     correct pose. Pairs are grouped by whether they share the quadruplex
     sequence, the ligand, both, or neither. Same-sequence pairs are restricted
     to DIFFERENT PDB entries: two ligands in one deposited structure share an
@@ -339,14 +339,14 @@ def fig1(by, path="fig1.svg"):
 
 
 def fig3(by, path="fig3.svg"):
-    """How many of the five independent programs solve each instance."""
+    """How many of the five representative configurations solve each instance."""
     common = set.intersection(*[{r["instance"] for r in by[k]} for k in INDEP])
     hit = {k: {r["instance"] for r in by[k] if r["hit_best"] == "1"} for k in INDEP}
     dist = collections.Counter(sum(1 for k in INDEP if i in hit[k]) for i in common)
     w, h = CANVAS, 410
     L, B, T = 70, 300, 80
     s = Svg(w, h)
-    s.title('Agreement on the hard cases, five independent programs')
+    s.title('Agreement on the hard cases, five representative configurations')
     s.sub("Instances by how many programs recover a correct pose among ten.")
     s.sub("Nothing in the leftmost bar is solved by any program.")
     mx = max(dist.values())
@@ -447,7 +447,7 @@ def fig4(by, path="fig4.svg"):
            "%d solved by no arm" % nz, size=9, fill="#333")
     s.note("%d instances across %d arms. The rule marks the %d no arm solves."
            % (len(inst), len(arms), nz))
-    s.note("Section 3.3 counts 64: that is the five independent programs only, "
+    s.note("Section 3.3 counts 64: that is the five representative configurations only, "
            "and 7 of those 64 fall to another arm.")
     return s.save(path)
 
@@ -495,7 +495,7 @@ def fig2(by, path="fig2.svg"):
         s.line(L + plotw + 8, y - 3, L + plotw + 26, y - 3, stroke=col, width=1.6)
         s.text(L + plotw + 30, y, LABEL.get(a, "/".join(a)), size=9)
     s.text(L + plotw / 2, B + 34, "RMSD cutoff (A)", size=10, anchor="middle", fill="#555")
-    s.note("The five independent programs, on the instances each "
+    s.note("The five representative configurations, on the instances each "
                          "answered.")
     # Was "for 11 symmetric ligands": the raised cutoff is the reference's own
     # NMR ensemble spread, nothing to do with symmetry (2.4). The wrong version
@@ -514,7 +514,7 @@ def fig6(by, path="fig6.svg"):
     plotw = w - L - R
     h = T + len(groups) * (rowh + gap) + 68
     s = Svg(w, h)
-    s.title('Difficulty follows the quadruplex, not the ligand')
+    s.title('Difficulty follows the quadruplex more closely than the ligand')
     s.sub("Mean difference between two instances in how many of five "
                      "programs solve them.")
     s.sub("Lower means the two agree. Same-quadruplex pairs are from "
@@ -574,17 +574,17 @@ def fig7(path="fig7.svg"):
     keyy = top + ph + 20
     h = int(keyy + 3 * 14 + 48)
     s = Svg(CANVAS, h)
-    s.title("A ranking failure is often the ligand laid down "
-                     "backwards")
+    s.title("A ranking failure is often the ligand end for end")
     # read from the same table verify_doc.py checks, so the figure cannot
     # state a different number from the text
     f = read_summary()
-    s.sub("Across Glide SP, Glide XP, Vina and RxDock, %s of %s "
-                     "ranking failures (%s%%) place the ligand on the"
-                     % (f["k"], f["n"], f["share_pct"]))
-    s.sub("correct face but end for end. Flips are %s%% of all poses "
-                     "generated, so scoring favours them only"
-                     % f["pool_pct"])
+    rv = read_summary("round2_summary.tsv")
+    s.sub("Across Glide SP, Glide XP, Vina and RxDock, of the %s ranking"
+          " failures whose poses carry the reference's" % rv["rev_valid_n"])
+    s.sub("atoms in the same order, %s (%s%%) are the deposited pose end for"
+          " end. Flips are %s%% of all poses"
+          % (rv["rev_valid_flips"], rv["rev_valid_flip_pct"], f["pool_pct"]))
+    s.sub("generated, so scoring favours them only")
     # Two p-values, and they must be told apart: the by-complex one is what
     # flips.py derives, the by-sequence one is the coarser cluster the Abstract
     # quotes. A caption giving only one of them invites the reader to match it
@@ -602,8 +602,9 @@ def fig7(path="fig7.svg"):
     # disagree on the same claim and made a rejected test look like the
     # answer.
     r2 = read_summary("round2_summary.tsv")
-    pool_x, obs_x, p_x = (r2.get("rev_all_pool_exact"),
-                          r2.get("rev_all_flip_pct"), r2.get("rev_all_p_flip"))
+    pool_x, obs_x, p_x = (r2.get("rev_valid_pool_exact"),
+                          r2.get("rev_valid_flip_pct"),
+                          r2.get("rev_valid_p_flip"))
     if pool_x is None or obs_x is None or p_x is None:
         raise SystemExit("fig7: round2_summary.tsv lacks the exact-pool "
                          "reversal figures; run round2.py first")

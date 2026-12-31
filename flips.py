@@ -102,6 +102,20 @@ def classify(ref, pose, axis, tref):
     return "flip" if c < FLIP else ("same" if c > SAME else "other")
 
 
+_CHANNEL = {}
+
+
+def channel_cached(pdb):
+    """bio_audit.channel, read once per receptor.
+
+    The per-pose geometry below asks for the same receptor ten times in a
+    row, and the uncached call re-parses the PDB each time.
+    """
+    if pdb not in _CHANNEL:
+        _CHANNEL[pdb] = bio_audit.channel(pdb)
+    return _CHANNEL[pdb]
+
+
 def pose_geometry(ref, pose, pdb):
     """How far the pose moved, and whether it stayed in the stacking plane.
 
@@ -122,7 +136,7 @@ def pose_geometry(ref, pose, pdb):
     cannot be defined. centroid and normal do not need one, but reporting a
     partial row invites it to be read as a complete one.
     """
-    ch = bio_audit.channel(pdb)
+    ch = channel_cached(pdb)
     if ch is None:
         return None
     axis, mid, _o6 = ch
@@ -189,14 +203,23 @@ def build():
                    "pool_corr": ",".join("%.3f" % c for c in cs
                                          if c is not None),
                    "top1_rmsd": r["top1_rmsd"], "best_rmsd": r["best_rmsd"]}
-            g = pose_geometry(ref, heavy(*atoms(poses[0])),
-                              "prep/rec/%s.pdb" % inst.split("_")[0])
+            rec = "prep/rec/%s.pdb" % inst.split("_")[0]
+            g = pose_geometry(ref, heavy(*atoms(poses[0])), rec)
             for f in ("centroid", "axial", "face", "normal"):
                 row[f] = ("%.2f" % g[f] if f != "face" else g[f]) if g else ""
+            # Every pose's own face and centroid, not just the top one's. The
+            # strict reversal statistic requires same face and a centroid
+            # within STRICT_A, so a null drawn from poses that were never
+            # tested on those two counts a different event (third review).
+            gs = [pose_geometry(ref, heavy(*atoms(q)), rec) for q in poses]
+            row["pool_face"] = ",".join("" if x is None else str(x["face"])
+                                        for x in gs)
+            row["pool_centroid"] = ",".join(
+                "" if x is None else "%.2f" % x["centroid"] for x in gs)
             out.append(row)
     cols = ["arm", "instance", "top1_class", "n_poses", "n_flip_pool",
             "top1_corr", "pool_corr", "centroid", "axial", "face", "normal",
-            "top1_rmsd", "best_rmsd"]
+            "top1_rmsd", "best_rmsd", "pool_face", "pool_centroid"]
     with io.open(OUT, "w", encoding="utf-8", newline="\n") as fh:
         w = csv.DictWriter(fh, cols, delimiter="\t", lineterminator="\n")
         w.writeheader()

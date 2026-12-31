@@ -21,6 +21,7 @@ from math import comb
 
 import flips
 import round2
+import round3
 import sensitivity
 import supp_tables
 
@@ -413,7 +414,7 @@ def run(c):
                 [rate(v, "hit_top1"), rate(v, "hit_best")])
     best_t1 = max((rate(v, "hit_top1"), a) for a, v in arms.items())
     best_bn = max((rate(v, "hit_best"), a) for a, v in arms.items())
-    c.text("paper best top-1", "top-1 pose recovery is **%.1f%%**" % best_t1[0])
+    c.text("paper best top-1", "best top-1 recovery **%.1f%%**" % best_t1[0])
     c.flow("paper best best-10", "best best-of-10 **%.1f%%**" % best_bn[0])
     ranked = max(100.0 * sum(1 for x in v.values() if False) for v in [{}]) if False else None
     rank_share = {a: 100.0 * sum(1 for r in v if r["hit_top1"] == "1")
@@ -827,9 +828,15 @@ def run(c):
     c.text("3.10 instances by method",
            "mixes %s X-ray and %s NMR references"
            % (_R["method_Xray_instances"], _R["method_NMR_instances"]))
-    c.text("3.10 vinardo by method",
-           "recovers **%s%%** of X-ray references at top-1 against\n**%s%%**"
+    c.flow("3.10 vinardo by method",
+           "Vinardo recovers **%s%%** of X-ray references against **%s%%** of"
+           " NMR ones"
            % (_R["meth_vinardo_Xray_top1"], _R["meth_vinardo_NMR_top1"]))
+    # RxDock is the arm that goes the other way at top-1, which is why the
+    # sentence can no longer generalise over every arm
+    c.flow("3.10 rxdock reverses by method at top-1",
+           "**RxDock goes the other way** (%s%% against %s%%)"
+           % (_R["meth_default_Xray_top1"], _R["meth_default_NMR_top1"]))
 
     # Count the BODY only: the abstract repeats p-values from the text, and
     # what multiplicity turns on is how many comparisons were made, not how
@@ -1159,8 +1166,16 @@ def run(c):
     # The abstract now quotes round2's exact-baseline p on the atom-validated
     # subset, not flips_summary's one-correct-removed figure.
     c.flow("abstract quotes the validated reversal p",
-           "preference** for reversals (p = %s)"
+           "no more frequent than chance** (p = %s"
            % ("%.2f" % float(round2.read_summary()["rev_valid_p_flip"])))
+    c.flow("abstract quotes the matched strict p",
+           "%s under a\nstricter definition and matched baseline"
+           % ("%.2f" % float(round3.read_summary()["strict_matched_p"])))
+    c.flow("abstract leads with the validated population, not the raw one",
+           "**152 ranking failures with verified atom correspondence, %s"
+           " (%s%%) are\nreversals**"
+           % (round2.read_summary()["rev_valid_flips"],
+              round2.read_summary()["rev_valid_flip_pct"]))
     c.flow("abstract quotes the receptor-vs-ligand gap",
            "(gap %s programs,\np = %s)" % (_st["pair_gap"], _st["pair_gap_p"][:5]))
     # Arithmetic done by hand in the prose, re-done here so it cannot drift.
@@ -1594,9 +1609,9 @@ def run(c):
     except FileNotFoundError:
         pass
     if _cap:
-        for _lab, _val in (("baseline", _R["rev_all_pool_exact"]),
-                           ("observed", _R["rev_all_flip_pct"]),
-                           ("p", _R["rev_all_p_flip"])):
+        for _lab, _val in (("baseline", _R["rev_valid_pool_exact"]),
+                           ("observed", _R["rev_valid_flip_pct"]),
+                           ("p", _R["rev_valid_p_flip"])):
             if str(_val) in _cap:
                 c.ok += 1
             else:
@@ -1842,6 +1857,64 @@ def run(c):
         else:
             c.bad.append("sections nothing refers to: %s"
                          % ", ".join("\u00a7" + x for x in _orph2))
+
+    # Three faults the third review found that nothing here could see,
+    # because each number involved was true, derived and gated -- what was
+    # wrong was the claim attached to it.
+
+    # (a) A superseded statistic still leading the Abstract. 3.8 validates
+    # atom correspondence and settles on the 152-row pool; the Abstract was
+    # still fronting the 173-row one. Any population the text itself
+    # supersedes must not be the one the Abstract quotes.
+    _paper_src = io.open(PAPER, encoding="utf-8").read()
+    _supp_src = io.open(SUPP, encoding="utf-8").read()
+    _abs = _paper_src[:_paper_src.index("## 1. Introduction")] \
+        if "## 1. Introduction" in _paper_src else _paper_src
+    _rv = round2.read_summary()
+    if _rv["rev_valid_n"] in _abs and _rv["rev_all_n"] not in _abs:
+        c.ok += 1
+    else:
+        c.bad.append("the abstract should quote the validated reversal pool"
+                     " (%s rows), not the superseded %s"
+                     % (_rv["rev_valid_n"], _rv["rev_all_n"]))
+
+    # (b) A scope claim wider than its evidence. 3.10 said no top-1 rate
+    # moves by more than 0.5 points across uniform cutoffs of 1.0-3.0 A;
+    # Table S1 has Glide SP running 10.1 to 30.3 over that range. Derive the
+    # real spread and require the text not to claim a tighter one.
+    _s1 = {}
+    for _m in re.finditer(r"^\| ([A-Za-z0-9 +/,.]+?) \| ([\d.]+) / [\d.]+ \|"
+                          r" ([\d.]+) / [\d.]+ \| ([\d.]+) / [\d.]+ \|"
+                          r" ([\d.]+) / [\d.]+ \|$",
+                          _supp_src, re.M):
+        _s1[_m.group(1).strip()] = [float(_m.group(i)) for i in (2, 3, 4, 5)]
+    if _s1:
+        _swing = max(max(v) - min(v) for v in _s1.values())
+        if _swing > 5.0:
+            if re.search(r"1\.0 to 3\.0 \u00c5[^.]{0,80}no top-1 rate moves",
+                         " ".join(_paper_src.split())):
+                c.bad.append("the text claims top-1 rates barely move across"
+                             " 1.0-3.0 A, but Table S1's widest swing is"
+                             " %.1f points" % _swing)
+            else:
+                c.ok += 1
+        else:
+            c.ok += 1
+    else:
+        c.bad.append("Table S1 could not be parsed to check the threshold"
+                     " sweep claim")
+
+    # (c) A conclusion about a population that was never examined. The clash
+    # screen reads the ranking failures' top-ranked poses, which are by
+    # definition NOT the recovered ones, so it cannot speak for recovered
+    # poses.
+    _flat_supp = " ".join(_supp_src.split())
+    if re.search(r"[Nn]o pose counted as recovered is physically", _flat_supp):
+        c.bad.append("the clash screen examines the ranking failures'"
+                     " top-ranked poses, which are not the recovered ones,"
+                     " so it cannot establish anything about those")
+    else:
+        c.ok += 1
 
     c.skipped = [
         "anything sourced from a run log rather than a scored table: pose counts,"

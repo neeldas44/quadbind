@@ -270,9 +270,15 @@ def by_method(rs, universe=None):
 def clash_screen(limit=None):
     """Closest heavy-heavy receptor contact for every top-ranked pose.
 
-    Not PoseBusters: no internal geometry, no stereochemistry. It answers the
-    one question a reader most wants answered -- whether poses counted as
-    recovered are physically impossible -- and nothing wider.
+    Not PoseBusters: no internal geometry, no stereochemistry.
+
+    Note what the population is. The rows are flips.tsv, the ranking
+    failures, and the pose taken is each one's top-ranked -- which for a
+    ranking failure is the INCORRECT pose. So this screens the wrongly
+    ranked poses, and says nothing about the poses counted as recovered:
+    the two sets are disjoint. The useful reading is that a wrongly ranked
+    pose is a physically plausible one the function preferred, not a piece
+    of broken geometry that should never have been scored.
     """
     cache, out = {}, []
     for n, r in enumerate(rows("flips.tsv"), 1):
@@ -317,7 +323,6 @@ def variance_components():
         import pandas as pd
         import statsmodels.api as sm
         import statsmodels.formula.api as smf
-        warnings.filterwarnings("ignore")
     except ImportError:
         return None
     seq = figures.sequences()
@@ -333,18 +338,50 @@ def variance_components():
     df = pd.DataFrame(rec)
     n = df.groupby("inst")["arm"].nunique()
     df = df[df["inst"].isin(n[n == len(INDEP)].index)].copy()
-    m = smf.mixedlm("hit ~ C(arm)", df, groups=df["one"],
-                    vc_formula={"seq": "0 + C(seq)", "lig": "0 + C(lig)",
-                                "pdb": "0 + C(pdb)"}).fit(reml=False)
+    # REML, not ML. The ML fit of this model DOES NOT CONVERGE -- the entry
+    # component sits on the boundary at zero and the optimiser fails through
+    # lbfgs and cg -- and the blanket warnings filter that used to sit at the
+    # top of this function hid that completely. REML converges on the same
+    # model and the estimates agree to two decimal places; the four
+    # specifications below are reported so the choice can be checked rather
+    # than taken on trust.
+    VC = {"seq": "0 + C(seq)", "lig": "0 + C(lig)", "pdb": "0 + C(pdb)"}
+    NOPDB = {"seq": "0 + C(seq)", "lig": "0 + C(lig)"}
+
+    def fit(vc_formula, reml):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            return smf.mixedlm("hit ~ C(arm)", df, groups=df["one"],
+                               vc_formula=vc_formula).fit(reml=reml)
+
+    variants = {}
+    for nm, vcf, reml in (("pdb_ml", VC, False), ("pdb_reml", VC, True),
+                          ("nopdb_ml", NOPDB, False),
+                          ("nopdb_reml", NOPDB, True)):
+        f = fit(vcf, reml)
+        v = dict(zip(f.model.exog_vc.names, [float(x) for x in f.vcomp]))
+        variants[nm] = {"converged": bool(f.converged), "seq": v["seq"],
+                        "lig": v["lig"],
+                        "ratio": v["seq"] / v["lig"] if v["lig"] else None}
+    m = fit(VC, True)
+    if not m.converged:
+        raise SystemExit("variance_components: the reported fit did not "
+                         "converge; a non-converged fit must not be published")
     vc = dict(zip(m.model.exog_vc.names, [float(x) for x in m.vcomp]))
     resid = float(m.scale)
     tot = sum(vc.values()) + resid
     gee = {}
     for g in ("seq", "lig"):
-        fit = sm.GEE.from_formula("hit ~ C(arm)", groups=g, data=df,
-                                  family=sm.families.Binomial(),
-                                  cov_struct=sm.cov_struct.Exchangeable()).fit()
-        gee[g] = float(fit.cov_struct.dep_params)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            gf = sm.GEE.from_formula("hit ~ C(arm)", groups=g, data=df,
+                                     family=sm.families.Binomial(),
+                                     cov_struct=sm.cov_struct.Exchangeable()
+                                     ).fit()
+        if not getattr(gf, "converged", True):
+            raise SystemExit("variance_components: the %s GEE did not "
+                             "converge" % g)
+        gee[g] = float(gf.cov_struct.dep_params)
     return {"seq": vc["seq"], "lig": vc["lig"], "pdb": vc["pdb"],
             "resid": resid, "total": tot,
             "seq_pct": 100.0 * vc["seq"] / tot, "lig_pct": 100.0 * vc["lig"] / tot,
@@ -352,7 +389,8 @@ def variance_components():
             "ratio": vc["seq"] / vc["lig"] if vc["lig"] else float("inf"),
             "gee_seq": gee["seq"], "gee_lig": gee["lig"],
             "n_obs": len(df), "n_seq": df["seq"].nunique(),
-            "n_lig": df["lig"].nunique(), "n_pdb": df["pdb"].nunique()}
+            "n_lig": df["lig"].nunique(), "n_pdb": df["pdb"].nunique(),
+            "variants": variants}
 
 
 # ------------------------------------------------------------------ driver

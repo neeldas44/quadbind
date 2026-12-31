@@ -170,8 +170,12 @@ they are not.** Table S2 gives the same rates with 20 000 bootstrap resamples of
 whole quadruplexes, which is the unit §2.6 clusters on elsewhere. The
 intervals widen, but not by much — Glide SP's top-1 interval goes from
 15.5–27.3 to 14.2–28.1 — so the independence assumption was not carrying the
-headline. We report both: Wilson because it is the convention and is exact for
-the stated model, the clustered interval because the stated model is wrong.
+headline. We report both: Wilson because it is the convention for a binomial
+proportion, the clustered interval because the binomial model is wrong here.
+Wilson is an approximate (score) interval, not an exact one; the exact
+binomial interval is Clopper–Pearson, which we do not use because it is
+conservative and the independence failure, not the approximation, is what
+matters at this scale.
 
 **Table S2.** Headline rates with 95% intervals from resampling whole
 quadruplexes rather than instances. Compare with the Wilson intervals
@@ -193,11 +197,13 @@ in Table 3.
 
 **Recovery differs sharply by experimental method, and not in the way a
 reader would guess.** The benchmark mixes 110 X-ray and 96 NMR references, and
-every arm but Glide does substantially better against NMR structures
-(Table S3). Vinardo recovers **4.8%** of X-ray references at top-1 against
-**24.0%** of NMR ones; Vina 6.7% against 16.7%; DOCK 6 grid 12.5% against
-24.2%; RxDock's best-of-10 runs 41.8% against 55.2%. Glide SP is the exception
-and is flat (21.1% against 20.5%). The effect is not the metal chemistry:
+most arms do better against NMR structures
+(Table S3) — but the metric matters. At top-1, Vinardo recovers **4.8%** of
+X-ray references against **24.0%** of NMR ones, Vina 6.7% against 16.7% and
+DOCK 6 grid 12.5% against 24.2%, while **RxDock goes the other way** (16.4%
+against 14.6%) and Glide SP is flat (21.1% against 20.5%). At best-of-10 the
+direction is consistent for every arm, RxDock included (41.8% against
+55.2%).** The effect is not the metal chemistry:
 restricted to the 164 instances with no metal and no covalent bond, Vinardo
 still runs 3.7% against 20.0%. We report this as an association and nothing
 more. Experimental method travels with almost everything else in this set —
@@ -218,11 +224,16 @@ instances each arm answered within each group.
 | smina Vinardo | 104 | 4.8 / 22.1 | 96 | 24.0 / 42.7 |
 | smina Vina | 104 | 6.7 / 17.3 | 96 | 16.7 / 42.7 |
 
-**No pose counted as recovered is physically impossible, as far as a clash
+**The wrongly ranked poses are not physically absurd, as far as a clash
 screen can tell.** Every top-ranked pose of the 173 ranking failures was
 measured against its own prepared receptor: the closest heavy-atom to
 heavy-atom contact has a **median of 2.91 Å** and a **minimum of 2.43 Å**, and
-**none of the 173** falls below 2.0 Å. That is the narrowest useful form of a
+**none of the 173** falls below 2.0 Å. The population here is the ranking
+failures' top-ranked poses, which are by definition the poses *not* counted
+as recovered; this screen therefore says nothing about the recovered poses,
+and we do not claim it does. What it does say is that the pose a function
+put first is a plausible one it preferred, not broken geometry that should
+never have been scored. That is the narrowest useful form of a
 physical-validity check and we do not present it as more: it tests
 intermolecular clash only, not internal geometry, bond lengths, planarity or
 stereochemistry in the manner of PoseBusters (Buttenschoen et al., 2024). The
@@ -275,7 +286,7 @@ column sums past the number of flagged instances.
 
 ## S4. The hard set
 
-The **64 instances** that none of the five independent programs
+The **64 instances** that none of the five representative configurations
 recovers at best-of-10 (§3.3). An instance a program never
 answered counts as unsolved, which is the denominator §3.3
 quotes. This is the list the paper refers to as a reusable hard

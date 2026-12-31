@@ -117,7 +117,7 @@ def triage(path="triage.tsv"):
 
 
 def hard_set(rs=None):
-    """Instances no one of the five independent programs recovers at best-of-10.
+    """Instances no one of the five representative configurations recovers at best-of-10.
 
     An instance a program never answered counts as unsolved, which is the
     denominator 3.3 quotes as the headline.
@@ -358,7 +358,7 @@ def build():
     body.append("")
     body.append("## S4. The hard set")
     body.append("")
-    body.append("The **%d instances** that none of the five independent programs"
+    body.append("The **%d instances** that none of the five representative configurations"
                 % nhard)
     body.append("recovers at best-of-10 (§3.3). An instance a program never")
     body.append("answered counts as unsolved, which is the denominator §3.3")

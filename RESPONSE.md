@@ -379,3 +379,91 @@ The reviewer found it defensive and recommended a rewrite. This is that
 rewrite: the phrases they quoted are gone, and the conditional offers to run
 analyses "if the editor considers them necessary" have been replaced by the
 analyses.
+
+---
+
+## Response to the third round
+
+We are grateful for a third careful reading. Every point is addressed below.
+Three of them found real errors that our automated checking could not see,
+because in each case the number was correct and only the claim attached to it
+was wrong; a fourth emerged while answering one of them.
+
+**The headline on a common denominator.** The reviewer is right that the
+primary comparison used arm-specific answered-instance denominators. We now
+report all three. Each arm's own answered instances give 12.0 points (95% CI
+1.5 to 18.6); the 164 instances every arm answered give **12.8 (0.5 to
+19.7)**; counting an unanswered instance as a failure over all 206 gives
+**11.2 (2.0 to 17.3)**. All three exclude zero, and the middle one — the
+least favourable — is now stated in §3.10. One clarification: the 164
+instances every arm answered are *not* the 164 of the non-metal, non-covalent
+subset, though both number 164; the two sets share 139 members. We have said
+so in the text to stop the coincidence misleading a reader.
+
+**The strict reversal baseline.** Also right, and the correction improves the
+result. The observed strict statistic demanded same face and centroid within
+3.0 Å while the null pool demanded neither, so the two counted different
+events. We extended the geometry pass to record face and centroid for every
+pose rather than only the top-ranked one, rebuilt the null from the incorrect
+poses that would themselves qualify as strict, and gave each pool one draw, as
+the single top-ranked pose does. The expected rate is **34.2%** against an
+observed **34.2%**, p = **0.541**. The top-ranked pose is a strict reversal
+almost exactly as often as a pose drawn at random from the incorrect poses of
+its own pool, which is the cleanest statement of no preferential selection we
+can make.
+
+**The validated population now leads.** The Abstract and Figure 7 fronted
+65 of 173 while §3.8 had already superseded it with the atom-validated 62 of
+152. Both now carry the validated figures, and a check fails if the Abstract
+ever quotes a population the text supersedes. Figure 7's self-contradiction —
+all 65 "on the correct face", then 63 of 65 — is gone with it.
+
+**Scoring indifference.** Removed from the Abstract and the Discussion. The
+Abstract now says the orientation recurs without being preferred, and states
+plainly that we do not show the functions cannot tell the two apart.
+
+**The threshold sweep (found while checking).** §3.10 claimed that uniform
+cutoffs of 1.0 to 3.0 Å move no top-1 rate by more than 0.5 points. That is
+true only at a uniform 2.0 Å: across the full range Glide SP's top-1 runs
+from 10.1% to 30.3%, and RxDock overtakes it at the loose end, so the
+ordering claim was wrong too. Table S1 contained the refuting numbers
+throughout. Corrected, and a check now derives the real swing from Table S1
+and fails if the text claims a tighter one.
+
+**The physical-validity screen.** The reviewer identified the mismatch
+exactly. The screen reads the ranking failures' top-ranked poses, which are by
+definition the poses *not* recovered, so it could not speak for recovered
+poses. The claim is withdrawn and replaced by what the measurement supports:
+a wrongly ranked pose is a plausible one the function preferred, not broken
+geometry.
+
+**The mixed model (and what specifying it revealed).** Writing out the full
+specification showed that the fit we reported **had not converged**. The entry
+component sits on the boundary at zero and maximum likelihood fails through
+three optimisers; a blanket warnings filter in the analysis script had hidden
+this. We now report the REML fit, which converges on the same model, and the
+components move only slightly (ratio 1.75 to **1.77**; shares **22.4%**,
+12.6%, **65.0%**). Three of four specifications converge and all four agree to
+two decimal places, so the estimate was not distorted — but a non-converged
+fit should not have been published, and the script now refuses to report one.
+The full formula, estimator, grouping, observation structure and boundary
+behaviour are given in §3.6.
+
+**Terminology.** "Five independent programs" is replaced throughout by five
+representative configurations over four engines; §2.3 already explained that
+Vina and Vinardo share smina's search, and §3.3 now points there instead of
+contradicting it.
+
+**Remaining editorial points.** §3.2 no longer claims the two steps fail
+independently; §3.5's "every conclusion survives" is limited to the
+conclusions re-derived on that subset; Figure 6's caption matches §3.6's own
+heading; §3.9 no longer presents parallel-plus-unresolved as two resolved
+folds; §2.2's exclusion list is reconciled with §2.1 entry by entry (7QVQ
+loses one instance of four and keeps three, which is why it remains in the
+scored set); Wilson intervals are described as approximate, with
+Clopper–Pearson named as the exact one; and the method comparison now
+separates top-1 from best-of-10, since RxDock's top-1 goes the other way.
+
+**On the title and the repository.** We have kept the current title. The
+repository and archive verification is the one item we cannot self-certify and
+will confirm at submission.

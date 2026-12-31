@@ -29,6 +29,12 @@ if [ -f round2_summary.tsv ]; then
 else
   echo "  round2_summary.tsv missing -- run python3 round2.py"
 fi
+echo "=== third round ==="
+if [ -f round3_summary.tsv ]; then
+  python3 -c "import round3;d=round3.read_summary();print('  headline D on the %s instances every arm answered: %s points, CI %s to %s'%(d['common_n'],d['headline_common_d'],d['headline_common_lo'],d['headline_common_hi']));print('  unanswered counted as failures: %s points, CI %s to %s'%(d['headline_filled_d'],d['headline_filled_lo'],d['headline_filled_hi']));print('  strict reversals on a matched null: %s of %s, expected %s%%, p %s'%(d['strict_matched_hits'],d['strict_matched_n'],d['strict_matched_expected'],d['strict_matched_p']))"
+else
+  echo "  round3_summary.tsv missing -- run python3 round3.py"
+fi
 echo "=== sensitivity ==="
 if [ -f sensitivity_summary.tsv ]; then
   python3 -c "import sensitivity;d=sensitivity.read_summary();print('  pose count: Vina %s%%->%s%% (+%s, CI %s to %s), Vinardo %s%%->%s%% (+%s, CI %s to %s)'%(d['vina_at10_best'],d['vina_at100_best'],d['vina_gain_obs'],d['vina_gain_lo'],d['vina_gain_hi'],d['vinardo_at10_best'],d['vinardo_at100_best'],d['vinardo_gain_obs'],d['vinardo_gain_lo'],d['vinardo_gain_hi']));print('  deep poses %s, closest contact %s A, none below 2.0'%(int(d['vina_deep_n'])+int(d['vinardo_deep_n']),min(d['vina_deep_min_contact'],d['vinardo_deep_min_contact'])));print('  preparation: largest shift %.1f points'%max(abs(float(d['%s_%s_paired_var_%s'%(a,v,m)])-float(d['%s_%s_paired_main_%s'%(a,v,m)])) for a in ('vina','vinardo') for v in ('noion','ph74') for m in ('top1','best')))"
@@ -48,7 +54,8 @@ for m in pose_bonds d6_names frame_audit; do
 done
 for m in d6_rescore d6_clustercmp mksurf dock6_mol2 figures flips svg2pdf \
           sensitivity gate_audit supp_tables cluster_sensitivity \
-         structfig stats_audit bio_audit topology round2 refs_check refs_verify \
+         structfig stats_audit bio_audit topology round2 round3 refs_check \
+         refs_verify \
          md2docx; do
   if python3 "$m.py" --self-test >/dev/null 2>&1; then echo "  $m ok"; else echo "  $m FAILED"; fi
 done
