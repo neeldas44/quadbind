@@ -1939,11 +1939,50 @@ def run(c):
         if _n is None:
             c.bad.append("could not check how far v%s lags HEAD"
                          % _tag.group(1))
-        elif _n and re.search(r"exact state of the data behind\s+every number",
-                              " ".join(_paper_src.split())):
-            c.bad.append("7 claims v%s holds the state behind every number,"
-                         " but it is %d commits behind HEAD"
-                         % (_tag.group(1), _n))
+        # The first version of this guard fired only on the one phrase 7
+        # carried at the time ("exact state of the data behind every number").
+        # That sentence was rewritten for the v1.1.0 release, after which the
+        # guard had nothing to match and passed at any drift -- a check that
+        # looked live and was not.
+        #
+        # Counting commits since the tag does not work either, because the
+        # commit that points 7 at the DOI the release mints necessarily lands
+        # after the tag, so an honest history always shows drift. What matters
+        # is not how many commits there were but whether the archived document
+        # still says what this one says, so compare the content: every line
+        # that differs must be part of the Zenodo citation itself, and the
+        # scored tables must be identical.
+        import subprocess as _sp
+
+        def _at_tag(_path):
+            _r = _sp.run(["git", "show", "v%s:%s" % (_tag.group(1), _path)],
+                         capture_output=True, text=True, timeout=20)
+            return _r.stdout if _r.returncode == 0 else None
+
+        _drift = []
+        for _doc in ("PAPER.md", "SUPPLEMENTARY.md"):
+            _was = _at_tag(_doc)
+            if _was is None:
+                _drift.append("%s is not in v%s" % (_doc, _tag.group(1)))
+                continue
+            _now = io.open(_doc, encoding="utf-8").read()
+            _a, _b = _was.splitlines(), _now.splitlines()
+            import difflib
+            for _ln in difflib.unified_diff(_a, _b, n=0, lineterm=""):
+                if _ln[:1] in "+-" and _ln[:3] not in ("+++", "---"):
+                    if "zenodo" not in _ln.lower() and _ln[1:].strip():
+                        _drift.append("%s: %s" % (_doc, _ln[1:].strip()[:60]))
+        for _tbl in ("pose_rmsd.tsv", "flips.tsv", "flags.tsv"):
+            _was = _at_tag(_tbl)
+            if _was is None:
+                _drift.append("%s is not in v%s" % (_tbl, _tag.group(1)))
+            elif _was != io.open(_tbl, encoding="utf-8").read():
+                _drift.append("%s differs from v%s" % (_tbl, _tag.group(1)))
+        if _drift:
+            c.bad.append("7 names v%s as the release this manuscript was"
+                         " prepared from, but the archive does not hold this"
+                         " manuscript: %d difference(s), first: %s"
+                         % (_tag.group(1), len(_drift), _drift[0]))
         else:
             c.ok += 1
     else:
