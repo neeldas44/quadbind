@@ -735,7 +735,7 @@ def run(c):
            "and %.1f%% of replicates" % (100 * float(_R["headline_all_p"])))
     c.text("3.2 clusters behind the interval",
            "the %s sequence clusters" % _R["headline_all_clusters"])
-    c.text("3.5 chemical exclusion size",
+    c.flow("3.5 chemical exclusion size",
            "%s\nof 206, leaving **%s instances with no metal and no covalent bond**"
            % (_R["chem_dropped"], _R["chem_kept"]))
     c.text("3.5 SP and RxDock without metals",
@@ -1393,8 +1393,8 @@ def run(c):
         " 3099 ligands, the 320-entry PDB query and its 17 December 2026 date",
         "the pre-exclusion set, 126 entries / 210 instances: pose_rmsd.tsv"
         " holds only what survived, 123 / 206",
-        "superseded figures kept for comparison: the 17:6 metal-bond test under"
-        " the earlier rule, and RESULTS.md's narrower 70-of-800 replicate count",
+        "RESULTS.md's narrower 70-of-800 replicate count, which counts a row as"
+        " moved on top-1 alone where the paper counts either RMSD column",
         "the exemplar's geometry in the Figure 6 caption (0.29 and 1.60 A) --"
         " `python3 structfig.py` regenerates it from the coordinates",
         "the receptor-contact gap of 2.1 (1.30-3.38 A against 5.07-6.30 A):"

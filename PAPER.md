@@ -440,23 +440,21 @@ ranking failures, 20 000 times, which is what stops a complex docked by several
 arms from counting as several independent observations; the pooled binomial
 that ignores this is reported alongside, and rejected, in §3.8.
 
-Thirty-nine p-values appear in the body. They are of three kinds — exact
+Thirty-eight p-values appear in the body. They are of three kinds — exact
 binomial tests on discordant pairs, permutation tests, and the cluster
 bootstraps described above — and they are reported without multiplicity
 correction except where a Holm-adjusted value is given beside them. The
 Abstract repeats three and one figure caption one more; those repeats are not
-further comparisons and are not counted. One of the thirty-nine, the pooled
+further comparisons and are not counted. One of the thirty-eight, the pooled
 binomial in §3.8, is reported only in order to be set aside as invalid. P-values near 0.05 are treated as describing the data rather than
-establishing a difference, and one such verdict is explicitly withdrawn in
-§3.5.
+establishing a difference, and one such comparison is reported as not a
+difference in §3.5.
 
 ---
 
 ## 3. Results
 
 ### 3.1 All eleven settings perform poorly, and most are not separable
-
-**Table 3** gives top-1 and best-of-10 pose recovery for every arm.
 
 **Table 3.** Pose recovery under all eleven settings, with Wilson score
 intervals. *n* is the number of the 206 benchmark instances that arm answered;
@@ -488,8 +486,7 @@ the choice.
 **At best-of-10 the picture is sharper**, though not as sharp as the exact
 tests alone make it look. Three settings form a top group that cannot be told
 apart: Glide SP, Glide SP+NA and RxDock (SP against RxDock 27:30, p = 0.7914;
-SP against SP+NA 8:6, p = 0.7905 — two different comparisons that both round
-to 0.791). **RxDock is separable from each of the remaining eight**, and stays
+SP against SP+NA 8:6, p = 0.7905). **RxDock is separable from each of the remaining eight**, and stays
 so when whole quadruplex sequences are resampled instead of instances
 (RxDock against DOCK 6 51:21, p = 0.0005, clustered p = 0.002). **Glide SP is
 separable from six of those eight.** Its margin over the two DOCK 6 arms
@@ -513,14 +510,13 @@ is its ranking loss, and that gap is wide at every threshold, not only at the
 one we chose.
 
 **The denominators differ, and that could flatter a program.** *n* in Table 3
-is the number of the 206 instances each arm answered, and it runs from 178 to
-206. Those rates are therefore conditional on the program having processed the
-input at all, and the instances a program drops are not a random sample — they
-include unsupported atom types and the chemically awkward complexes. A program
-that fails to load the hard cases would look better for it. Table 4 gives each
-arm three ways: on the instances it answered, on the whole benchmark with an
-unanswered instance counted as a failure, and on the **164 instances every one
-of the eleven arms answered**.
+runs from 178 to 206, so those rates are conditional on the program having
+processed the input at all, and the instances a program drops are not a random
+sample: they include unsupported atom types and the chemically awkward
+complexes. A program that fails to load the hard cases would look better for
+it. Table 4 therefore gives each arm three ways — on the instances it
+answered, on the whole benchmark with an unanswered instance counted as a
+failure, and on the **164 instances every one of the eleven arms answered**.
 
 **Table 4.** Each arm scored on three populations, top-1 / best-of-10. The
 first column is Table 3. The second counts an unanswered instance as a failed
@@ -548,12 +544,11 @@ not ones the other arms solved either, so its top-1 lead is not an artefact of i
 coverage. On the whole benchmark the picture changes in the other direction:
 counting an unanswered instance as a failure costs Glide SP 2.8 points at
 top-1 and 6.1 at best-of-10, and leaves **RxDock the clear best-of-10
-performer at 48.1% against Glide SP's 38.3%**. Both readings are legitimate and
-they answer different questions — how good is this program when it runs, and
-how much does it get you across a real set — so both are reported. Everything
-that follows uses the answered-instance rates, because the paired tests are
-paired and discard an instance either arm missed anyway; the full-benchmark
-column is what a user should quote.
+performer at 48.1% against Glide SP's 38.3%**. The two readings answer
+different questions — how good a program is when it runs, and how much it gets
+you across a real set — so both are reported. What follows uses the
+answered-instance rates, since the paired tests discard an instance either arm
+missed anyway; the full-benchmark column is the one to quote.
 
 <!--FIG 1-->
 <!--FIG 2-->
@@ -733,30 +728,27 @@ Holm correction (0.027). The opposite effect on the flagged subset points the
 same way but is not established: RxDock leads SP there at best-of-10 by 4:13,
 p = 0.049 on the exact test, but resampling sequences gives an interval from
 −43.2 to +6.8 points (p = 0.194) and Holm leaves it at 0.147. Seventeen
-discordant pairs over a 63-instance subset cannot carry a conclusion, and we
-do not draw one from it. Since 41 of those 63 are metal complexes, the
-*reading* we favour is that Glide's treatment of coordination chemistry
-rather than the difficulty of the complexes drives the clean-subset gap; the
-flagged-subset comparison is consistent with that and does not demonstrate
-it. One caveat belongs with this result: the flags were defined before
-docking, but the decision to analyse along them was taken after the headline
-was seen, so §3.5 is an exploratory analysis of pre-specified strata and not a
-pre-registered test.
+discordant pairs over a 63-instance subset cannot carry a conclusion. Since 41
+of those 63 are metal complexes, the reading we favour is that Glide's
+treatment of coordination chemistry, rather than the difficulty of the
+complexes, drives the clean-subset gap — a reading the flagged-subset
+comparison is consistent with and does not demonstrate. The flags were
+specified before docking, but the decision to analyse along them was taken
+after the headline was seen, so this is an exploratory analysis of
+pre-specified strata and not a pre-registered test.
 
 <!--FIG 5-->
 
-One comparison in this family is reported as withdrawn. RxDock over Vinardo on
-flagged complexes was significant under the earlier metal-bond rule (17:6,
-p = 0.035) and is not under the current one (16:6, p = 0.052); a single
-instance moved it, and we report it as not a difference.
+RxDock over Vinardo on flagged complexes is not a difference (16:6,
+p = 0.052), and turns on a single instance either way.
 
-**The chemical exclusion on its own, and what it does not change.** The
-clean-versus-flagged split pools problems of different kinds: an absent
-channel cation, an ambiguous reference and a coordinated ruthenium are not the
-same difficulty. The chemically defined exclusion is therefore reported
-separately — every metal-containing and covalently bound instance removed, 42
-of 206, leaving **164 instances with no metal and no covalent bond** (Table 6b).
-Every conclusion in this paper survives it, and two sharpen. Glide SP rises
+**The chemical exclusion on its own.** The clean-versus-flagged split pools
+problems of different kinds — an absent channel cation, an ambiguous reference
+and a coordinated ruthenium are not the same difficulty — so the chemically
+defined exclusion is reported separately: every metal-containing and
+covalently bound instance removed, 42 of 206, leaving **164 instances with no
+metal and no covalent bond** (Table 6b). Every conclusion survives it, and two
+sharpen. Glide SP rises
 from 20.8% to **24.1%** at top-1 and RxDock falls from 15.5% to **11.6%**, so
 the top-1 gap between them widens rather than closing; RxDock's ranking deficit
 grows from 32.5 to **34.1 points** and the headline difference of §3.2 remains
