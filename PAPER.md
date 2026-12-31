@@ -262,8 +262,8 @@ single-threaded with a fixed seed where the program accepts one.
 **DOCK 6** was built from source at commit `c690a48` of
 `github.com/docking-org/dock6`, BSD-3-Clause; the README names the release
 6.13.1 and the binary's own banner reports v6.13, released July 2025. **The
-`sphere_selector` binary is patched**, for a parsing fault that silently
-corrupted the binding site; the fault, the fix and its regression test are in
+`sphere_selector` binary is patched**, for a parsing defect that silently
+corrupted the binding site; the defect, the fix and its regression test are in
 §2.5, and the patch is in the repository (`dock/sphere_selector_fix.patch.txt`).
 No other program was modified.
 
@@ -364,12 +364,16 @@ instances unreadable rather than merely unscored. Both are corrected and both
 are documented in §2.5, with the evidence that the correction touched no other
 arm.
 
-### 2.5 Software faults found and corrected
+### 2.5 Silent defects in the docking toolchain
 
-Adding DOCK 6 required five corrections. They are reported in full, with the
-evidence that bounds each one, because **not one of them produced an error
-message** — every one returned plausible output in the expected place, and each
-was found only by one quantity contradicting another.
+Cross-checking the DOCK 6 pipeline against its own outputs uncovered five
+defects — two in DOCK 6 and three in the OpenBabel round trip that prepares
+its input — every one of which corrupts a result without reporting anything.
+**Not one produced an error message.** Each returned plausible output in the
+expected place and was detected only by one quantity contradicting another.
+We report them in full, with the evidence that bounds each one, because all
+five are in widely used software and would affect any study that drives it the
+same way.
 
 1. **`sphere_selector` misreads sphere coordinates.** Its reader uses
    whitespace-delimited `%s` conversions on a fixed-column format
@@ -430,12 +434,12 @@ arms, 2125 rows). A row-by-row comparison confirms the scoring-side fixes moved
 0 of 184, RxDock 0 of 206, and each of the four Smina arms 0 of 200 — so no
 figure obtained before DOCK 6 was added is affected by any of this.
 
-We report these in the manuscript rather than only in a repository because
-three of the five would have produced a publishable-looking number. Faults 3
-and 4 would have depressed DOCK 6's rates by discarding its metal complexes;
-fault 2 would have reported a GB/SA arm that had never run. The general point
-is in §4: a docking comparison is only as sound as its weakest file-format
-conversion, and none of these announced itself.
+These belong in the manuscript rather than only in a repository because three
+of the five would have produced a publishable-looking number. Defects 3 and 4
+would have depressed DOCK 6's rates by silently discarding its metal
+complexes; defect 2 would have reported a GB/SA arm that had never run. The
+general point is taken up in §4: a docking comparison is only as sound as its
+weakest file-format conversion, and none of these announced itself.
 
 ### 2.6 Statistics
 
@@ -530,7 +534,7 @@ correction across this family of comparisons leaves it at 0.099. So the search
 step does distinguish programs, more securely for RxDock than for Glide SP,
 while the ranking step does not distinguish them at all.
 
-Two negative results worth stating plainly. Glide's `NUCLEIC_ACID_MODE`, the
+Two negative results follow. Glide's `NUCLEIC_ACID_MODE`, the
 one setting in the study designed for this target class, changes nothing
 (SP vs SP+NA p = 0.791; XP vs XP+NA p = 0.845). And Glide XP, the more
 expensive and nominally more accurate mode, is **significantly worse** than SP
@@ -791,7 +795,7 @@ resolution and a preparation, and that would explain their agreement without
 the fold explaining anything; excluding them moves the figure from 1.42 to
 1.41 and the p-value from 0.0002 to 0.0001, so the effect is not an artefact
 of shared provenance. Pairs from the same entry agree most of all (1.16),
-which is the sanity check: they share everything.
+as expected, since they share everything.
 
 This sharpens §3.3. The hard set is not a collection of awkward molecules, it
 is a collection of awkward *targets*, and a ligand that defeats every program
@@ -904,18 +908,17 @@ define a ranking failure come from `obrms`, which matches a ligand onto itself
 under every automorphism, so a pose counted beyond 2.0 A is beyond it after the
 best symmetry mapping that exists.
 
-**The obvious inference is the wrong one, and the control is what says so.** It
-is tempting to read the table as the functions preferring the reversed
-orientation. That cannot be claimed without knowing how often a reversal was
-available to be chosen, and **29% of all generated poses are already reversed**.
+**Interpreting the table requires a baseline.** A reversal rate of 38% says
+nothing about preference without knowing how often a reversal was available to
+be chosen, and **29% of all generated poses are already reversed**.
 Against that baseline 38% is an enrichment of about 1.3-fold, not of two or
 three. Tested arm by arm, no arm establishes it: the exact binomial
 probabilities of seeing at least that many reversals at each arm's own pool
 rate are p = 0.099 for Glide SP, p = 0.196 for Glide XP, p = 0.227 for Vina
 and p = 0.068 for RxDock.
 
-Pooling the four into a single binomial over 173 trials returns p = 0.0071, and
-that number should not be used. The four arms dock the same complexes: the 173
+Pooling the four into a single binomial over 173 trials returns p = 0.0071,
+which overstates the evidence. The four arms dock the same complexes: the 173
 arm-instances come from only **110 distinct ones**, 1.6 arms apiece, so the
 trials are not independent and the pooled test overstates the evidence.
 Resampling those 110 complexes instead, with each top pose drawn at random
@@ -939,18 +942,16 @@ to 0.096, clustering by complex to **0.098**, clustering by sequence to
 
 **We therefore report no preference.** On the evidence here these functions do
 not demonstrably favour the reversed orientation; what they do is fail to
-distinguish it. That is a weaker inferential claim than the earlier draft of
-this section made, and it is the one the data support. It also loses the paper
-nothing, because indifference is the mechanism either way: a function that
+distinguish it. Indifference is sufficient for the effect: a function that
 cannot tell a pose from its reverse will rank the wrong one about half the
-time it has both, which is what the pool rates and the top-1 rates jointly
+time it holds both, which is what the pool rates and the top-1 rates jointly
 show.
 
-**What a reversal actually is, measured rather than asserted.** The
-classification correlates each atom's position along the ligand's long axis in
-the two poses, and that correlation is invariant to translation: in principle a
-ligand shifted off the site entirely could satisfy it. So the 65 were measured
-four more ways against the deposited pose, using the same channel axis and
+**What a reversal is, geometrically.** The classification correlates each
+atom's position along the ligand's long axis in the two poses, and that
+correlation is invariant to translation: a ligand shifted off the site
+entirely could in principle satisfy it. The 65 were therefore measured four
+further ways against the deposited pose, using the same channel axis and
 tetrad planes as §3.7 and §3.9. They are not displaced poses. The centroid
 moves a **median of 1.68 Å** (90th percentile 3.26, maximum 4.85); the
 component of that along the channel axis is a **median of 0.31 Å** (90th
@@ -959,13 +960,13 @@ ligands' least-squares planes differ by a **median of 6.3°**; and **63 of the
 65 sit on the same tetrad face** as the deposited ligand. Requiring a
 reversal to be *in place* — centroid within 3.0 Å, about one stacking rise,
 and on the same face — keeps **53 of the 65**, and relaxing that bound to
-4.0 Å keeps 62. The −0.8 correlation threshold is not load-bearing either:
+4.0 Å keeps 62. The result is insensitive to the −0.8 correlation threshold:
 −0.9 gives 59 reversals and −0.7 gives 68, against 65 at −0.8.
 
 What this changes is the shape of the problem rather than its size. In a
 reversed pose the ligand is on the correct face, in the correct plane, making
-contact of the correct kind, and only its direction is wrong. That is now a
-measurement and not a description. The exemplar in
+contact of the correct kind, and only its direction is wrong. The exemplar
+in
 Figure 7A, `7X8O_KPT_X101`, is unflagged and carries no metal: Glide SP
 generated the deposited pose to 0.45 A and ranked a reversal of it first at
 8.00 A, the two differing by 0.29 A along the channel axis and 1.60 A in
@@ -1069,7 +1070,7 @@ one polymorphic sequence are two folds and not one.
 instance's own cutoff, which is 2.0 Å for 195 of 206 and that entry's NMR
 ensemble spread for the other 11 (§2.4). Table 11 reports every arm again at
 four uniform thresholds with those raised cuts set aside, so the headline
-definition is not load-bearing. It is not: at a uniform 2.0 Å no arm's top-1
+definition carries the result. It does not: at a uniform 2.0 Å no arm's top-1
 rate moves by more than 0.5 points and no best-of-10 rate by more than 1.0
 (RxDock 15.0 / 47.1 against its headline 15.5 / 48.1). The **2.5 Å column is
 the one to read against the 2021 study**, whose rates were at that threshold:
@@ -1196,7 +1197,7 @@ one reaches for.
 ### Why the ranking is mostly not a ranking
 
 Eleven settings produce eleven numbers, and eight of them cannot be told apart
-from the leader at top-1. This is worth stating plainly because the literature does not usually
+from the leader at top-1. We state this explicitly because the literature does not usually
 state it: papers report the program they used and its success rate, and a
 reader infers that the choice mattered. On this benchmark, for top-1 pose
 recovery, the choice among Glide SP, Glide SP+NA, Glide XP, Glide XP+NA, RxDock,
@@ -1347,136 +1348,100 @@ recovered here may still be chemically unreasonable in ways RMSD does not see.
 
 ## 5. Limitations
 
-Stated in full, and each is in the repository record:
+**What the benchmark measures, and what it does not.** Every ligand is docked
+into its own cognate structure. That is the easier problem, and cross-docking
+performance would be lower; nothing here estimates by how much. Pose recovery
+is not affinity either — a program that places ligands well may rank a library
+badly, and the reverse — so none of these rates speaks to virtual screening.
+Receptors are dry, all waters having been deleted, and since quadruplex
+grooves are water-mediated binders that is a simplification with consequences
+rather than a formality. Everything ran on one machine with one build of each
+program.
 
-1. Three entries (`26JR`, `6PNK`, `7QVQ`) fail the preparation check for real
-   atom loss.
-2. Receptors are dry; all waters were deleted. Quadruplex grooves are
-   water-mediated binders and this is a real simplification.
-3. Six instances cannot be docked by AutoDock atom typing at all (no Sr, Ba or
-   Tl types).
-4. Two covalent complexes were docked non-covalently.
-5. Fourteen instances have no channel cation; kept and reported apart.
-6. Everything was run on one machine, with one build of each program.
-7. The metal-bond scoring rule can only lower an RMSD (§2.4), and the direction
-   of every affected figure is therefore favourable.
-8. Uncorrected pairwise comparisons; the count and the reasoning are in §2.6.
-9. Pose recovery is not affinity. A program that places ligands well may still
-   rank a library badly, and vice versa.
-10. **The DOCK 6 GB/SA arm rescores; it does not search.** The prior
-    systematic evaluation drove its search with the solvation model, which is
-    the stronger intervention, so our null result for GB/SA (§2.3) does not
-    contradict their positive one and should not be read as doing so. A
-    primary GB/SA search was attempted here and produced no pose.
-11. **Topology is not annotated.** PDB titles name a topology for only 43 of
-    the 123 entries — counting any title that says parallel, antiparallel or
-    hybrid, plus `2MB3`, which gives its fold as (3+1) rather than by name. So
-    although all three classes are represented, we cannot report success by
-    topology — the breakdown the 2021 study specifically predicted would
-    matter.
-12. **Self-docking only.** Each ligand is docked into its own cognate
-    structure, which is the easier problem; cross-docking performance will be
-    lower.
-13. **The receptor-versus-ligand result is observational (§3.6).** The design
-    is crossed but unbalanced — 269 same-quadruplex pairs against 218
-    same-ligand pairs, drawn from whatever the PDB happens to hold — and two
-    entries are called the same quadruplex when their chain sequences match,
-    which is a proxy for the fold rather than the fold itself. A sequence can
-    adopt more than one topology, and the comparison does not detect that.
-    The null for the ligand half is also a null from 218 pairs, not evidence
-    of no effect.
-14. **The reversal classification covers four arms, and no preference is
-    established (§3.8).** A pose is read as reversed when the correlation
-    between an atom's position along the ligand's long axis in the deposited
-    and the docked pose falls below -0.8. The threshold is now supported by a
-    sensitivity analysis (59, 65 and 68 reversals at -0.9, -0.8 and -0.7) and
-    the geometry of the 65 is measured rather than assumed, but three limits
-    remain. The intermediate band is a heterogeneous remainder rather than a
-    third class -- it holds 20 of Vina's 36 failures. The comparison assumes
-    each program writes poses in the input ligand's atom order, which was
-    confirmed for the exemplar but not row by row. And it covers the four arms
-    whose top-ranked pose could be read from their own output, not all eleven,
-    so the reversal rate is a property of those four. On the statistics, once
-    the correct pose is removed from the baseline pool no preference for the
-    reversed orientation is established at any clustering level, and §3.8
-    reports none; what the section establishes is what the mis-ranked pose
-    *is*, not that scoring is drawn to it.
-15. **The ligand-descriptor result is correlational (§3.7).** Size and
-    flexibility are measured on the deposited ligand and correlated with how
-    many programs recover it; nothing here establishes that either causes the
-    failure, and both could stand for something unmeasured, such as the kind
-    of quadruplex that happens to bind large flexible ligands. Binding mode
-    is worse placed still: it barely varies within a quadruplex, so it cannot
-    be separated from the receptor effect of §3.6 on any set built this way,
-    and its p-value of 0.410 reflects that confound rather than an absence of
-    effect. The descriptors are also computed from the crystallographic
-    conformer, not from a free-ligand ensemble, so the rotatable-bond count
-    is a property of the molecule while the planarity is a property of the
-    bound pose. Finally, the analysis runs on 136 of the 167 instances all
-    five programs answered: the other 31 are those whose tetrad stack could
-    not be resolved from the receptor, which the script declines to guess at.
-    A structure whose stack is hard to resolve is plausibly an unusual one,
-    so this subset is not a random sample and the correlations are strictly
-    properties of the 136.
-16. **Clustering uses sequence as a proxy for the fold (§2.6).** Resampling
-    whole quadruplex sequences is more conservative than resampling
-    instances, but two entries with different sequences can adopt the same
-    topology and are treated as independent here, so the clustered intervals
-    are still narrower than a fold-level analysis would give. Going the other
-    way, one sequence can adopt more than one topology, and those instances
-    are pooled.
-17. **No physical-validity filter.** Poses were not checked for internal
-    geometry, clashes or stereochemistry in the manner of PoseBusters
-    (Buttenschoen et al., 2024), so a
-    pose counted as recovered on RMSD may be chemically unreasonable. Recent
-    protein–ligand benchmarking treats this as mandatory and our success rates
-    should be read as upper bounds for that reason.
+**What the set does not contain.** Three entries (`26JR`, `6PNK`, `7QVQ`) fail
+the preparation check for genuine atom loss and are excluded. Six instances
+cannot be typed by AutoDock at all, which has no Sr, Ba or Tl, so the
+Vina-family arms are blind to them. Two covalent complexes were docked
+non-covalently. Fourteen instances carry no channel cation and are kept but
+reported apart. The 206 are what the PDB holds rather than a designed sample,
+and the fold classes fall very unevenly within them.
 
-18. **Retained poses are not all generated poses (§3.2).** Every program here
-    uses its scoring function inside the search as well as after it, to steer
-    optimisation, prune conformers, cluster and decide which ten poses are
-    written out. A correct pose may therefore have been built and dropped on
-    score before it reached us. What §3.2 measures is the loss at the final
-    ranking of the retained poses; the "never retained" column is not a clean
-    measure of search failure, and we cannot say how much of it scoring
-    caused. Settling this needs re-docking at 20, 50 and 100 retained poses on
-    at least a representative subset, which we did not run. For the same
-    reason the paper says *retained-pose recovery* and *final ranking* where it
-    means the quantities measured, and reserves *sampling* and *scoring* for
-    the mechanisms.
+**What the measurements cannot separate.** Every program uses its scoring
+function inside the search as well as after it — to steer optimisation, prune
+conformers, cluster, and decide which ten poses are written out — so a correct
+pose may have been built and discarded on score before it reached us. §3.2
+therefore measures the loss at the *final ranking of retained poses*, and its
+"never retained" column is not a clean measure of search failure; we cannot
+say how much of that column scoring caused. Separating the two needs
+re-docking at 20, 50 and 100 retained poses, which we did not run. For the
+same reason the paper reserves *sampling* and *scoring* for mechanisms and
+uses *retained-pose recovery* and *final ranking* for what it measures.
+Relatedly, the five programs run on four engines: Vina and Vinardo are
+distinct functions sharing smina's search, so a pose both retain is one search
+finding it, not two, which makes §3.3's hard set marginally pessimistic and
+§3.4's consensus ceiling marginally optimistic. The DOCK 6 GB/SA arm rescores
+rather than searches; the 2021 evaluation drove its *search* with the
+solvation model, the stronger intervention, so our null result does not
+contradict their positive one and should not be read as doing so. The
+metal-bond rule of §2.4 can only lower an RMSD, so the direction of every
+figure it touches is favourable to us. And no pose was checked for internal
+geometry, clashes or stereochemistry in the manner of PoseBusters
+(Buttenschoen et al., 2024): a pose counted as recovered on RMSD may be
+chemically unreasonable, and the rates should be read as upper bounds.
 
-19. **Five programs, four engines (§2.3).** Vina and Vinardo are distinct
-    scoring functions sharing smina's search, so where a count of five
-    programs is used — §3.3's unsolved set and §3.4's consensus — the two
-    contribute independent *rankings* but not independent *searches*. A pose
-    both retain is one search finding it, not two. The 64-instance hard set is
-    therefore slightly more pessimistic than a five-engine count would make it,
-    and §3.4's consensus ceiling slightly more optimistic.
+**What the statistics support.** Pairwise comparisons are reported uncorrected
+except where a Holm-adjusted value is given beside them; the count and the
+reasoning are in §2.6. The receptor-versus-ligand result of §3.6 is
+observational: the design is crossed but unbalanced, 269 same-quadruplex pairs
+against 218 same-ligand pairs drawn from whatever the PDB happens to hold, and
+the null for the ligand half is a null from 218 pairs rather than evidence of
+no effect. Two entries count as the same quadruplex when their chain sequences
+match, which is a proxy for the fold and not the fold; §3.9 finds four
+sequences deposited in more than one fold, so the proxy demonstrably fails
+somewhere. Clustering inherits the same imprecision in both directions: two
+different sequences can adopt one topology and are treated as independent,
+which leaves the clustered intervals narrower than a fold-level analysis
+would, while one sequence adopting two topologies has its instances pooled.
+The ligand descriptors of §3.7 are correlational. Size and flexibility are
+measured on the deposited ligand and correlated with how many programs recover
+it; neither is shown to cause the failure, and both could stand for something
+unmeasured, such as the kind of quadruplex that binds large flexible ligands.
+Binding mode is worse placed still — it barely varies within a quadruplex, so
+it cannot be separated from §3.6's receptor effect on any set built this way,
+and its p-value of 0.410 reflects that confound rather than an absence of
+effect. The descriptors come from the crystallographic conformer, so the
+rotatable-bond count is a property of the molecule while the planarity is a
+property of the bound pose; and the analysis runs on 136 of the 167 instances
+all five programs answered, the other 31 being those whose tetrad stack the
+script declines to guess at. A structure whose stack resolves poorly is
+plausibly an unusual one, so those correlations are properties of the 136.
+Fold is annotated in §3.9 but the set cannot test it: the 1.37-program spread
+between classes does not survive clustering by sequence (p = 0.13), and with
+three classes over 31 sequences, 38 of 67 classified entries parallel, and
+that class dominated by human-telomeric and *MYC* crystal forms, fold is
+confounded with crystal form and ligand chemotype. PDB titles name
+a topology for only 43 of the 123 entries, which is why the annotation had to
+come from coordinates; 15 entries still do not resolve, and they average more tetrad
+layers than the rest, so they are not a random fifteen. Molecularity, tetrad
+count and channel cation are recorded in `topology.tsv` but not analysed, and
+syn/anti glycosidic angles are not computed.
 
-20. **The fold is annotated but the set cannot test it (§3.9).** Topology is
-    now derived from coordinates for 67 of the 82 entries behind the
-    five-program analysis set, and agrees with all 22 deposited titles that
-    state a class. Three things still limit it. Fifteen entries do not
-    resolve, and they are not a random fifteen -- they average more tetrad
-    layers than the rest, so the unresolved group is enriched in the larger
-    and more unusual structures. The per-class difficulty spread of 1.37
-    programs does not survive clustering by sequence (p = 0.13), and with
-    three classes over 31 sequences, 38 of 67 entries parallel, and the
-    parallel class dominated by human-telomeric and *MYC* crystal forms, fold
-    is confounded with deposition era, crystal form and ligand chemotype.
-    Molecularity, tetrad count and channel cation are recorded in
-    `topology.tsv` but are not analysed here. Syn/anti glycosidic angles are
-    not computed: tract direction is the definition the classes are named for,
-    and a torsion profile would be a second and partly redundant line of
-    evidence.
+**The reversal analysis of §3.8** carries three further limits. It covers the
+four arms whose top-ranked pose could be read from their own output, not all
+eleven, so the reversal rate is a property of those four. The intermediate
+correlation band is a heterogeneous remainder rather than a third class — it
+holds 20 of Vina's 36 failures. And the comparison assumes each program writes
+poses in the input ligand's atom order, confirmed for the exemplar but not row
+by row. The threshold itself is no longer among the limits: −0.9, −0.8 and
+−0.7 give 59, 65 and 68 reversals.
 
-21. **Experimental reference uncertainty.** The set mixes X-ray and NMR
-    references and scores against one model. §2.4 raises the cutoff for the 11
-    instances whose NMR ensemble moves further than 2.0 Å, but crystallographic
-    resolution, ligand occupancy and alternative conformations are not recorded
-    and recovery is not reported by experimental method. For the reversal
-    analysis in particular, an orientation we score as wrong may in some cases
-    be compatible with the experimental restraints.
+**The references themselves are not certain.** The set mixes X-ray and NMR
+structures and scores against one model. §2.4 raises the cutoff for the 11
+instances whose NMR ensemble moves further than 2.0 Å across its own models,
+but crystallographic resolution, ligand occupancy and alternative
+conformations are not recorded, and recovery is not reported by experimental
+method. For the reversal analysis in particular, an orientation scored here as
+wrong may in some cases be compatible with the experimental restraints.
 
 ---
 

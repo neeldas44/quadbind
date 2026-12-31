@@ -50,8 +50,8 @@ it by an amount we cannot separate.
 
 We did **not** run the pose-count sensitivity experiment at 20, 50 and 100
 retained poses. It needs re-docking, and we judged it outside what this
-revision could support. It is now **limitation 18**, which names the
-experiment and says plainly that settling the question requires it.
+revision could support. §5 now names the experiment and says plainly that settling the
+question requires it.
 
 ### 2 — The magnitude of retention failure challenges the headline. *Accepted; the claim is narrowed.*
 
@@ -118,8 +118,7 @@ set can answer the question.
 
 One by-product is worth the reviewer's attention: **four sequences are
 deposited in more than one fold**, human telomeric among them. That is direct
-evidence for a caveat (limitation 16) the manuscript had been carrying on
-argument alone.
+evidence for a caveat the manuscript had been carrying on argument alone.
 
 We did not compute syn/anti glycosidic angles and did not use DSSR. Tract
 direction is the definition the three classes are named for; a torsion profile
@@ -181,7 +180,7 @@ deficiency than inaccuracy.
 
 Atom correspondence is still assumed to follow the input ligand's order, which
 we confirmed for the exemplar but not row by row; this remains in
-limitation 14, together with the restriction to four arms.
+§5, together with the restriction to four arms.
 
 ### 7 — Metal-containing ligands are a confounder. *Partly addressed; the formal tiering is not.*
 
@@ -221,8 +220,8 @@ threshold and widens with it.
 
 ### 10 — Physical validity is not assessed. *Accepted as a limitation; not performed.*
 
-Retained as limitation 17, with the explicit statement that our success rates
-should be read as upper bounds for this reason. We agree that a
+Retained in §5, with the explicit statement that our success rates should be
+read as upper bounds for this reason. We agree that a
 nucleic-acid-adapted validity filter rather than an uncritical application of
 protein–ligand frameworks is the right approach, and we have not built one.
 
@@ -233,7 +232,7 @@ described in the correction above: where a deposited ligand moves further than
 2.0 Å across models of its own deposition, the cutoff becomes that spread. We
 have **not** recorded crystallographic resolution, ligand occupancy or
 alternative conformations, and we do not report recovery by experimental
-method. This is **limitation 21**, which also notes the reviewer's point that
+method. §5 says so, and also notes the reviewer's point that
 for the reversal analysis an orientation we score as wrong may in some cases
 be compatible with the experimental restraints.
 
@@ -264,7 +263,7 @@ disclaimer.
 | §2.1: molecular weight is not drug-likeness | **Not addressed** |
 | §2.1: four instances lacking a symmetry partner | **Not addressed** |
 | §2.2: exclusion identifiers inconsistent between sections | **Not addressed**; we will reconcile `6PNK`, `7OTB`, `7QVQ`, `8G2N` and `26JR` before resubmission |
-| §2.3: Vina and Vinardo are not independent programs | Rewritten. §2.3 now says "eleven arms over four docking engines" and explains that the five-way count counts independent scoring functions — a pose both retain is one search finding it, not two. This is also **limitation 19** |
+| §2.3: Vina and Vinardo are not independent programs | Rewritten. §2.3 now says "eleven arms over four docking engines" and explains that the five-way count counts independent scoring functions — a pose both retain is one search finding it, not two. This is also noted in §5 |
 | §2.3: "ten poses" should be "up to ten" | Corrected, with the per-instance pose count noted as carried in `pose_rmsd.tsv` |
 | §2.3: GB/SA abandonment establishes a practical limit, not infeasibility | **Not addressed** |
 | §2.5: too detailed for the main text | **Declined.** The software faults are a contribution of this work and we would rather a reader meet them in the main text than in supplementary material |
@@ -273,7 +272,7 @@ disclaimer.
 | §3.7: "two independent factors" is too strong | Corrected to "size and flexibility carry separable signal", with the explicit statement that partial correlation does not establish independent action |
 | Figure 7: p = 0.010 against the Abstract's 0.027 | The caption now gives both with their clustering named, and is generated from the same table the text is checked against so the two cannot drift. Both have since been superseded by the conservative baseline (major comment 6) |
 | Discussion: cross-docking claim not demonstrated | **Not addressed** |
-| §5: limitations need resolution, not acknowledgement | Four are now resolved rather than acknowledged (comments 2, 3, 5, 9) and two rewritten because this revision superseded them. The list stands at 21 |
+| §5: limitations need resolution, not acknowledgement | Four are now resolved rather than acknowledged (comments 2, 3, 5, 9), two were superseded by this revision, and the section has been rewritten from a numbered list of 21 items into grouped prose |
 
 ---
 
@@ -298,8 +297,7 @@ order of first citation.
 
 Four requests need docking runs this revision did not undertake, and each is
 named in §5 rather than passed over: the pose-count sensitivity experiment
-(limitation 18), receptor-preparation sensitivity (§5), a physical-validity
-filter (limitation 17), and recovery reported by experimental method
-(limitation 21). We did not split the release into Core and Challenge tiers,
+receptor-preparation sensitivity, a physical-validity filter, and recovery
+reported by experimental method. We did not split the release into Core and Challenge tiers,
 and we did not broaden the literature review. We would undertake any of these
 if the editor considers them necessary for acceptance.

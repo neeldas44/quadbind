@@ -445,7 +445,7 @@ def run(c):
         c.text("paper discordant range",
                "the discordant counts being %d\u2013%d" % (tot[0], tot[-1]))
     # Two descriptors of the SET, each stated in two places (abstract and the
-    # comparison table; the topology footnote and limitation 11), so each can
+    # comparison table; the topology footnote and 5's fold paragraph), so each can
     # drift in one place only -- which is how "twenty" and "42" survived. Both
     # are derived from triage.tsv against the scored entries.
     import csv as _csv
@@ -460,7 +460,7 @@ def run(c):
         if _s:
             _seqs.add(tuple(sorted({x.strip() for x in _s.replace(";", ",").split(",")
                                     if x.strip()})))
-        # the rule limitation 11 states: a named class, or 2MB3's (3+1) notation
+        # the stated rule: a named class, or 2MB3's (3+1) notation
         if re.search(r"parallel|hybrid|\(3\+1\)", _r.get("title") or "", re.I):
             _topo += 1
     c.text("paper distinct sequences", "**%d** (in %d PDB entries)" % (len(_seqs), len(_scored)))
