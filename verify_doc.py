@@ -495,7 +495,10 @@ def run(c):
         if re.search(r"parallel|hybrid|\(3\+1\)", _r.get("title") or "", re.I):
             _topo += 1
     c.text("paper distinct sequences", "**%d** (in %d PDB entries)" % (len(_seqs), len(_scored)))
-    c.text("paper topology named", "a topology for only %d of" % _topo)
+    # 5 carried this phrasing until it was compacted; the same count is in
+    # the 1 footnote and in 3.9, so the guard follows it rather than lapsing.
+    c.flow("paper topology named",
+           "%d of the %d entries name a topology" % (_topo, len(_scored)))
     c.text("paper topology unnamed", "the remaining %d name none" % (len(_scored) - _topo))
 
     # The GB/SA rescore comparison (4). These numbers were stated in the
@@ -519,9 +522,9 @@ def run(c):
     _mv = _cl + _fu
     _p = min(1.0, 2 * sum(comb(_mv, i) for i in range(min(_cl, _fu) + 1)) / 2 ** _mv)
     c.text("gbsa rescore top-1", "from %d to %d of %d" % (_hg, _hb, len(_both)))
-    c.text("gbsa rescore direction", "%d poses moved closer to\nthe reference and %d further" % (_cl, _fu))
-    c.text("gbsa rescore mean shift", "top-1 RMSD was +%.3f" % (_d / len(_both)))
-    c.text("gbsa rescore p", "the %d pairs that moved an exact binomial test gives p = %.3f" % (_mv, _p))
+    c.flow("gbsa rescore direction", "%d poses moved closer to\nthe reference and %d further" % (_cl, _fu))
+    c.flow("gbsa rescore mean shift", "top-1 RMSD was +%.3f" % (_d / len(_both)))
+    c.flow("gbsa rescore p", "the %d pairs that moved an exact binomial test gives p = %.3f" % (_mv, _p))
 
     # ---- figures the paper states and nothing derived (found by auditing
     # every number in the body against every check's expected value, after the
@@ -629,9 +632,10 @@ def run(c):
     c.text("3.6 sequence p", "with the design held fixed, p = %.4f)" % _pseq)
     c.text("3.6 sequence effect is the stronger",
            "the quadruplex effect itself is far stronger (p = %.4f)" % _pseq)
-    c.text("3.6 ligand pair count", "its ligand null rested on %d pairs." % _m["ligand"][1])
-    # 3.6 reports this count only in its table; the prose phrasing this check
-    # used to match lived in 5, so cutting 5 silently removed its only guard.
+    c.flow("3.6 ligand pair count",
+           "%d same-ligand pairs" % _m["ligand"][1])
+    # 3.6 reports this count only in its table, so the prose guard rides on
+    # whichever section states it: 5 now, 3.7 before it was compacted.
     c.row("3.6 same-quadruplex row", "| the same quadruplex, a different entry |",
           [_m["sequence"][0], _m["sequence"][1]], places=2)
     c.flow("5 restates both pair counts",
@@ -681,7 +685,7 @@ def run(c):
     c.text("3.8 enrichment over the pool",
            "enrichment of about %.1f-fold" % (float(_fs["share_pct"]) / float(_fs["pool_pct"])))
     c.text("3.8 distinct complexes", "**%s distinct ones**" % _fs["complexes"])
-    c.text("3.8 arms per complex", "%.1f arms apiece"
+    c.flow("3.8 arms per complex", "%.1f arms apiece"
            % (int(_fs["n"]) / int(_fs["complexes"])))
     c.flow("3.8 one-correct-removed pool rate",
            "raises the pool rate from %.0f%% to\n%.0f%%"
@@ -735,13 +739,13 @@ def run(c):
            "it **discards %.1f points of benchmark" % _rxd[1])
     c.text("3.2 Glide SP points lost to ranking",
            "discards %.1f points the same way" % _spd[1])
-    c.text("3.2 RxDock ranking and retention loss",
+    c.flow("3.2 RxDock ranking and retention loss",
            "loses %.1f points to ranking and %.1f points to never having retained a"
            % (_rxd[1], _rxd[2]))
     _n206 = {r["instance"] for r in rs}
     _sp206 = 100.0 * sum(r["hit_best"] == "1" for r in arms["sp"]) / len(_n206)
     _rx206 = 100.0 * sum(r["hit_best"] == "1" for r in arms["default"]) / len(_n206)
-    c.text("3.1 all-206 best-of-10 leaders",
+    c.flow("3.1 all-206 best-of-10 leaders",
            "performer at %.1f%% against Glide SP's %.1f%%**" % (_rx206, _sp206))
 
     # ---- second-round analyses, all from round2_summary.tsv ----
@@ -750,8 +754,8 @@ def run(c):
     c.flow("3.2 headline difference and interval",
            "**%s points, 95%% CI %s to %s**"
            % (_R["headline_all_d"], _R["headline_all_lo"], _R["headline_all_hi"]))
-    c.text("3.2 share of replicates at or below zero",
-           "and %.1f%% of replicates" % (100 * float(_R["headline_all_p"])))
+    c.flow("3.2 share of replicates at or below zero",
+           "%.1f%% of replicates" % (100 * float(_R["headline_all_p"])))
     c.text("3.2 clusters behind the interval",
            "the %s quadruplex clusters" % _R["headline_all_clusters"])
     c.flow("3.5 chemical exclusion size",

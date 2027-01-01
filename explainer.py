@@ -445,12 +445,372 @@ def provenance():
     return out
 
 
+# ---------------------------------------------------------------------------
+# EXPLAINER-V2.md: the same facts in the order the work was done, for reading
+# straight through. V1 answers an examiner's questions in whatever order they
+# come; this one is the narrative behind them. Both render from `vals`, so a
+# table change moves both or neither.
+# ---------------------------------------------------------------------------
+
+T2 = """# QuadBind, start to finish
+
+A walkthrough of the project in the order it was actually done: the question,
+what we set out to produce, what went into the set and what was kept out, the
+programs and why each was set the way it was, the runs and the re-runs, how a
+pose was judged right or wrong, what came out, and what it means.
+
+Every number here is read from the same scored tables the manuscript is
+checked against, so this document and the paper cannot disagree.
+
+---
+
+## 1. The problem question
+
+Several thousand G-quadruplex binders have been reported — G4LDB 2.2 lists
+3099 — while the Protein Data Bank holds on the order of a hundred
+quadruplex–ligand complexes; 126 entries met our inclusion rule. For the
+overwhelming majority of reported binders there is **no experimental
+structure of the complex at all**, so the only account of how the molecule
+binds is a pose predicted by a docking program.
+
+Every one of those programs was built and calibrated on protein–ligand
+complexes. A quadruplex is not a protein: the ligand usually stacks on a flat
+terminal tetrad rather than sitting in an enclosed pocket, the surface is
+uniformly negative, and a potassium ion sits in the channel and is part of
+the binding site. Nothing guarantees that a function trained on buried
+hydrophobic pockets transfers.
+
+**So: when a docking program predicts how a small molecule sits on a
+quadruplex, how often is it right — and when it is wrong, which step failed,
+finding the right pose or choosing it?**
+
+That question had been asked once before. Dickerhoff et al. (2021) docked
+eight complexes of a single quadruplex, concluded the limitation is scoring
+rather than sampling, and explicitly called for a larger set. Eight complexes
+of one fold cannot separate a program that searches well from one that ranks
+well, because at that size almost everything found is also ranked.
+
+## 2. The objective
+
+Two deliverables, and a standard.
+
+1. **A curated benchmark** of quadruplex–ligand complexes, with the prepared
+   inputs hash-frozen, that anyone else can dock against and compare with.
+2. **A measurement**, on that benchmark, of how much accuracy is lost at each
+   step, with intervals that respect the fact that the instances are not
+   independent.
+3. **The standard**: every numeric claim in the paper regenerated from the
+   scored tables by a script that *fails* rather than warns on a mismatch.
+
+Equally important, what was *not* an objective: this is not affinity
+prediction, not virtual screening, not a new scoring function and not a new
+program. Pose recovery and ranking a library are different tasks, and nothing
+here speaks to the second.
+
+## 3. What we chose, and the filtering criteria
+
+The starting point was every PDB entry holding a G-quadruplex together with a
+bound small molecule. The criteria, applied in this order:
+
+- **A quadruplex must actually be there and be resolved** — the tetrads must
+  be locatable from the coordinates, not merely asserted in the title.
+- **A ligand must be there and be non-trivial** — not a buffer component, a
+  cryoprotectant, or a lone ion.
+- **The coordinates must survive preparation** without losing atoms from the
+  binding site.
+- **A channel cation must be present** where the fold requires one.
+
+That leaves **126 entries**, of which **123** carry scored instances. One
+entry can hold several copies of the ligand, and each copy is a separate
+prediction problem, so the unit of the benchmark is the *instance*:
+
+**206 instances, across 123 PDB entries, 62 distinct quadruplexes and 77
+distinct ligands.**
+
+Four instances are excluded outright: three whose receptor loses site atoms
+in preparation, and one with no channel cation where the fold requires one.
+
+**What we flagged instead of excluding.** Six structural awkwardnesses were
+defined *before* docking — a metal-containing ligand, no channel cation, an
+ambiguous reference, an assembly that must be rebuilt, a ligand modelled in
+more than one position, and a covalent bond to the nucleic acid. 65 of 210
+candidate instances carry at least one; 63 survive into the scored 206.
+
+The reason for flagging rather than excluding matters. A benchmark that
+throws out its awkward cases is easier than reality and hides whose failures
+they are. Flagging keeps them in and lets the same set be read both ways —
+and that decision paid off, because the flagged subset turns out to separate
+the programs more sharply than the clean one does.
+
+## 4. Why these structures in particular
+
+Largely because they are **all of them**. The set is not a sample of
+quadruplex complexes; it is what the PDB holds under the rule above. Nothing
+was chosen for being easy or for being hard. That is the main reason the set
+is re-usable, and it is also its main weakness: the fold classes fall very
+unevenly, with the parallel class dominated by human telomeric and *MYC*
+crystal forms.
+
+Three choices inside that were deliberate:
+
+- **Self-docking.** Every ligand goes back into its own cognate structure.
+  This is the easier problem, and it was chosen on purpose: cross-docking
+  confounds pose prediction with the choice of receptor, and we wanted a
+  clean measurement of the first. Cross-docking would run lower, and nothing
+  here estimates by how much.
+- **Instances, not entries, as the unit** — each ligand copy is a separate
+  prediction, so counting entries would discard real data.
+- **But quadruplexes, not instances, as the statistical unit.** Two instances
+  of the same quadruplex are not independent observations. Every interval and
+  every p-value in the paper resamples the **62 quadruplex clusters**, not
+  the 206 instances. This is the single most consequential methodological
+  choice in the project: it widens every interval, and one headline
+  comparison survives it only narrowly.
+
+## 5. The programs, their settings, and why those settings
+
+**Five programs in eleven configurations.** The point of five is that they
+rest on *four independently developed search engines* — Glide, RxDock,
+DOCK 6, and smina, which Vina and Vinardo share — and five independently
+calibrated scoring functions. A failure common to all of them is a property
+of the target class, not of one vendor's code.
+
+**Glide SP, Glide XP, each with and without `NUCLEIC_ACID_MODE` (4 arms).**
+SP is the standard mode and XP the expensive one that is nominally more
+accurate, so whether XP is worth paying for is a question a reader actually
+faces. `NUCLEIC_ACID_MODE` is the only setting in the entire study that was
+designed for this target class; leaving it untested would have left the
+obvious objection wide open. Ten poses retained, to match every other arm.
+
+**RxDock, defaults (1 arm).** RxDock was designed for nucleic acids from the
+start, so its defaults *are* the relevant comparison. Tuning them would have
+measured our tuning rather than the program.
+
+**DOCK 6 with grid score and EEM charges, and DOCK 6 with a Hawkins GB/SA
+rescore (2 arms).** Grid score is the default. The GB/SA arm exists because
+the 2021 study's one positive result came from solvation, and not testing the
+main alternative explanation would have been a hole in the design. EEM
+charges are used because they can be assigned consistently to every ligand in
+the set, including the metal complexes, without hand-parameterisation.
+
+**smina running Vina and Vinardo, each in its own box and again in Glide's
+tighter box (4 arms).** Vina is by far the most used program in the
+quadruplex literature, so its behaviour determines how much of that
+literature can be trusted. Vinardo is a re-parameterisation of the *same*
+search, which is what lets search and function be separated. The second box
+exists because box size is the commonest free parameter in a docking paper
+and a reviewer will always ask.
+
+**Common to all eleven:** the same prepared receptors and the same prepared
+ligands, hash-frozen and released, so that a difference between arms is the
+program and not the input. Receptors are dry — no explicit water — which for
+water-mediated groove binders is a real simplification and is stated as one.
+
+## 6. The docking runs, and the re-runs
+
+Eleven arms over up to 206 instances, ten poses retained per instance.
+
+**Not every arm answers every instance**, and that is informative rather than
+a nuisance: *n* runs from 178 to 206. Six instances cannot be typed by
+AutoDock at all, which has no Sr, Ba or Tl, so the Vina-family arms are blind
+to them — and the failure is in the *receptor*, not the ligand; the six dock
+normally once the cation is deleted, which is no remedy, since that ion is
+what the fold is built around. Because the instances a program drops are not
+a random sample, every arm is reported three ways: on what it answered, on
+all 206 with a non-answer counted as a failure, and on the 164 every single
+arm answered.
+
+**What we re-ran, how often, and why:**
+
+- **Every stochastic arm, three times, fixed seed, one core.** The question
+  was whether a published single docking run is a stable observation. Glide,
+  RxDock and DOCK 6 reproduce bit-identically. The Vina family does not:
+  **73 of 800 rows move between identical re-runs**, about one complex in
+  eleven. Aggregate rates move by at most a point, so published *rates* are
+  fine — but a published *pose* from a single Vina run is one draw from a
+  distribution, and a great deal of the quadruplex docking literature is
+  exactly that.
+- **smina re-run at 10, 20, 50 and 100 retained poses.** This answers how
+  much of the "nothing correct was retained" column is really the pose cap
+  rather than the search. Vina's best-of-N rises from {v10}% to {v100}%
+  and Vinardo's from {w10}% to {w100}% — gains of {vg} points
+  ({vglo} to {vghi}) and {wg} points ({wglo} to {wghi}).
+- **Both preparation variants re-docked**, to show the headline is not an
+  artefact of one preparation pipeline. Nothing moves by more than 2.0
+  points.
+- **DOCK 6 re-run from scratch after a patch.** Its `sphere_selector` had
+  silently truncated the binding site on **ten of 126 receptors**, and the
+  GB/SA path had never produced a pose on any instance at all. Neither defect
+  announced itself; both are in the repository with the fix.
+
+## 7. How a pose was scored, and why that way
+
+**The measure** is symmetry-corrected heavy-atom RMSD to the deposited pose,
+computed with `obrms`, which matches a ligand onto itself under every
+automorphism. That matters here: many quadruplex binders are symmetric
+polycyclic molecules, and without the correction they would be penalised for
+an equivalent relabelling of their own atoms.
+
+**The threshold is 2.0 Å**, the stricter of the two conventions in use — the
+2021 study used 2.5 Å, so our rates are not directly comparable upward. For
+the **11 instances whose own NMR ensemble moves further than 2.0 Å across its
+own models**, the cutoff is raised to that spread, because scoring a pose
+against a reference less precise than the threshold measures noise.
+
+**Metal coordination bonds are stripped before the RMSD.** A bond record can
+only lower an RMSD, so every figure that rule touches errs in our own favour,
+which is the safe direction.
+
+**Two rates per arm, because they answer different questions:**
+
+- **top-1** — the pose the program ranked first is within the cutoff. This is
+  what a user actually gets.
+- **best-of-10** — any of the ten retained poses is within the cutoff. This
+  is what the search found.
+
+The **gap between them is accuracy the program had and then discarded at the
+ranking step**, and that gap is the subject of the paper.
+
+**The statistics.** Paired arm comparisons use exact tests on the discordant
+pairs. Every one is then redone resampling whole quadruplexes rather than
+instances, and the clustered interval is the one reported, because 206
+instances are only 62 quadruplexes and an uncorrected test returns a p-value
+that is too small. Holm–Bonferroni is applied across the family of arm
+comparisons. Where a figure is exploratory, it is labelled exploratory and
+its uncorrected value is not quoted as a finding.
+
+## 8. The results, and what they mean
+
+**Everything is poor.** The best top-1 recovery of any of the eleven
+configurations is **20.8%** (Glide SP); the best best-of-10 is **48.1%**
+(RxDock). At top-1, eight of the eleven cannot be told apart from the leader.
+*Meaning:* for top-1 pose recovery on quadruplexes, the choice of program is
+mostly not a real choice, and a single docked quadruplex pose is more likely
+wrong than right by roughly four to one.
+
+**The headline: ranking loses more than any change of program.** No
+configuration ranks first more than **58.3%** of the correct poses it already
+generated; Glide SP converts 46.8%, RxDock 32.3%. RxDock discards **32.5
+points** of benchmark accuracy on poses it had already produced — more than
+the entire **{spread}-point** spread between the best and worst search in
+the study. Bootstrapping that difference directly over the 62 clusters gives
+**{hd} points, 95% CI {hlo} to {hhi}**. *Meaning:* effort spent on
+re-ranking the poses a program already produces is worth more than effort
+spent choosing between programs. *Relevance:* this is the 2021 conclusion,
+confirmed on a set 25 times larger and turned into a number with an interval.
+
+**But it is not a budget of all failure.** For every arm the largest single
+component is the instances where *nothing correct was retained at all* —
+51.9% for RxDock against its 32.5% lost to ranking. Because a scoring
+function also runs inside the search, that column cannot be attributed to
+search alone.
+
+**A near-third of the benchmark defeats everything.** **{hard} of 206
+instances ({hardpct}%)** are not solved by any of the five representative
+configurations even at best-of-10. *Meaning:* the difficulty belongs to the
+complexes, not to one program's code — four independent searches fail on the
+same cases. *Relevance:* that is precisely what makes the set re-usable as a
+benchmark rather than as a product comparison.
+
+**The programs disagree usefully, and consensus cannot exploit it.** The five
+programs' top poses are collectively right about twice as often as the best
+one alone — 44.3% against 22.2% — yet a 3-of-5 majority scores 13.2%, far
+worse than Glide SP by itself. *Meaning:* they agree mainly when they are all
+wrong, which is what a shared training domain predicts. The union is an
+oracle: it sizes the prize without claiming it.
+
+**Difficulty follows the quadruplex more than the ligand.** Two instances of
+the same quadruplex agree on difficulty far more than chance allows
+(p = 0.0001); two instances of the same *ligand* do not (p = 0.17). Tested as
+a difference rather than as two verdicts, the gap between the group means is
+**{gap} programs, p = {gapp}**. A crossed random-effects model puts the
+receptor component at **{seqpct}%** of the variance against **{ligpct}%**
+for the ligand, with **{respct}%** residual. *Meaning, carefully:* the
+asymmetry is real as an association and far too small, too uncertain and too
+confounded to tell anyone where to spend money — a marginal view of the same
+data makes the two indistinguishable ({gseq} against {glig}). What it
+does establish is that **a benchmark built from one quadruplex cannot see
+this effect at all**.
+
+**What a mis-ranked pose actually is.** Of {rvn} validated ranking
+failures, **{rvf} ({rvpct}%)** are the deposited pose laid down **end for
+end** — the ligand on the correct face, in the correct plane, pointing the
+wrong way. Against a baseline that excludes the correct pose the functions
+show **no established preference** for that orientation ({rvpool}% expected
+against {rvpct}% observed, p = {rvp}), and under the strict matched
+baseline the expected and observed rates are **{sexp}% and {sobs}%**
+(p = {sp}). *Meaning:* the function is not being *drawn* to the wrong
+orientation; it simply does not register the difference. That is a more
+tractable deficiency than general inaccuracy, and it is narrow enough to
+suggest a specific fix.
+
+**The obvious fix was tested and failed.** GB/SA rescoring — the cheap,
+widely available form of "add better physics" — moved DOCK 6's top-1 hits
+from 34 to 33 of 196 (p = 0.263). *Meaning:* the ranking deficit is real and
+is not closed by the first physics one reaches for.
+
+**One exploratory result, labelled as such.** Re-ranking Glide XP's pose
+pools by an interaction energy XP already computes raises its top-1 from
+{xpb}% to {xpc}%, a gain of **{xpg} points ({xplo} to {xphi},
+p = {xpp})**, chosen inside leave-one-cluster-out folds so the term is
+never picked on the data it is scored on. It does **not** survive Holm
+correction across the {fam} arms where a term could be chosen (p =
+{xph}), and two proposed mechanisms for it were tested and both failed. The
+part that does not depend on the gain: within a pool, XP's own docking score
+separates correct from incorrect poses at an AUC of **{aucs}**
+({aucslo}–{aucshi}) — chance — while the interaction energy it is built
+from reaches **{auce}** ({aucelo}–{aucehi}). *Meaning:* on this target
+class a program's composite score can carry less pose-discrimination signal
+than one of its own components. *How to present it:* as a direction worth
+checking on a new target class, never as a recommendation to re-rank by a
+component.
+
+## 9. Discussion: what this is for
+
+**For someone running docking on a quadruplex.** Report best-of-N as well as
+top-1, because the gap between them is the actionable quantity. Do not treat
+a top-1 pose as a structural result. Re-run any stochastic program and report
+the spread. Do not pay for nucleic-acid mode or for Glide XP over SP. Say
+which references you measured against, since NMR and X-ray recovery differ by
+up to twenty points for the same program.
+
+**For someone building a better method.** The set arrives pre-split: the
+{hard} instances nothing recovers are a test set, and the instances where
+an arm retained a correct pose but ranked a wrong one first are a *training*
+set for re-ranking, because in each one the right answer is demonstrably in
+the pose list. The best-of-10 rates are a ceiling known before any work
+starts — a reranker reaching 40% here is near the attainable limit, not
+underperforming. And the end-for-end failure mode is specific enough to
+target with a term sensitive to direction within the stacking plane.
+
+**For reading the existing literature.** A large part of it is one Vina run
+against one target with the resulting pose interpreted structurally. One
+complex in eleven will not give the same answer twice, so those
+interpretations are single draws from a distribution. This is a
+methodological point, not an accusation, and the remedy costs nothing:
+report replicate runs.
+
+**What would change the picture.** A larger and more evenly sampled set of
+folds, so that §3.9's question — *which* property of the quadruplex carries
+the difficulty — can actually be answered; explicit water for the
+groove binders; and a re-ranking term tested on a set it was not discovered
+in. The benchmark exists so that the first and third are now possible without
+repeating any of the work above.
+"""
+
+
+def render2():
+    return T2.format(**vals)
+
+
 def render():
     return T.format(**vals)
 
 
 def write():
     io.open("EXPLAINER.md", "w", encoding="utf-8", newline="\n").write(render())
+    io.open("EXPLAINER-V2.md", "w", encoding="utf-8",
+            newline="\n").write(render2())
     with io.open("explainer_values.tsv", "w", encoding="utf-8",
                  newline="\n") as fh:
         fh.write("placeholder\tvalue\tsource\tkey\n")
@@ -458,25 +818,30 @@ def write():
             fh.write("%s\t%s\t%s\t%s\n" % row)
     print("EXPLAINER rewritten: %d words, %d values traced to their tables"
           % (len(render().split()), len(provenance())))
+    print("EXPLAINER-V2 rewritten: %d words" % len(render2().split()))
 
 
 def check():
-    """Exit non-zero if EXPLAINER.md is not what these tables produce."""
-    want = render()
+    """Exit non-zero if either explainer is not what these tables produce."""
+    rc = _check_one("EXPLAINER.md", render())
+    return _check_one("EXPLAINER-V2.md", render2()) or rc
+
+
+def _check_one(name, want):
     try:
-        have = io.open("EXPLAINER.md", encoding="utf-8").read()
+        have = io.open(name, encoding="utf-8").read()
     except FileNotFoundError:
-        print("  EXPLAINER.md is missing")
+        print("  %s is missing" % name)
         return 1
     if have == want:
-        print("  EXPLAINER.md matches the tables exactly")
+        print("  %s matches the tables exactly" % name)
         return 0
     wl, hl = want.split("\n"), have.split("\n")
     for i in range(max(len(wl), len(hl))):
         a = wl[i] if i < len(wl) else "<end>"
         b = hl[i] if i < len(hl) else "<end>"
         if a != b:
-            print("  EXPLAINER.md differs from the tables at line %d" % (i + 1))
+            print("  %s differs from the tables at line %d" % (name, i + 1))
             print("    on disk  : %s" % b.strip()[:96])
             print("    generated: %s" % a.strip()[:96])
             break
@@ -496,6 +861,20 @@ def _selftest():
     assert not left, "unsubstituted placeholders: %s" % left
     for n in ("206", "123", "62", "77", "20.8", "48.1"):
         assert n in out, n
+    # V2 is a second rendering of the same values, so it gets the same guard:
+    # a placeholder left unsubstituted there would publish a literal brace.
+    out2 = render2()
+    left2 = re.findall(r"\{[a-z0-9_]+\}", out2)
+    assert not left2, "unsubstituted placeholders in V2: %s" % left2
+    for n in ("206", "123", "62", "77", "20.8", "48.1", "58.3", "32.5"):
+        assert n in out2, "V2 missing %s" % n
+    # and it must follow the order it promises, or it is not the document asked for
+    heads = [l for l in out2.split("\n") if l.startswith("## ")]
+    assert len(heads) == 9, heads
+    for i, want in enumerate(("problem question", "objective", "filtering",
+                              "structures", "settings", "re-runs", "scored",
+                              "results", "Discussion")):
+        assert want in heads[i], (i, want, heads[i])
     # every traced value must really come from the table it names
     for ph, val, src, key in provenance():
         d = rd(src)

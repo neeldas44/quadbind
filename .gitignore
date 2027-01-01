@@ -50,7 +50,9 @@ paywall_scan.txt
 !LICENSE
 !LICENSE-DATA
 
-# A plain-language explainer of the paper, written for the author's own use.
-# Not part of the manuscript and not for the public repository, so the *.md
-# whitelist above is cancelled for it. The file is kept on disk, not here.
+# Plain-language explainers of the paper, written for the author's own use:
+# V1 answers an examiner's questions, V2 walks through the project in order.
+# Neither is part of the manuscript nor for the public repository, so the
+# *.md whitelist above is cancelled for both. They are kept on disk, not here.
 EXPLAINER.md
+EXPLAINER-V2.md
