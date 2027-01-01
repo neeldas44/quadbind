@@ -10,28 +10,6 @@ Bengaluru 560077, Karnataka, India
 *Corresponding author. Email: kushi.a@kristujayanti.com
 <!-- end authors -->
 
-**Draft 2, 26 December 2026.** Numbers in this draft are generated from
-`pose_rmsd.tsv` and checked by `python3 verify_doc.py`; none is typed by hand.
-Acknowledgements are deliberately left blank.
-
-Target: *Briefings in Bioinformatics*; alternatives JCIM, *Biophysical Journal*,
-JCTC, *Structure*.
-
-**On the title.** Two words have been narrowed, each in response to a
-reviewer, and neither should be put back. "Limited by scoring, not sampling"
-was the 2021 framing and the absolute went first: thirty-one per cent of the
-set is never found by any program even at best-of-10, which is a sampling
-failure by definition, and DOCK 6 is sampling-limited outright — it ranks a
-larger share of its own correct poses first than Glide SP does and still lands
-mid-table because it finds fewer. Then "scoring" became **final pose ranking**
-and "any choice of program" became **any of eleven program configurations**,
-because scoring also operates inside the search (§5) and because eleven
-configurations of five programs is what was tested. What remains is exactly
-what §3.2 licenses: RxDock discards 32.5 points of accuracy by mis-ranking
-poses it had already found, against a 20.6-point spread between the best and
-worst search in the study, and §3.2 puts an interval on that
-difference.
-
 ---
 
 ## Abstract
@@ -477,6 +455,7 @@ estimate would fall on resampled data, not how often a null would produce
 something this large, and that SP value is what the confusion looks like once
 the whole resampled distribution lies on one side of zero. Both are kept in
 `rerank_summary.tsv`; only the permutation value is reported (§S7.3).
+
 **Multiplicity.** Holm–Bonferroni across the family of arm comparisons is
 reported alongside the raw p-value wherever a claim rests on a single test.
 It is not applied to the headline rates, which are descriptive.
@@ -1347,9 +1326,9 @@ broken, p = 0.444), and a pseudo-two-fold symmetry measure on the ligands
 shows no association in either direction with the term's ability to reject a
 reversal (ρ = **−0.055**, **−0.526 to +0.405**, 25 pools). We report those as
 failed explanations rather than omitting them, since the next person to look
-at this would otherwise test them again. §S7.2 gives every term with its interval, §S7.4 the withdrawn
-contact result, §S7.5 both failed mechanisms and §S7.6 how to
-reproduce the section.
+at this would otherwise test them again. §S7 reports the analysis in full: §S7.2 gives every term with
+its interval, §S7.4 the withdrawn contact result, §S7.5 both failed
+mechanisms and §S7.6 how to reproduce the section.
 
 ## 4. Discussion
 
@@ -1730,8 +1709,6 @@ ligand occupancy and alternative conformations are recorded but not analysed.
 For the reversal analysis in particular, an orientation scored here as wrong
 may in some cases be compatible with the experimental restraints.
 
----
-
 **What the re-ranking result is and is not.** §3.11 is exploratory from end to
 end. Its gain does not survive Holm correction across the five arms where a
 term could be chosen, 16 of 52 clusters change at all under it, and it was
@@ -1743,6 +1720,8 @@ substituting a component for a docking score in practice. What it does
 support is the narrower habit of checking, on a new target class, whether a
 program's composite score is the best of the quantities that program already
 computes — and of measuring that within each pool rather than across them.
+
+---
 
 ## 6. References
 
@@ -1919,71 +1898,23 @@ top-ranked one is reversed within it.
 
 ## 7. Data and code availability
 
-The curated set, the preparation and docking drivers, the scored tables, the
-replicate passes and the input hash manifest are public at
-**https://github.com/neeldas44/quadbind**. Every numeric claim in the results,
-every structural flag and every figure is regenerated from the scored tables
-by scripts in that repository, which fail rather than warn on a mismatch. The
-exploratory re-ranking of §3.11 and §S7 is `rerank.py`, which writes every
-figure it produces — the negative results and the withdrawn one included — to
-`rerank_summary.tsv`, and the per-pose RMSDs it reads are `pose_rmsd_all.tsv`.
+The curated benchmark, the preparation and docking drivers, the scored
+tables, the replicate passes and the hash manifest of the prepared inputs are
+at **https://github.com/neeldas44/quadbind**, the code under the MIT licence
+and the curated set and derived tables under CC BY 4.0. Every numeric claim,
+structural flag and figure in this paper and its supplement is regenerated
+from the scored tables by scripts in that repository, which fail rather than
+warn on a mismatch; figure captions are not checked against the text
+automatically, so consistency there is reduced rather than guaranteed.
 
-Code is MIT licensed, the curated set and derived tables CC BY 4.0. The release
-used for this manuscript is archived at Zenodo:
+The release this manuscript was prepared from is archived at Zenodo:
 
 > Das, S. *QuadBind: a curated structural benchmark of G-quadruplex–ligand
 > complexes*, v1.1.2. Zenodo, 2027. DOI: **10.5281/zenodo.25859851**
 
-The concept DOI **10.5281/zenodo.25662845** always resolves to the most recent
-version and is the one to cite for the benchmark in general. The version DOI
-above names the release this manuscript was prepared from; its archive was
-checked against the working tree file by file, and `MASTERLOG.md`, included in
-it, records what changed between releases.
-
-All figures are generated from those same tables, and the structural panels
-of Figure 7 from the deposited and docked coordinates, so no figure or caption
-is checked against the text automatically, which reduces
-inconsistency rather than making it impossible.
+The concept DOI **10.5281/zenodo.25662845** resolves to the most recent
+version and is the one to cite for the benchmark in general.
 
 Publisher PDFs and text extracted from them are not redistributed. The
-measurements read from those papers are in the curated tables and every source
-is cited by DOI.
-
----
-
-## Writing notes, not for the manuscript
-
-- All sections are drafted, the reference list is complete and cited from the
-  text, and the six figures exist. **The abstract is 315 words and that is over
-  most limits** — it grew when §3.6 went in. Briefings in Bioinformatics' own
-  guideline pages do not carry the number (both fetch fine but neither contains
-  the "Preparing your manuscript" section they point at), so take the limit
-  from the submission site and cut to it. The receptor-versus-ligand sentences
-  are the newest and the easiest to cut, though they are also the most novel
-  thing in the paper.
-- **The framing changed on 25 December.** The abstract originally claimed no
-  systematic test of quadruplex docking existed. One does: Dickerhoff et al.
-  2021, which reached our central conclusion on eight complexes and explicitly
-  called for a larger set. The paper now presents itself as the confirmation
-  and quantification of that result, which is what it is. Do not reintroduce a
-  novelty claim for the sampling-versus-scoring finding.
-- Figures are made, by `figures.py`, from the scored tables. Do not edit an
-  SVG by hand; change the script and re-run. A fourth figure worth considering
-  if a reviewer asks: per-instance RMSD for the 64-instance hard set.
-- **The title question is settled:** the absolute "not sampling" was dropped on
-  26 December in favour of the comparative claim, because 31% of the set is
-  never found by any program at best-of-10 and DOCK 6 is sampling-limited
-  outright. Do not reintroduce the absolute. See the note below the title and
-  §4, "The 2021 conclusion is confirmed in its stronger half".
-- Every number here is reproduced by `verify_doc.py`. Do not hand-edit a figure
-  in this file; change the data or the script and re-run.
-- **Two p-values that print the same are how the §3.1 error survived.** The
-  false "separable from all nine" claim stood because 0.7905 and 0.7914 both
-  round to 0.791 and read as one comparison. There is now a second such
-  collision: **p = 0.027** now names three different quantities — the
-  Holm-corrected clean-subset claim in §3.5, the receptor-against-ligand gap
-  in §3.6, and the quadruplex-clustered reversal count in §3.8 under the
-  generous baseline that §3.8 goes on to reject. All three are correct and
-  none is the other. **The Abstract's 0.027 is §3.6's**, and its reversal
-  figure is now 0.15. Before merging or moving any of them, check which one
-  you are holding; this collision is how the §3.1 error survived once already.
+measurements taken from those papers are in the curated tables and every
+source is cited by DOI.

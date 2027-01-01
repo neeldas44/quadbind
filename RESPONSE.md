@@ -464,9 +464,19 @@ scored set); Wilson intervals are described as approximate, with
 Clopper–Pearson named as the exact one; and the method comparison now
 separates top-1 from best-of-10, since RxDock's top-1 goes the other way.
 
-**On the title and the repository.** We have kept the current title. The
-repository and archive verification is the one item we cannot self-certify and
-will confirm at submission.
+**On the title and the repository.** We have kept the current title. Two of
+its words were narrowed in earlier rounds and we would not put either back.
+"Limited by scoring, not sampling" was the 2021 framing, and the absolute went
+first: 31.1% of the set is never found by any program even at best-of-10,
+which is a sampling failure by definition, and DOCK 6 is sampling-limited
+outright — it ranks a larger share of its own correct poses first than Glide
+SP does and still lands mid-table because it finds fewer. Then "scoring"
+became *final pose ranking* and "any choice of program" became *any of eleven
+program configurations*, because scoring also operates inside the search (§5)
+and because eleven configurations of five programs is what was tested. What
+remains is what §3.2 licenses and no more. The repository and archive
+verification is the one item we cannot self-certify and will confirm at
+submission.
 
 ---
 

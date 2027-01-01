@@ -149,8 +149,11 @@ def strip_editorial(md):
     if a:
         authors = "\n" + a.group(1).strip() + "\n"
         rest = rest[:a.start()] + rest[a.end():]
-    if rest.strip():
-        dropped.append("front matter before the Abstract (draft header, note on the title)")
+    # A lone horizontal rule between the author block and the Abstract is
+    # formatting, not content: reporting it as dropped front matter named a
+    # draft header and a note on the title that are no longer there.
+    if rest.strip().strip("-").strip():
+        dropped.append("front matter before the Abstract")
     m = re.search(r"\n## Writing notes[^\n]*\n", body)
     if m:
         dropped.append("the section 'Writing notes, not for the manuscript'")
@@ -461,8 +464,13 @@ def _selftest():
            "\nnote\n\n## Abstract\n\nreal\n")
     b, d = strip_editorial(_au)
     assert "A. Author" in b and "note" not in b, b
-    assert d == ["front matter before the Abstract (draft header, note on the"
-                 " title)"], d
+    assert d == ["front matter before the Abstract"], d
+    # a horizontal rule alone between the author block and the Abstract is
+    # formatting and must not be reported as dropped content
+    _b, _d = strip_editorial("# T\n\n<!-- authors -->\nA\n<!-- end authors -->"
+                             "\n\n---\n\n## Abstract\n\nreal\n")
+    assert _d == [], _d
+    assert "A" in _b and "real" in _b, _b
     # a document whose only front matter IS the author block drops nothing
     b, d = strip_editorial("# T\n\n<!-- authors -->\nA^1^\n"
                            "<!-- end authors -->\n\n## Abstract\n\nreal\n")
