@@ -1909,8 +1909,9 @@ automatically, so consistency there is reduced rather than guaranteed.
 
 The release this manuscript was prepared from is archived at Zenodo:
 
-> Das, S. *QuadBind: a curated structural benchmark of G-quadruplex–ligand
-> complexes*, v1.1.2. Zenodo, 2027. DOI: **10.5281/zenodo.25859851**
+> Das, S., & Anand, K. *QuadBind: a curated structural benchmark of
+> G-quadruplex–ligand complexes*, v1.1.3. Zenodo, 2027.
+> DOI: **10.5281/zenodo.25861262**
 
 The concept DOI **10.5281/zenodo.25662845** resolves to the most recent
 version and is the one to cite for the benchmark in general.

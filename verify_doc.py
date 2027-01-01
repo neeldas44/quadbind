@@ -1972,11 +1972,29 @@ def run(c):
                 continue
             _now = io.open(_doc, encoding="utf-8").read()
             _a, _b = _was.splitlines(), _now.splitlines()
+            # The exemption is for the Zenodo citation, and matching the word
+            # "zenodo" only catches the line the DOI happens to sit on: the
+            # citation wraps, and renaming the authors changed a line that
+            # carries neither the word nor the DOI. The citation is a
+            # blockquote, and it is the only blockquote in either document,
+            # so exempt blockquote lines too -- but only while that stays
+            # true, since otherwise a new blockquote would become a place to
+            # change the manuscript unseen.
+            _quotes = sum(1 for _l in _b
+                          if _l.startswith("> ")
+                          and not _b[max(0, _b.index(_l) - 1)].startswith("> "))
+            _exempt_quotes = _quotes <= 1
             import difflib
             for _ln in difflib.unified_diff(_a, _b, n=0, lineterm=""):
                 if _ln[:1] in "+-" and _ln[:3] not in ("+++", "---"):
-                    if "zenodo" not in _ln.lower() and _ln[1:].strip():
-                        _drift.append("%s: %s" % (_doc, _ln[1:].strip()[:60]))
+                    _body = _ln[1:]
+                    if not _body.strip():
+                        continue
+                    if "zenodo" in _body.lower():
+                        continue
+                    if _exempt_quotes and _body.startswith("> "):
+                        continue
+                    _drift.append("%s: %s" % (_doc, _body.strip()[:60]))
         for _tbl in ("pose_rmsd.tsv", "flips.tsv", "flags.tsv"):
             _was = _at_tag(_tbl)
             if _was is None:
