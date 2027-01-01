@@ -1,0 +1,26 @@
+{
+  "title": "QuadBind: a curated structural benchmark of G-quadruplex-ligand complexes",
+  "upload_type": "software",
+  "license": "cc-by-4.0",
+  "creators": [
+    {
+      "name": "Das, Suhotra",
+      "affiliation": "Department of Life Sciences, School of Biological and Forensic Sciences, Kristu Jayanti (Deemed to be University), Bengaluru, India"
+    },
+    {
+      "name": "Anand, Kushi",
+      "affiliation": "Department of Life Sciences, School of Biological and Forensic Sciences, Kristu Jayanti (Deemed to be University), Bengaluru, India"
+    }
+  ],
+  "description": "A curated structural benchmark of G-quadruplex-ligand complexes and a systematic assessment of docking and scoring against it: 206 instances from 123 PDB entries over 62 distinct quadruplexes, docked under eleven configurations of five programs. The repository holds the curated set, the preparation and docking drivers, the scored tables, the replicate passes and the input hash manifest. Every numeric claim in the manuscript is regenerated from the scored tables by scripts here, which fail rather than warn on a mismatch. Code is MIT licensed; the curated set and derived tables are CC BY 4.0.",
+  "keywords": [
+    "G-quadruplex",
+    "molecular docking",
+    "scoring functions",
+    "benchmark",
+    "nucleic acids",
+    "pose prediction",
+    "structural bioinformatics"
+  ],
+  "access_right": "open"
+}
