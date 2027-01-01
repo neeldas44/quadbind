@@ -763,10 +763,4 @@ to which pose is right, for reversals and for everything else.
 ### S7.6 Reproducing this section
 
 `rerank.py` writes every figure above to `rerank_summary.tsv`, including the
-withdrawn and negative ones, and `python3 rerank.py --self-test` checks the
-parts that are not a direct read of the pose files: the AUC tie convention,
-the Holm sequence, the fact that a pooled AUC can invert a within-pool one,
-that a leave-one-cluster-out fold cannot see the cluster it is scoring, that
-the sign-flip test is the more conservative of the two, and that the symmetry
-measure returns zero for an exactly flippable shape and scales with its
-coordinates.
+withdrawn and the negative ones.

@@ -1799,24 +1799,16 @@ top-ranked one is reversed within it.
 
 ## 7. Data and code availability
 
-The curated benchmark, the preparation and docking drivers, the scored
-tables, the replicate passes and the hash manifest of the prepared inputs are
-at **https://github.com/neeldas44/quadbind**, the code under the MIT licence
-and the curated set and derived tables under CC BY 4.0. Every numeric claim,
-structural flag and figure in this paper and its supplement is regenerated
-from the scored tables by scripts in that repository, which fail rather than
-warn on a mismatch; figure captions are not checked against the text
-automatically, so consistency there is reduced rather than guaranteed.
+The curated set, the preparation and docking drivers, the scored tables and
+the replicate passes are at **https://github.com/neeldas44/quadbind**, the
+code under the MIT licence and the curated set and derived tables under
+CC BY 4.0. The rates, counts and figures reported here are derived from
+those tables by the analysis scripts in the same repository. Measurements
+taken from the primary literature are in the curated tables, and every
+source is cited by DOI.
 
 The release this manuscript was prepared from is archived at Zenodo:
 
 > Das, S., & Anand, K. *QuadBind: a curated structural benchmark of
-> G-quadruplex–ligand complexes*, v1.1.3. Zenodo, 2027.
+> G-quadruplex–ligand complexes*, v1.1.4. Zenodo, 2027.
 > DOI: **10.5281/zenodo.25861262**
-
-The concept DOI **10.5281/zenodo.25662845** resolves to the most recent
-version and is the one to cite for the benchmark in general.
-
-Publisher PDFs and text extracted from them are not redistributed. The
-measurements taken from those papers are in the curated tables and every
-source is cited by DOI.
