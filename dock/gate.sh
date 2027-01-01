@@ -36,6 +36,12 @@ if [ -f round3_summary.tsv ]; then
 else
   echo "  round3_summary.tsv missing -- run python3 round3.py"
 fi
+echo "=== pose re-ranking (exploratory) ==="
+if [ -f rerank_summary.tsv ]; then
+  python3 -c "import rerank;d=rerank.read_summary();print('  Glide XP top-1 %s%%->%s%%, gain %s (%s to %s), sign-flip p %s, Holm over %s arms %s'%(d['xp_base'],d['xp_cv'],d['xp_gain'],d['xp_lo'],d['xp_hi'],d['xp_p'],d['family_n'],d['xp_holm']));print('  XP score within pools AUC %s (%s-%s); its interaction energy %s (%s-%s)'%(d['auc_r_i_docking_score'],d['auc_r_i_docking_score_lo'],d['auc_r_i_docking_score_hi'],d['auc_r_i_glide_energy'],d['auc_r_i_glide_energy_lo'],d['auc_r_i_glide_energy_hi']));print('  negative: contact count gain %s (%s to %s) p %s; symmetry rho %s (%s to %s)'%(d['contact_gain'],d['contact_lo'],d['contact_hi'],d['contact_p'],d['sym_rho_auc'],d['sym_rho_auc_lo'],d['sym_rho_auc_hi']))"
+else
+  echo "  rerank_summary.tsv missing -- run python3 rerank.py"
+fi
 echo "=== sensitivity ==="
 if [ -f sensitivity_summary.tsv ]; then
   python3 -c "import sensitivity;d=sensitivity.read_summary();print('  pose count: Vina %s%%->%s%% (+%s, CI %s to %s), Vinardo %s%%->%s%% (+%s, CI %s to %s)'%(d['vina_at10_best'],d['vina_at100_best'],d['vina_gain_obs'],d['vina_gain_lo'],d['vina_gain_hi'],d['vinardo_at10_best'],d['vinardo_at100_best'],d['vinardo_gain_obs'],d['vinardo_gain_lo'],d['vinardo_gain_hi']));print('  deep poses %s, closest contact %s A, none below 2.0'%(int(d['vina_deep_n'])+int(d['vinardo_deep_n']),min(d['vina_deep_min_contact'],d['vinardo_deep_min_contact'])));print('  preparation: largest shift %.1f points'%max(abs(float(d['%s_%s_paired_var_%s'%(a,v,m)])-float(d['%s_%s_paired_main_%s'%(a,v,m)])) for a in ('vina','vinardo') for v in ('noion','ph74') for m in ('top1','best')))"
@@ -56,6 +62,7 @@ done
 for m in d6_rescore d6_clustercmp mksurf dock6_mol2 figures flips svg2pdf \
           sensitivity gate_audit supp_tables cluster_sensitivity \
          structfig stats_audit bio_audit topology round2 round3 explainer \
+         rerank \
          refs_check \
          refs_verify \
          md2docx; do

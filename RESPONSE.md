@@ -533,3 +533,111 @@ even where `grep` reports no hit, which we verified by doing exactly that.
 
 The verification suite stands at **459 checks, 0 mismatched**, and the
 abstract at **249 words**.
+
+---
+
+## Response to the final verification round
+
+Eight verification steps were asked for before the manuscript is frozen, with
+the instruction not to redefine statistical families or invent mechanisms in
+order to reach significance. All eight are done. Two of them changed what the
+new material claims, and one removed a result entirely.
+
+### 1. The p-value, reconciled and documented
+
+The re-ranking gain was first tested by doubling the lower tail of the cluster
+bootstrap. That is not a test, and the reviewer was right to ask. It has been
+replaced by a cluster sign-flip permutation — under the null that re-ranking
+changes nothing, the sign of each cluster's paired difference is exchangeable
+— and the two disagree: Glide XP's gain moves from 0.032 to **0.066**, so it
+no longer reaches 0.05 even before correction. The old method is retained in
+`rerank_summary.tsv` beside the new one and §S7.3 tabulates both for all five
+arms, because one row makes the point better than any argument: for Glide SP
+the doubled tail assigns a p-value of **0.000** to a *loss* of 1.7 points,
+whose permutation p is **1.000**. Doubling an empty tail gives nothing.
+
+### 2. Reversal enrichment, with cluster dependence
+
+Done, and it overturns what we previously said. The earlier table compared the
+reversal rate of a group's chosen pose against a cell that was structurally
+forced: a rescued instance's new pose and a broken instance's displaced pose
+are *correct* by definition, and a correct pose is not a reversal, so "0% to
+43%" was an artefact of the comparison and not an effect. Only the wrong pose
+of each pair is free. Tested against each instance's own pool reversal rate
+with whole clusters resampled — the same construction §3.8 already uses — the
+counts are 5 of 16 rescued (p = **0.648**) and 3 of 7 broken (p = **0.444**)
+against a pool-wide rate of 33.7%. There is no enrichment. §S7.5 now says so,
+and the three individual cases are reported as case studies rather than as a
+mechanism.
+
+### 3. The 139-instance subset
+
+Done. On the instances shared by the common universe and the chemical subset
+the direction and magnitude persist at **+5.0** points with the interval
+widening to **−0.8 to +11.8** (p = **0.169**), and all 43 folds select the
+same term. Reported in §3.11 with the interval, not only the point estimate.
+
+### 4. Within-pool versus pooled AUC
+
+Verified and documented in §2.6 and tabulated in §S7.1. Every AUC in the paper
+is within-pool. The contrast justifies the choice rather than merely stating
+it: pooled across instances, Glide XP's docking score reaches **0.630**, where
+within pools it is **0.496**. The pooled figure is reading off which complexes
+score favourably at all, and the Coulomb term inverts between the two. Nothing
+in the paper uses a pooled AUC.
+
+### 5. Cluster-level influence
+
+Reported in §3.11. Sixteen of 52 clusters change at all, twelve gaining and
+four losing; dropping any single cluster and recomputing leaves the gain
+between **+3.8** and **+5.7** points, and in none of the 52 drops does it
+reach zero. The gain is therefore not the work of one structure, which is the
+one respect in which it is robust.
+
+### 6. Uncertainty on the symmetry associations
+
+Done, and it changes the wording. The symmetry measure's association with the
+term's ability to reject a reversal is ρ = **−0.055** with a cluster bootstrap
+interval of **−0.526 to +0.405**, and with the energy margin ρ = **+0.033**
+(**−0.409 to +0.435**). Those intervals admit associations of either sign and
+moderate size. §S7.5 accordingly says this is a failure to resolve any effect
+at this size rather than evidence that symmetry is irrelevant — a weaker claim
+than the one a p-value alone would have invited.
+
+### 7. Scripts and negative results archived
+
+`rerank.py` is in the repository, runs under the verification gate, and writes
+every figure it produces to `rerank_summary.tsv` — the negative contact-count
+result, the failed symmetry association and the withdrawn circular result
+included. Its self-test checks the parts that are not a direct read of the
+pose files, among them that a leave-one-cluster-out fold cannot see the
+cluster it is scoring and that the sign-flip test is the more conservative of
+the two. §S7.6 says how to reproduce the section.
+
+### A result withdrawn
+
+Not on the list, but it belongs in this letter. While testing whether the
+interaction energy was merely counting buried atoms, a contact count appeared
+to outperform every stored term at AUC 0.818, with a gain of 10.9 points. The
+receptor file it counted against, `prep_work/<PDB>/<PDB>_in.mae`, is the
+prepared **complex**: the deposited ligand is still in it for 179 of the 184
+Glide XP instances, so poses were being scored by their overlap with the
+answer. Recounted against a ligand-free receptor the same quantity gives AUC
+**0.589** and **+2.7** points (**−1.1 to +6.2**, p = **0.277**), confirmed by
+a second, independent way of excluding the ligand. The withdrawn figures are
+recorded in §S7.4 rather than deleted, because nothing in the file's name
+reveals what it contains.
+
+### 8. Frozen
+
+No further mechanisms have been pursued. The statistical family is the five
+arms where a term could be chosen, which is a property of what the arms store
+and not a choice made after seeing the result — and it does not rescue
+significance in any case, Holm putting Glide XP's p at **0.331**. The one
+claim the section makes without qualification is the one pre-specified test in
+it: Glide XP's own docking score separates correct from incorrect poses within
+a pool at an AUC of **0.496** (**0.405 to 0.594**).
+
+The verification suite stands at **523 checks**, with the two outstanding
+mismatches being the archive-freshness guard, which fires until a release is
+cut from the revised manuscript, and the corresponding author's email.

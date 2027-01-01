@@ -452,6 +452,31 @@ not change under it — three of ten arms separable from the leader at top-1 and
 eight of ten at best-of-10, by either test — but two individual claims do, and
 they are reported as not established rather than as findings.
 
+**Pose re-ranking (§3.11).** A term's discrimination is measured *within* a
+pool and never across pools: its AUC is the chance that a correct pose of one
+instance is ranked ahead of an incorrect pose of the same instance, ties
+counting a half, averaged over the pools that hold both. Throwing every pose
+of every instance into one ranking measures something else and measures it
+misleadingly — Glide XP's docking score reaches 0.630 that way against 0.496
+within pools, because complexes differ in how favourably they score at all
+and a pooled ranking is driven by that offset rather than by which pose is
+right (§S7.1). Terms are chosen inside a leave-one-cluster-out fold on the
+training clusters alone, so that a term picked after seeing the answer cannot
+flatter the gain it produces; candidates are restricted to quantities the
+program computed about the pose, which excludes a pose's own rank and its
+internal conformer index.
+
+Gains are tested by a cluster sign-flip permutation — under the null that
+re-ranking changes nothing, the sign of each cluster's paired difference is
+exchangeable — and not by doubling the tail of the cluster bootstrap, which
+an earlier version of this analysis did. The two disagree, and the bootstrap
+is the more permissive: for Glide XP the doubled tail gives 0.032 where the
+permutation gives **0.066**, and for Glide SP it gives 0.000 for a loss of
+1.7 points whose permutation p is **1.000**. A bootstrap describes where the
+estimate would fall on resampled data, not how often a null would produce
+something this large, and that SP value is what the confusion looks like once
+the whole resampled distribution lies on one side of zero. Both are kept in
+`rerank_summary.tsv`; only the permutation value is reported (§S7.3).
 **Multiplicity.** Holm–Bonferroni across the family of arm comparisons is
 reported alongside the raw p-value wherever a claim rests on a single test.
 It is not applied to the headline rates, which are descriptive.
@@ -476,12 +501,15 @@ ranking failures, 20 000 times, which is what stops a complex docked by several
 arms from counting as several independent observations; the pooled binomial
 that ignores this is reported alongside, and rejected, in §3.8.
 
-Forty-two p-values appear in the body. They are of three kinds — exact
+Forty-seven p-values appear in the body, and §3.11's table reports five
+more as bare column entries, one for each arm where a term could be chosen;
+the Holm-adjusted value given beside Glide XP's is an adjustment of one of
+those five and not a further comparison. They are of three kinds — exact
 binomial tests on discordant pairs, permutation tests, and the cluster
 bootstraps described above — and they are reported without multiplicity
 correction except where a Holm-adjusted value is given beside them. The
 Abstract repeats three and one figure caption one more; those repeats are not
-further comparisons and are not counted. One of the forty-two, the pooled
+further comparisons and are not counted. One of the forty-seven, the pooled
 binomial in §3.8, is reported only in order to be set aside as invalid. P-values near 0.05 are treated as describing the data rather than
 establishing a difference, and one such comparison is reported as not a
 difference in §3.5.
@@ -1230,6 +1258,99 @@ unanswered instance as a failure over all 206 gives **11.2** (**2.0 to
 twenty points for some arms, which §4 treats as an association and not a
 cause. The full treatment, with all three tables, is §S2.
 
+### 3.11 Whether the discarded accuracy is recoverable: an exploratory re-ranking
+
+§3.2 finds more accuracy lost to final ranking than to any available change of
+program, and §3.8 identifies what one recurrent mis-ranked pose is. This
+section asks the follow-up those two invite — whether anything a program
+already computes would rank its own poses better than the score it ranks by —
+and reports the answer as exploratory throughout. The gain below does not
+survive correction across the arms tested, and two mechanisms proposed for it
+were tested and did not hold.
+
+Every program writes quantities alongside each pose, and the Terms column
+below counts those that vary between poses of the same instance and are
+quantities the program computed about the pose rather than bookkeeping: a
+pose's rank and its internal conformer index are both stored and neither is
+a scoring term. For each arm we asked whether any of them separates correct from
+incorrect poses *within a pool* — the ten poses of a single instance — and
+then re-ranked by whichever separates best. Choosing the term and measuring
+the benefit on the same data would inflate the benefit, so the term is chosen
+inside a leave-one-cluster-out fold, on the training clusters alone, and
+applied to a held-out quadruplex those folds never saw. An arm storing one
+per-pose quantity has nothing to choose between and returns zero by
+construction; such arms are listed but are not tests of anything. The two
+DOCK 6 arms rescore poses rather than generating their own and have no pools
+here at all.
+
+| Arm | Instances | Clusters | Terms | Top-1 as ranked | Re-ranked | Gain | 95% CI | p |
+|---|---|---|---|---|---|---|---|---|
+| Glide SP | 178 | 52 | 14 | 20.8% | 19.1% | −1.7 | −5.3 to +0.0 | 1.000 |
+| Glide SP, `NUCLEIC_ACID_MODE` | 178 | 52 | 14 | 20.2% | 19.1% | −1.1 | −5.2 to +2.6 | 0.771 |
+| **Glide XP** | **184** | **52** | **11** | **16.8%** | **21.7%** | **+4.9** | **+0.6 to +9.8** | **0.066** |
+| Glide XP, `NUCLEIC_ACID_MODE` | 184 | 52 | 11 | 19.0% | 17.4% | −1.6 | −5.9 to +2.4 | 0.613 |
+| RxDock | 206 | 62 | 16 | 15.5% | 17.5% | +1.9 | −3.7 to +7.3 | 0.603 |
+| Vina | 200 | 61 | 1 | 11.5% | 11.5% | +0.0 | — | — |
+| Vinardo | 200 | 61 | 1 | 14.0% | 14.0% | +0.0 | — | — |
+| Vina, tight box | 200 | 61 | 1 | 9.0% | 9.0% | +0.0 | — | — |
+| Vinardo, tight box | 200 | 61 | 1 | 10.0% | 10.0% | +0.0 | — | — |
+
+One arm behaves differently from the others. Glide XP's top-1 recovery rises
+from 16.8% to 21.7%, a gain of **4.9** points (**0.6 to 9.8**), and all 52 of
+its folds independently selected the same quantity — `r_i_glide_energy`, the
+interaction energy XP computes on the way to its score. Nothing comparable
+appears elsewhere: Glide SP's folds choose SP's own docking score in 51 of 52
+and re-ranking costs 1.7 points, and RxDock gains 1.9 points on an interval
+that crosses zero. Five arms admit a choice of term, and Holm correction
+across those five puts XP's p at **0.331**. On that evidence the gain is a
+direction, not a result.
+
+What rests on less is the behaviour of XP's own score. Within a pool,
+`r_i_docking_score` separates correct from incorrect poses at an AUC of
+**0.496** (**0.405 to 0.594**) — chance, and the only term in this analysis
+specified before any data were seen, because it is the term Glide ranks by.
+The interaction energy reaches **0.656** (**0.568 to 0.756**) and its van der
+Waals component **0.625** (**0.544 to 0.720**), while the Coulomb component
+does not clear chance at **0.557** (**0.446 to 0.670**). On this benchmark
+XP's composite score carries less pose-discrimination signal than a component
+it is assembled from. That statement needs no multiplicity allowance: it is
+one pre-specified term against one interval.
+
+The gain is stable where it can be checked and weak where it is tested.
+Dropping any single quadruplex cluster and recomputing leaves it between
+**+3.8** and **+5.7** points, never at or below zero in 52 drops; 16 of 52
+clusters change at all, 12 gaining and 4 losing. On the 139 instances shared
+by the common universe and the chemical subset the direction and size persist
+at **+5.0** points (**−0.8 to +11.8**, p = 0.169) with the same term chosen
+in all 43 folds, the interval widening as the set shrinks. The gain also
+shrinks as more poses are allowed — 4.9 points at top-1, 3.2 at top-3 and 1.1
+at top-5 against a best-of-10 ceiling of 33.7% — which is what a ranking
+effect looks like and not a sampling one: re-ordering a pool cannot add a
+pose to it.
+
+Two explanations were tested and neither survived. The first was that the
+benefit is burial, the interaction energy standing in for how much of the
+ligand is buried against the nucleic acid. Counting heavy-atom contacts
+within 4 Å of a ligand-free receptor gives an AUC of **0.589** and a gain of
+**+2.7** points (**−1.1 to +6.2**, p = 0.277) — poorer than the energy term
+it would be proxying, so the energy is carrying something a contact count
+does not. The second was that the errors the rule makes are reversals of the
+kind §3.8 describes, concentrated in ligands whose shape makes a reversal
+hard to distinguish. Three of the four losing clusters lose to a reversal,
+and conspicuously: in each, the pose Glide had ranked first lay within
+**1.27** Å of the deposited one, and the pose that displaced it lay
+**5.66 to 7.98** Å away at a projection correlation no higher than
+**−0.87**. But
+against each instance's own pool reversal rate, and resampling clusters,
+neither group is enriched for them (5 of 16 rescued, p = 0.648; 3 of 7
+broken, p = 0.444), and a pseudo-two-fold symmetry measure on the ligands
+shows no association in either direction with the term's ability to reject a
+reversal (ρ = **−0.055**, **−0.526 to +0.405**, 25 pools). We report those as
+failed explanations rather than omitting them, since the next person to look
+at this would otherwise test them again. §S7.2 gives every term with its interval, §S7.4 the withdrawn
+contact result, §S7.5 both failed mechanisms and §S7.6 how to
+reproduce the section.
+
 ## 4. Discussion
 
 ### The 2021 conclusion is confirmed in its stronger half
@@ -1318,9 +1439,17 @@ excludes the correct pose, the functions show **no established preference**
 for the reversed orientation, which is the right way round for the argument:
 this is not a function being misled toward the wrong orientation. A function
 that did not register the difference would lose about half the pairs it is
-offered, which is sufficient for everything seen here — but we have not
-measured the two orientations' scores against each other, so indifference
-remains a hypothesis that fits rather than a result. That is a more
+offered, which is sufficient for everything seen here. §3.11 now measures
+that for one arm rather than inferring it: within a pool, Glide XP's docking
+score puts a correct pose ahead of an incorrect one on **49.6%** of the pairs
+it is offered (**40.5 to 59.4**), which is indifference and not
+misdirection, while the interaction energy that same score is built from
+manages **65.6%**. Against the best reversed rival in particular the correct
+pose leads by a median of **0.75** kcal/mol where the pool spans **5.4**, and
+the best non-reversed rival sits closer still at **0.30**, so the
+indifference is general rather than peculiar to the reversed orientation (14
+pools, p = 0.542). For the arms whose files store no comparable component
+it remains a hypothesis that fits rather than a result. That is a more
 tractable deficiency than general inaccuracy. A ligand stacked on a terminal
 tetrad presents a similar face either way round, and what separates the two
 orientations is where its substituents fall against the grooves and loops —
@@ -1328,7 +1457,15 @@ directional information a function built for a buried protein pocket has
 little reason to weight heavily. It also means some of the accuracy §3.2 shows
 being discarded is recoverable without any improvement in sampling, because
 the correct pose is already in the pool and only the choice between it and its
-reverse is being made badly.
+reverse is being made badly. §3.11 puts an exploratory figure on how much:
+re-ranking XP's pools by that interaction energy recovers **4.9** of the 16.9
+points between its top-1 rate and its own best-of-10 ceiling, about a third
+of them. That figure is a direction and not an established quantity — it
+does not survive correction across the five arms where a term could be
+chosen — and we would not have a reader treat the energy term as a better
+scoring function on the strength of it. What it does establish is that the
+deficit §3.2 measures is partly a ranking deficit that the programs'
+own stored quantities already see.
 
 ### The difficulty belongs to the complexes
 
@@ -1595,6 +1732,18 @@ may in some cases be compatible with the experimental restraints.
 
 ---
 
+**What the re-ranking result is and is not.** §3.11 is exploratory from end to
+end. Its gain does not survive Holm correction across the five arms where a
+term could be chosen, 16 of 52 clusters change at all under it, and it was
+found by examining the stored per-pose fields of nine arms rather than by
+testing a prediction made in advance. Two mechanisms for it were tested and
+neither held, so this paper offers no account of why an interaction energy
+discriminates where the score built from it does not. Nothing here licenses
+substituting a component for a docking score in practice. What it does
+support is the narrower habit of checking, on a new target class, whether a
+program's composite score is the best of the quantities that program already
+computes — and of measuring that within each pool rather than across them.
+
 ## 6. References
 
 Allen, W. J., Balius, T. E., Mukherjee, S., Brozell, S. R., Moustakas, D. T.,
@@ -1774,7 +1923,10 @@ The curated set, the preparation and docking drivers, the scored tables, the
 replicate passes and the input hash manifest are public at
 **https://github.com/neeldas44/quadbind**. Every numeric claim in the results,
 every structural flag and every figure is regenerated from the scored tables
-by scripts in that repository, which fail rather than warn on a mismatch.
+by scripts in that repository, which fail rather than warn on a mismatch. The
+exploratory re-ranking of §3.11 and §S7 is `rerank.py`, which writes every
+figure it produces — the negative results and the withdrawn one included — to
+`rerank_summary.tsv`, and the per-pose RMSDs it reads are `pose_rmsd_all.tsv`.
 
 Code is MIT licensed, the curated set and derived tables CC BY 4.0. The release
 used for this manuscript is archived at Zenodo:

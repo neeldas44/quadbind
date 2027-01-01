@@ -624,3 +624,149 @@ points.
 | smina Vina, Glide's box | 5.6–12.9 | 5.8–12.6 | 19.3–36.6 | 19.5–36.8 |
 
 <!-- end supp_tables -->
+
+## S7. Pose re-ranking: every arm, every term, and what failed
+
+Supporting §3.11. Everything in this section is exploratory. The one claim
+that does not need that qualification is the first row of Table S8 — Glide
+XP's own docking score, the only term specified before any data were seen.
+
+### S7.1 Why the AUC is computed within pools
+
+A pool is the set of poses one arm produced for one instance. A term's AUC is
+the chance it ranks a correct pose of that instance ahead of an incorrect
+pose of the same instance, ties a half, averaged over the 49 Glide XP pools
+holding both. Ranking every pose of every instance together instead answers a
+different question, because complexes differ in how favourably they score at
+all, and the difference is not small:
+
+| Term | AUC within pools | AUC pooled across instances |
+|---|---|---|
+| `r_i_docking_score` | 0.496 | 0.630 |
+| `r_i_glide_energy` | 0.656 | 0.600 |
+| `r_i_glide_evdw` | 0.625 | 0.661 |
+| `r_i_glide_ecoul` | 0.557 | 0.404 |
+| `r_i_glide_emodel` | 0.602 | 0.612 |
+
+Pooled, XP's docking score looks informative at 0.630; within pools it is at
+chance. The pooled figure is picking up that tightly scoring complexes are
+also the ones whose poses are more often correct, which is a statement about
+the benchmark's composition and not about ranking. The Coulomb term inverts
+between the two. Only the first column is used anywhere in this paper.
+
+### S7.2 Every term, with cluster bootstrap intervals
+
+Table S8. Glide XP, the 49 pools holding both a correct and an incorrect
+pose; intervals resample whole clusters 5 000 times.
+
+| Term | What it is | AUC | 95% CI | Excludes 0.5 |
+|---|---|---|---|---|
+| `r_i_docking_score` | the score XP ranks by | 0.496 | 0.405–0.594 | no |
+| `r_i_glide_energy` | Coulomb plus van der Waals | 0.656 | 0.568–0.756 | yes |
+| `r_i_glide_evdw` | van der Waals alone | 0.625 | 0.544–0.720 | yes |
+| `r_i_glide_ecoul` | Coulomb alone | 0.557 | 0.446–0.670 | no |
+| `r_i_glide_emodel` | the model energy used to pick between conformers | 0.602 | 0.515–0.704 | yes |
+
+`r_i_glide_energy` is exactly `ecoul` plus `evdw`. The discrimination sits in
+the van der Waals part; the Coulomb part alone does not clear chance, and a
+ligand-efficiency field returns the docking score's value exactly, because it
+is that score divided by a quantity that is constant within a pool and so
+ranks the poses identically — a consistency check on the machinery rather than a result.
+
+### S7.3 The two p-values, and why only one is reported
+
+An earlier version of this analysis doubled the lower tail of the cluster
+bootstrap and reported that as a p-value. It is not one. A bootstrap
+describes where the estimate would fall were the data resampled; a p-value is
+how often a null hypothesis would produce something at least this extreme.
+Substituting one for the other is anti-conservative here, and for one arm it
+is nonsensical:
+
+| Arm | Gain | Doubled bootstrap tail | Cluster sign-flip permutation |
+|---|---|---|---|
+| Glide SP | −1.7 | 0.000 | 1.000 |
+| Glide SP + NA | −1.1 | 0.465 | 0.771 |
+| Glide XP | +4.9 | 0.032 | 0.066 |
+| Glide XP + NA | −1.6 | 0.351 | 0.613 |
+| RxDock | +1.9 | 0.545 | 0.603 |
+
+The Glide SP row is the warning: a loss of 1.7 points is assigned a p-value of
+zero, because every resampled replicate fell on one side of zero and doubling
+an empty tail gives nothing. The permutation test flips the sign of each
+cluster's paired difference under the null that re-ranking changes nothing,
+which is a test of that null; it costs the assumption that the difference is
+symmetric about zero under the null, which is weaker than assuming its shape.
+Only the permutation column is reported in the body. Both are kept in
+`rerank_summary.tsv` as `*_p` and `*_p_doubled_boot`.
+
+### S7.4 A withdrawn result
+
+Contacts were first counted against `prep_work/<PDB>/<PDB>_in.mae`, which the
+file name suggests is the docking input. It is the prepared **complex**: the
+deposited ligand is still present in it for 179 of the 184 Glide XP
+instances. A pose lying where the real ligand lies therefore collected
+contacts with the answer, and the counting gave an AUC of 0.818 and a gain of
+10.9 points — both circular, and both withdrawn. Recounted against
+`prep/rec/<PDB>.pdb`, which holds no ligand, the same quantity gives an AUC
+of **0.589** and a gain of **+2.7** points (**−1.1 to +6.2**, p = 0.277); a
+count restricted by residue name to chain nucleotides in the contaminated
+file, an independent way of removing the ligand, gives 0.601 and the same
++2.7. The withdrawn figures are recorded here because the contamination is
+invisible from the file name and the next person to reach for that file will
+reach for the same one.
+
+The corrected result is also the answer to whether the interaction energy is
+merely counting buried atoms. It is not: a contact count discriminates less
+well than the energy term it would be standing in for, and worse than the van
+der Waals component alone.
+
+### S7.5 Two mechanisms that did not hold
+
+**Reversals.** Three of the four clusters that lose ground under re-ranking
+lose it to a reversal of the kind §3.8 describes, and the individual cases are
+striking. In all three — `8FI7_747_A106`, `8TWH_LG1_H103` and
+`9DQE_KPT_X102` — the pose Glide ranked first lay within **1.27** Å of the
+deposited one, and the pose that replaced it lay **5.66 to 7.98** Å away at a
+projection correlation no higher than **−0.87**. They do not amount to an
+enrichment. Only the *wrong* pose of each pair is
+free to be a reversal: a rescued instance's new pose and a broken instance's
+displaced pose are correct by definition, and a correct pose is not a
+reversal, so a comparison between those cells and the free ones would
+manufacture an effect from nothing. Tested against each instance's own pool
+reversal rate and resampling clusters, 5 of 16 rescued instances had a
+reversal displaced (p = 0.648) and 3 of 7 broken instances gained one
+(p = 0.444), against a pool-wide reversal rate of 33.7%.
+
+**Ligand symmetry.** If a ligand's reversal is hard to distinguish because
+the ligand is nearly symmetric end to end, the term's discrimination should
+degrade with symmetry. A pseudo-two-fold measure — the smallest RMSD between
+a ligand and its own 180° image about an axis across its long axis, atoms
+paired by a linear assignment that forbids pairing unlike elements — gives a
+median of 1.60 Å over 184 ligands, 0.41 after dividing by the radius of
+gyration. Its association with the term's ability to reject a reversal is
+ρ = **−0.055** (**−0.526 to +0.405**, 25 pools) and with the energy margin
+between the correct pose and its best reversed rival ρ = **+0.033**
+(**−0.409 to +0.435**). Both intervals are wide enough to contain
+associations of either sign and moderate size, so these are not demonstrations
+that symmetry is irrelevant — they are a failure to resolve any effect at this
+size, which is a different and weaker statement. The least symmetric ligand in
+the broken set is the one with the largest displacement.
+
+What the data do show is that the degeneracy is general rather than
+reversal-specific. In the 14 pools holding a correct pose, a reversed
+incorrect pose and a non-reversed incorrect one, the correct pose leads its
+best reversed rival by a median of **0.75** kcal/mol and its best non-reversed
+rival by **0.30**, where the pool's energies span a median of **5.4**
+(p = 0.542 between the two). XP's energy surface is close to flat with respect
+to which pose is right, for reversals and for everything else.
+
+### S7.6 Reproducing this section
+
+`rerank.py` writes every figure above to `rerank_summary.tsv`, including the
+withdrawn and negative ones, and `python3 rerank.py --self-test` checks the
+parts that are not a direct read of the pose files: the AUC tie convention,
+the Holm sequence, the fact that a pooled AUC can invert a within-pool one,
+that a leave-one-cluster-out fold cannot see the cluster it is scoring, that
+the sign-flip test is the more conservative of the two, and that the symmetry
+measure returns zero for an exactly flippable shape and scales with its
+coordinates.

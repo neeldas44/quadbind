@@ -23,6 +23,7 @@ import flips
 import round2
 import round3
 import sensitivity
+import rerank
 import supp_tables
 
 DOC = "RESULTS.md"
@@ -59,7 +60,10 @@ NUMWORD = {20: "Twenty", 21: "Twenty-one", 22: "Twenty-two",
            32: "Thirty-two", 33: "Thirty-three", 34: "Thirty-four",
            35: "Thirty-five", 36: "Thirty-six", 37: "Thirty-seven",
            38: "Thirty-eight", 39: "Thirty-nine", 40: "Forty",
-           41: "Forty-one", 42: "Forty-two", 43: "Forty-three"}
+           41: "Forty-one", 42: "Forty-two", 43: "Forty-three",
+           44: "Forty-four", 45: "Forty-five", 46: "Forty-six",
+           47: "Forty-seven", 48: "Forty-eight", 49: "Forty-nine",
+           50: "Fifty"}
 TABLE = "pose_rmsd.tsv"
 PASSES = ["replicates/pose_rmsd.rep1.tsv", "replicates/pose_rmsd.rep2.tsv",
           "replicates/pose_rmsd.rep3.tsv"]
@@ -1445,7 +1449,8 @@ def run(c):
            % _nhard)
     c.flow("3.3 hard-set count matches the listing",
            "**%d of 206 instances (%.1f%%) are not" % (_nhard, 100.0 * _nhard / 206))
-    _listed = sum(1 for ln in _supp.split("\n")
+    _s4 = section(_supp, "## S4.") or ""
+    _listed = sum(1 for ln in _s4.split("\n")
                   if ln.startswith("| `") and ln.count("|") == 6)
     if _listed == _nhard:
         c.ok += 1
@@ -2179,6 +2184,177 @@ def run(c):
             c.bad.append("the author block names no corresponding author")
         else:
             c.ok += 1
+
+    # ---------------------------------------------------------- 3.11 / S7
+    # The exploratory re-ranking. Every figure is built from
+    # rerank_summary.tsv here rather than compared loosely, because an
+    # exploratory section is exactly where a stale number survives longest:
+    # nothing else in the paper depends on it, so nothing else breaks.
+    _rr = rerank.read_summary()
+    _u = lambda x: str(x).replace("-", "\u2212")   # the manuscript's minus sign
+
+    _rows = [("sp", "Glide SP", False), ("sp_na", "Glide SP, `NUCLEIC_ACID_MODE`", False),
+             ("xp", "**Glide XP**", True),
+             ("xp_na", "Glide XP, `NUCLEIC_ACID_MODE`", False),
+             ("default", "RxDock", False)]
+    for _arm, _label, _bold in _rows:
+        _b = "**" if _bold else ""
+        c.text("3.11 %s row" % _arm,
+               "| {0}{1}{0} | {0}{2}{0} | {0}{3}{0} | {0}{4}%{0} | {0}{5}%{0} |"
+               " {0}{6}{0} | {0}{7} to {8}{0} | {0}{9}{0} |".format(
+                   _b, _rr["%s_pools" % _arm], _rr["%s_clusters" % _arm],
+                   _rr["%s_candidates" % _arm],
+                   _rr["%s_base" % _arm], _rr["%s_cv" % _arm],
+                   _u(_rr["%s_gain" % _arm]), _u(_rr["%s_lo" % _arm]),
+                   _u(_rr["%s_hi" % _arm]), "%.3f" % float(_rr["%s_p" % _arm])))
+    for _arm, _label in (("vina", "Vina"), ("vinardo", "Vinardo"),
+                         ("vina_tight", "Vina, tight box"),
+                         ("vinardo_tight", "Vinardo, tight box")):
+        c.text("3.11 %s row" % _arm,
+               "| %s | %s%% | %s%% | +0.0 |"
+               % (_rr["%s_candidates" % _arm], _rr["%s_base" % _arm],
+                  _rr["%s_cv" % _arm]))
+
+    c.flow("3.11 headline gain",
+           "from %s%% to %s%%, a gain of **%s** points (**%s to %s**)"
+           % (_rr["xp_base"], _rr["xp_cv"], _rr["xp_gain"].lstrip("+"),
+              _rr["xp_lo"].lstrip("+"), _rr["xp_hi"].lstrip("+")))
+    c.flow("3.11 folds agreeing",
+           "all %s of its folds independently selected the same quantity"
+           % _rr["xp_term_folds"].split("/")[0])
+    c.flow("3.11 holm", "puts XP's p at **%s**" % _rr["xp_holm"])
+    c.flow("3.11 family size",
+           "**%s** arms admit a choice of term".replace("**", "")
+           % _rr["family_n"] if False else
+           "Five arms admit a choice of term")
+    if int(_rr["family_n"]) != 5:
+        c.bad.append("3.11 says five arms admit a choice of term; the data say %s"
+                     % _rr["family_n"])
+    else:
+        c.ok += 1
+    for _t, _name in (("r_i_docking_score", "docking score"),
+                      ("r_i_glide_energy", "energy"),
+                      ("r_i_glide_evdw", "evdw"),
+                      ("r_i_glide_ecoul", "ecoul")):
+        c.flow("3.11 AUC %s" % _name,
+               "**%s** (**%s to %s**)"
+               % (_rr["auc_%s" % _t], _rr["auc_%s_lo" % _t], _rr["auc_%s_hi" % _t]))
+    c.flow("3.11 jackknife",
+           "between\n**%s** and **%s** points, never at or below zero in %s drops"
+           % (_rr["xp_jackknife_lo"], _rr["xp_jackknife_hi"], _rr["xp_clusters"]))
+    c.flow("3.11 clusters changing",
+           "%s of %s\nclusters change at all, %s gaining and %s losing"
+           % (_rr["xp_clusters_changed"], _rr["xp_clusters"],
+              _rr["xp_clusters_gained"], _rr["xp_clusters_lost"]))
+    c.flow("3.11 the 139",
+           "at **%s** points (**%s to +%s**, p = %.3f) with the same term chosen\n"
+           "in all %s folds"
+           % (_rr["xp139_gain"], _u(_rr["xp139_lo"]),
+              _rr["xp139_hi"].lstrip("+"), float(_rr["xp139_p"]),
+              _rr["xp139_term_folds"].split("/")[0]))
+    c.flow("3.11 top-k shrinkage",
+           "%s points at top-1, %s at top-3 and %s\nat top-5 against a best-of-10 ceiling of %s%%"
+           % (("%.1f" % (float(_rr["xp_top1_cv"]) - float(_rr["xp_top1_base"]))),
+              ("%.1f" % (float(_rr["xp_top3_cv"]) - float(_rr["xp_top3_base"]))),
+              ("%.1f" % (float(_rr["xp_top5_cv"]) - float(_rr["xp_top5_base"]))),
+              _rr["xp_ceiling"]))
+    c.flow("3.11 contact count",
+           "an AUC of **%s** and a gain of\n**%s** points (**%s to %s**, p = %.3f)"
+           % (_rr["contact_auc"], _rr["contact_gain"], _u(_rr["contact_lo"]),
+              _rr["contact_hi"], float(_rr["contact_p"])))
+    c.flow("3.11 reversal counts",
+           "(%s of %s rescued, p = %.3f; %s of %s\nbroken, p = %.3f)"
+           % (_rr["rev_rescued_flips"], _rr["rev_rescued_n"],
+              float(_rr["rev_rescued_p"]), _rr["rev_broken_flips"],
+              _rr["rev_broken_n"], float(_rr["rev_broken_p"])))
+    c.flow("3.11 symmetry rho",
+           "(\u03c1 = **%s**, **%s to %s**, %s pools)"
+           % (_u(_rr["sym_rho_auc"]), _u(_rr["sym_rho_auc_lo"]),
+              _rr["sym_rho_auc_hi"], _rr["sym_rho_n"]))
+    c.flow("3.11 broken displacement",
+           "within\n**%s** \u00c5 of the deposited one, and the pose that displaced it lay\n"
+           "**%s to %s** \u00c5 away at a projection correlation no higher than\n**%s**"
+           % (_rr["rev_broken_kept_rmsd_hi"], _rr["rev_broken_new_rmsd_lo"],
+              _rr["rev_broken_new_rmsd_hi"], _u(_rr["rev_broken_new_corr_hi"])))
+
+    # 2.6: the pooled-versus-within-pool contrast and the two p-values
+    c.flow("2.6 pooled AUC contrast",
+           "reaches %s that way against %s\nwithin pools"
+           % (_rr["auc_pooled_r_i_docking_score"], _rr["auc_r_i_docking_score"]))
+    c.flow("2.6 the two p-values",
+           "the doubled tail gives %.3f where the\npermutation gives **%s**"
+           % (float(_rr["xp_p_doubled_boot"]), "%.3f" % float(_rr["xp_p"])))
+    c.flow("2.6 the SP absurdity",
+           "it gives %.3f for a loss of\n%s points whose permutation p is **%s**"
+           % (float(_rr["sp_p_doubled_boot"]), _rr["sp_gain"].lstrip("-+"),
+              "%.3f" % float(_rr["sp_p"])))
+
+    # Discussion: the same AUCs restated as percentages of pairs won
+    c.flow("4 pairs won by XP's score",
+           "on **%.1f%%** of the pairs\nit is offered (**%.1f to %.1f**)"
+           % (100 * float(_rr["auc_r_i_docking_score"]),
+              100 * float(_rr["auc_r_i_docking_score_lo"]),
+              100 * float(_rr["auc_r_i_docking_score_hi"])))
+    c.flow("4 pairs won by the energy",
+           "manages **%.1f%%**" % (100 * float(_rr["auc_r_i_glide_energy"])))
+    c.flow("4 degeneracy margins",
+           "by a median of **%s** kcal/mol where the pool spans **%s**, and\n"
+           "the best non-reversed rival sits closer still at **%s**"
+           % (_rr["degen_margin_reversed"].lstrip("+"), _rr["degen_spread"],
+              _rr["degen_margin_other"].lstrip("+")))
+    c.flow("4 degeneracy test",
+           "(%s\npools, p = %.3f)" % (_rr["degen_n"], float(_rr["degen_p"])))
+    c.flow("4 recovered headroom",
+           "recovers **%s** of the %.1f\npoints between its top-1 rate and its own best-of-10 ceiling"
+           % (_rr["xp_gain"].lstrip("+"),
+              float(_rr["xp_ceiling"]) - float(_rr["xp_top1_base"])))
+
+    # S7 lives in the supplement, so it is checked against that file
+    _s7 = io.open(SUPP, encoding="utf-8").read()
+    _s7 = re.sub(r"\s+", " ", _s7)
+    for _t in ("r_i_docking_score", "r_i_glide_energy", "r_i_glide_evdw",
+               "r_i_glide_ecoul", "r_i_glide_emodel"):
+        _need = "| `%s` | %s | %s |" % (_t, _rr["auc_%s" % _t],
+                                        _rr["auc_pooled_%s" % _t])
+        if _need in _s7:
+            c.ok += 1
+        else:
+            c.bad.append("S7.1 has no row %r" % _need)
+        _need2 = "| %s | %s\u2013%s |" % (
+            _rr["auc_%s" % _t], _rr["auc_%s_lo" % _t], _rr["auc_%s_hi" % _t])
+        if _need2 in _s7:
+            c.ok += 1
+        else:
+            c.bad.append("S7.2 has no interval %r for %s" % (_need2, _t))
+    for _arm, _label in (("sp", "Glide SP"), ("sp_na", "Glide SP + NA"),
+                         ("xp", "Glide XP"), ("xp_na", "Glide XP + NA"),
+                         ("default", "RxDock")):
+        _need = "| %s | %s | %.3f | %.3f |" % (
+            _label, _u(_rr["%s_gain" % _arm]),
+            float(_rr["%s_p_doubled_boot" % _arm]), float(_rr["%s_p" % _arm]))
+        if _need in _s7:
+            c.ok += 1
+        else:
+            c.bad.append("S7.3 has no row %r" % _need)
+    for _what, _need in (
+            ("the withdrawn AUC", "an AUC of 0.818 and a gain of 10.9 points"),
+            ("the corrected contact AUC",
+             "an AUC of **%s** and a gain of **%s** points (**%s to %s**, p = %.3f)"
+             % (_rr["contact_auc"], _rr["contact_gain"], _u(_rr["contact_lo"]),
+                _rr["contact_hi"], float(_rr["contact_p"]))),
+            ("the symmetry medians",
+             "a median of %s \u00c5 over %s ligands, %s after dividing by the radius of"
+             % (_rr["sym_median"], _rr["sym_n"], _rr["sym_median_norm"])),
+            ("the contaminated instance count",
+             "still present in it for %s of the %s Glide XP instances"
+             % (179, _rr["xp_pools"])),
+            ("the degeneracy spread",
+             "rival by **%s**, where the pool's energies span a median of **%s**"
+             % (_rr["degen_margin_other"].lstrip("+"), _rr["degen_spread"]))):
+        if re.sub(r"\s+", " ", _need) in _s7:
+            c.ok += 1
+        else:
+            c.bad.append("S7 is missing %s: %r" % (_what, _need))
 
     c.skipped = [
         "anything sourced from a run log rather than a scored table: pose counts,"

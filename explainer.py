@@ -21,6 +21,7 @@ def rd(p):
 
 st, r2, r3 = rd("stats_summary.tsv"), rd("round2_summary.tsv"), rd("round3_summary.tsv")
 se = rd("sensitivity_summary.tsv")
+rr = rd("rerank_summary.tsv")
 
 T = """# QuadBind: what to say when you are asked
 
@@ -339,6 +340,41 @@ Lead with these; do not wait to be cornered.
 - **The set is what the PDB holds**, not a designed sample, and the fold
   classes fall very unevenly within it.
 
+## 19. "Section 3.11 isn't significant. Why is it in the paper?"
+
+Because the part of it that matters does not depend on the part that is not
+significant, and because the failures are worth more to a reader than the
+headline.
+
+The significant-looking claim is the weak one: re-ranking Glide XP's poses by
+an interaction energy it already computes lifts top-1 from {xpb}% to {xpc}%,
+a gain of {xpg} points ({xplo} to {xphi}). The permutation p is {xpp}, and
+Holm across the {fam} arms where a term could be chosen puts it at {xph}. We
+say in §3.11, in §5 and in the Discussion that this is a direction and not a
+result. If a reviewer asks us to drop that number we can, and nothing else
+changes.
+
+What survives without it is a single pre-specified measurement. Inside a
+pool, XP's own docking score — the term it ranks by, chosen before any data
+were seen — separates correct from incorrect poses at an AUC of {aucs}
+({aucslo} to {aucshi}). That is chance. The interaction energy inside it
+reaches {auce} ({aucelo} to {aucehi}). One term, one interval, no family, no
+correction needed. It also closes a gap the Discussion used to leave open:
+§3.8 said the functions look indifferent to orientation rather than misled by
+it, but called that a hypothesis because the two orientations had not been
+scored against each other. Now they have been.
+
+If asked what went wrong along the way, say it plainly, because it is in §S7
+either way. A contact count appeared to beat everything at AUC 0.818 until we
+found the receptor file still contained the crystallographic ligand in 179 of
+{xpn} instances; recounted against a ligand-free receptor it gives {cauc} and
+a gain of {cg} points ({cclo} to {cchi}). And two mechanisms for the XP result
+were tested and neither held — a contact count does worse than the energy it
+would be proxying, and ligand symmetry shows no association with the term's
+ability to reject a reversal (rho {srho}, {srlo} to {srhi}). We report failed
+explanations rather than omitting them, so the next person does not spend a
+week on them.
+
 ## 18. "So what should someone do differently tomorrow?"
 
 - Report best-of-N as well as top-1; the gap between them is the finding.
@@ -372,12 +408,25 @@ vals = dict(
     sexp=r3["strict_matched_expected"], sobs=r3["strict_matched_observed"],
     sp=r3["strict_matched_p"],
     spread=r2["headline_all_spread"], chemspread=r2["headline_chem_spread"],
+    xpb=rr["xp_base"], xpc=rr["xp_cv"], xpg=rr["xp_gain"],
+    xplo=rr["xp_lo"], xphi=rr["xp_hi"], xpp="%.3f" % float(rr["xp_p"]), xph=rr["xp_holm"],
+    fam=rr["family_n"], xpn=rr["xp_pools"],
+    aucs=rr["auc_r_i_docking_score"], aucslo=rr["auc_r_i_docking_score_lo"],
+    aucshi=rr["auc_r_i_docking_score_hi"],
+    auce=rr["auc_r_i_glide_energy"], aucelo=rr["auc_r_i_glide_energy_lo"],
+    aucehi=rr["auc_r_i_glide_energy_hi"],
+    cauc=rr["contact_auc"], cg=rr["contact_gain"],
+    cclo=rr["contact_lo"].replace("-", "\u2212"), cchi=rr["contact_hi"],
+    srho=rr["sym_rho_auc"].replace("-", "\u2212"),
+    srlo=rr["sym_rho_auc_lo"].replace("-", "\u2212"),
+    srhi=rr["sym_rho_auc_hi"],
     sp10=r2["sp_best"] if "sp_best" in r2 else "44.4",
     rx10=r2["default_best"] if "default_best" in r2 else "48.1",
 )
 SOURCE = {"r2": "round2_summary.tsv", "r3": "round3_summary.tsv",
-          "st": "stats_summary.tsv", "se": "sensitivity_summary.tsv"}
-TABLE = {"r2": r2, "r3": r3, "st": st, "se": se}
+          "st": "stats_summary.tsv", "se": "sensitivity_summary.tsv",
+          "rr": "rerank_summary.tsv"}
+TABLE = {"r2": r2, "r3": r3, "st": st, "se": se, "rr": rr}
 
 
 def provenance():
